@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Savings Calculator — What does silence cost? | AuroraReply</title>
+<meta name="description" content="Free calculator: see what unanswered overnight guest questions cost your tourism business per season — and what answering them instantly is worth.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Fraunces:ital,opsz,wght@1,9..144,300..600&family=Inter:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2304060d'/%3E%3Cpath d='M8 40 Q20 12 32 26 T56 22' stroke='%233ef0a8' stroke-width='6' fill='none' stroke-linecap='round' opacity='.9'/%3E%3Cpath d='M8 50 Q22 26 34 38 T56 34' stroke='%234fd6ff' stroke-width='4' fill='none' stroke-linecap='round' opacity='.7'/%3E%3C/svg%3E">
+<!-- TODO before deploy: replace aurorareply.com with your final domain -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AuroraReply">
+<meta property="og:title" content="Free Savings Calculator — What do unanswered guest questions cost?">
+<meta property="og:description" content="Estimate what slow replies cost your tourism business per season — free interactive calculator, no signup.">
+<meta property="og:url" content="https://aurorareply.com/calculator.html">
+<meta property="og:image" content="https://aurorareply.com/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+
+<nav id="nav">
+  <div class="nav-inner">
+    <a class="brand" href="index.html"><img src="assets/logo-mark.svg" alt="">AuroraReply</a>
+    <div class="nav-links">
+      <a href="demo.html">Live demo</a>
+      <a href="pricing.html">Pricing</a>
+      <a href="calculator.html">Calculator</a>
+      <a href="how-it-works.html">How it works</a>
+      <a class="pill solid" href="contact.html">Free demo</a>
+    </div>
+    <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html">Home</a>
+  <a href="demo.html">Live demo</a>
+  <a href="pricing.html">Pricing</a>
+  <a href="calculator.html">Calculator</a>
+  <a href="how-it-works.html">How it works</a>
+  <a class="pill solid" href="contact.html">Get a free demo</a>
+</div>
+
+<header class="hero page-hero">
+  <div class="scene" aria-hidden="true">
+    <div class="stars"></div><div class="stars2"></div>
+    <div class="aur a1"></div><div class="aur a2"></div><div class="aur a3"></div>
+    <div class="ridge r1"></div><div class="ridge r2"></div>
+    <div class="snow"></div>
+  </div>
+  <div class="vignette"></div>
+  <div class="crumb">What does silence cost?</div>
+  <div class="hero-bottom">
+    <div class="giant" aria-hidden="true"><span>S</span><span>A</span><span>V</span><span>I</span><span>N</span><span>G</span><span>S</span></div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <div class="index reveal">The free tool</div>
+    <h1 class="display reveal d1">Count the bookings<br><span class="alt">you never saw.</span></h1>
+    <p class="body-copy reveal d2" style="margin-top:18px">Adjust the sliders to match your business. The result is an estimate of what slow replies cost you per season — and what instant answers are worth.</p>
+
+    <div class="calc-grid">
+      <div class="calc-panel reveal d2">
+        <h3>Your season</h3>
+        <div class="ctrl">
+          <label>Guest questions arriving outside office hours, per night <output id="c-questions-out">6</output></label>
+          <input type="range" id="c-questions" min="1" max="30" value="6">
+        </div>
+        <div class="ctrl">
+          <label>Average booking value <output id="c-value-out">€300</output></label>
+          <input type="range" id="c-value" min="50" max="2000" step="10" value="300">
+        </div>
+        <div class="ctrl">
+          <label>Share of askers who book when answered instantly <output id="c-conv-out">20%</output></label>
+          <input type="range" id="c-conv" min="5" max="50" value="20">
+        </div>
+        <div class="ctrl">
+          <label>Season length, nights <output id="c-nights-out">120</output></label>
+          <input type="range" id="c-nights" min="30" max="365" value="120">
+        </div>
+        <p class="calc-note">Assumption: half of overnight questions are lost to competitors who reply faster. Cost side uses the Season-Ready setup (€590) plus the Care Plan (€129/mo) for your season length. Estimates, not promises — your demo will tell you more.</p>
+      </div>
+
+      <div class="result-card reveal d3">
+        <div class="rrow"><div class="rlabel">Revenue lost to silence, per season</div><div class="rval lost" id="r-lost">€0</div></div>
+        <div class="rrow"><div class="rlabel">AuroraReply cost, full season</div><div class="rval" id="r-cost">€0</div></div>
+        <div class="rrow"><div class="rlabel">Return on every euro</div><div class="rval gain" id="r-roi">0×</div></div>
+        <div class="cta-row">
+          <a class="pill solid magnetic" href="contact.html">Stop the loss — free demo</a>
+          <div style="margin-top:14px;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)">No card · Live in 48 hours</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="vista" aria-hidden="true">
+  <div class="v-aur"></div>
+  <div class="shoot"></div>
+  <div class="v-r1" data-plx="14"></div>
+  <div class="sled">
+    <svg viewBox="0 0 222 46" xmlns="http://www.w3.org/2000/svg" fill="#02030a" stroke="rgba(175,205,255,.55)" stroke-width=".8">
+      <ellipse cx="22" cy="30" rx="11" ry="5"/><circle cx="33" cy="25" r="3.4"/><rect x="14" y="33" width="2.4" height="9"/><rect x="27" y="33" width="2.4" height="9"/><path d="M11 30 L4 25 L7 31 Z"/>
+      <ellipse cx="58" cy="30" rx="11" ry="5"/><circle cx="69" cy="25" r="3.4"/><rect x="50" y="33" width="2.4" height="9"/><rect x="63" y="33" width="2.4" height="9"/><path d="M47 30 L40 25 L43 31 Z"/>
+      <rect x="74" y="27" width="62" height="1.6" stroke="none"/>
+      <path d="M136 37 Q140 28 152 28 L198 28 L198 37 Z"/>
+      <rect x="188" y="10" width="4" height="18"/>
+      <circle cx="190" cy="7" r="4"/>
+      <rect x="179" y="16" width="13" height="3" transform="rotate(16 185 17)"/>
+      <path d="M132 39 L212 39 Q219 39 221 33 L221 42 L132 42 Z"/>
+    </svg>
+  </div>
+  <div class="v-r2" data-plx="26"></div>
+  <div class="v-ground"></div>
+  <div class="snowfall"></div>
+  <div class="v-cap">Bookings travel at night</div>
+</div>
+
+<section class="tight">
+  <div class="wrap faq-wrap">
+    <div class="index reveal">Why this matters</div>
+    <h2 class="display reveal d1" style="font-size:clamp(1.6rem,3.4vw,2.4rem)">Overnight replies <span class="glow">decide bookings.</span></h2>
+    <p class="body-copy reveal d2" style="margin-top:20px;max-width:640px">Tourism guests plan across time zones: a traveller in Tokyo or New York is comparing Lapland operators while Finland sleeps. Research on lead response consistently shows the first business to answer wins a large share of bookings — speed matters more than price for first contact. An AI assistant doesn't replace your service; it makes sure the conversation starts with you instead of a faster competitor.</p>
+    <div class="reveal d3" style="margin-top:40px">
+      <details><summary>How does the calculator estimate my loss?</summary><p>Overnight questions per night × the share who would book when answered instantly × an assumed 50% lost to slow replies × your average booking value × season length. The cost side uses our Season-Ready setup (€590) plus the Care Plan (€129/month) for your season. All inputs are adjustable — it's an estimate to frame the decision, not a promise.</p></details>
+      <details><summary>What counts as an "overnight question"?</summary><p>Any guest message arriving when nobody can reply within minutes: website forms and chats at night, weekends, busy tour hours. For many operators that's most messages — check your inbox timestamps for a quick reality check.</p></details>
+      <details><summary>Is the result realistic?</summary><p>It depends on your inputs, so use your real numbers. The free demo is the honest next step: it shows actual guest questions answered with your actual content before you pay anything.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="tight veil">
+  <div class="wrap">
+    <div class="teaser reveal">
+      <div>
+        <h3>Numbers are nice. <span style="background:linear-gradient(100deg,var(--aurora),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent">Proof is better.</span></h3>
+        <p>Talk to the live demo assistant — ask it the same questions your guests ask you.</p>
+      </div>
+      <a class="pill magnetic" href="demo.html">Try the live demo</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="foot">
+    <div class="fbrand">AuroraReply</div>
+    <div>AI guest assistants for tourism &amp; hospitality · Made in Finland 🇫🇮</div>
+    <div><a href="demo.html">Demo</a> · <a href="pricing.html">Pricing</a> · <a href="privacy.html">Privacy</a> · <a href="mailto:hello@aurorareply.com">hello@aurorareply.com</a></div>
+  </div>
+</footer>
+
+<script src="assets/site.js"></script>
+</body>
+</html>

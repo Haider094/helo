@@ -2,42 +2,48 @@
  * Helo — /api/chat
  *
  * Multi-tenant AI chat endpoint. Loads client config + KB from KV,
- * builds a dynamic system prompt, and calls Gemini.
+ * builds a dynamic system prompt, and calls the AI provider.
+ *
+ * AI priority:
+ *   1. Cloudflare Workers AI (@cf/meta/llama-3.1-8b-instruct) — free, no key
+ *   2. Groq (llama-3.1-8b-instant) — free 14,400 req/day, needs GROQ_API_KEY
  *
  * POST /api/chat
  * Body: { clientId, messages: [{role, content}], sessionId? }
  *
  * Special clientId "demo" uses a built-in Aurora Safaris demo config
- * so demo.html keeps working without KV data.
+ * so demo.html works without KV data.
  *
  * Bindings required (wrangler.toml):
- *   - HELO_KV        → KV namespace
- *   - GEMINI_API_KEY → env var
+ *   - HELO_KV  → KV namespace
+ *   - AI       → Workers AI binding (free, no key needed)
+ * Optional:
+ *   - GROQ_API_KEY → Groq fallback (get free at console.groq.com)
  */
 
 // ─── Demo config (clientId = "demo") ─────────────────────────────────────
 
 const DEMO_CONFIG = {
-  clientId:        'demo',
-  businessName:    'Aurora Safaris',
-  businessType:    'tourism',
-  language:        'en',
-  botName:         'Aurora',
-  greeting:        "Hi! I'm Aurora, your Lapland adventure guide. Ask me anything about our tours!",
-  primaryColor:    '#1a472a',
-  contactEmail:    'info@aurorasafaris.fi',
-  whatsappNumber:  '+358406580800',
+  clientId:          'demo',
+  businessName:      'Aurora Safaris',
+  businessType:      'tourism',
+  language:          'en',
+  botName:           'Aurora',
+  greeting:          "Hi! I'm Aurora, your Lapland adventure guide. Ask me anything about our tours!",
+  primaryColor:      '#1a472a',
+  contactEmail:      'info@aurorasafaris.fi',
+  whatsappNumber:    '+358406580800',
   contactPreference: 'both',
-  websiteUrl:      'https://aurorasafaris.fi',
+  websiteUrl:        'https://aurorasafaris.fi',
   generalBookingUrl: 'https://aurorasafaris.fi/book',
 };
 
 const DEMO_OFFERINGS = [
-  { name: 'Northern Lights Safari',   price: '€89/adult · €55 under 12', description: 'Guided nightly hunt for the northern lights (Dec–Mar).', bookingUrl: 'https://aurorasafaris.fi/book/northern-lights', contactToBook: false },
-  { name: 'Snowmobile Tour',          price: '€120/person',              description: '2-hour guided ride across frozen lakes and forest trails.', bookingUrl: 'https://aurorasafaris.fi/book/snowmobile', contactToBook: false },
-  { name: 'Husky Safari',             price: '€95/person',               description: '8 km husky sled experience through Arctic forest.', bookingUrl: 'https://aurorasafaris.fi/book/husky', contactToBook: false },
-  { name: 'Reindeer Farm Visit',      price: '€45/person',               description: 'Feed reindeer and take a short traditional sleigh ride.', bookingUrl: 'https://aurorasafaris.fi/book/reindeer', contactToBook: false },
-  { name: 'Private Arctic Charter',   price: null,                       description: 'Fully custom private group experience. Price on request.', bookingUrl: null, contactToBook: true },
+  { name: 'Northern Lights Safari',  price: '€89/adult · €55 under 12', description: 'Guided nightly hunt for the northern lights (Dec–Mar).', bookingUrl: 'https://aurorasafaris.fi/book/northern-lights', contactToBook: false },
+  { name: 'Snowmobile Tour',         price: '€120/person',              description: '2-hour guided ride across frozen lakes and forest trails.', bookingUrl: 'https://aurorasafaris.fi/book/snowmobile', contactToBook: false },
+  { name: 'Husky Safari',            price: '€95/person',               description: '8 km husky sled experience through Arctic forest.', bookingUrl: 'https://aurorasafaris.fi/book/husky', contactToBook: false },
+  { name: 'Reindeer Farm Visit',     price: '€45/person',               description: 'Feed reindeer and take a short traditional sleigh ride.', bookingUrl: 'https://aurorasafaris.fi/book/reindeer', contactToBook: false },
+  { name: 'Private Arctic Charter',  price: null,                       description: 'Fully custom private group experience. Price on request.', bookingUrl: null, contactToBook: true },
 ];
 
 const DEMO_KB_TEXT = `Aurora Safaris is based at the Arctic Circle near Saariselkä, Finnish Lapland.
@@ -46,6 +52,73 @@ Accommodation: lakeside cabins from €120/night, main lodge from €95/night.
 Free pickup from Saariselkä, Ivalo, and Inari. All thermal gear provided.
 Group size: 2–8 per guide. No deposit until 48h before. Full refund if cancelled 48h+ in advance.
 Guides speak Finnish, English, and German. Northern lights not guaranteed — natural phenomenon.`;
+
+// ─── AI caller — Workers AI primary, Groq fallback ───────────────────────
+
+async function callAI(env, systemPrompt, userMessages) {
+  // Build unified OpenAI-format message array
+  const messages = [
+    { role: 'system', content: systemPrompt },
+    ...userMessages.slice(-10).map(m => ({
+      role: m.role === 'assistant' ? 'assistant' : 'user',
+      content: String(m.content || '').slice(0, 1500),
+    })),
+  ];
+
+  // ── Primary: Cloudflare Workers AI ──
+  // Free 10,000 requests/day. Requires [ai] binding in wrangler.toml.
+  // Enable in CF dashboard: Pages project → Settings → Functions → AI Binding
+  if (env.AI) {
+    try {
+      const res = await env.AI.run('@cf/meta/llama-3.1-8b-instruct', {
+        messages,
+        max_tokens: 450,
+        temperature: 0.3,
+      });
+      const text = res?.response?.trim();
+      if (text) {
+        console.log('[chat] Responded via Workers AI');
+        return text;
+      }
+    } catch (err) {
+      console.warn('[chat] Workers AI failed, trying Groq:', err.message);
+    }
+  }
+
+  // ── Fallback: Groq ──
+  // Free 14,400 req/day. Get key at console.groq.com (no credit card).
+  // Set as Cloudflare secret: npx wrangler pages secret put GROQ_API_KEY
+  if (env.GROQ_API_KEY) {
+    const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${env.GROQ_API_KEY}`,
+      },
+      body: JSON.stringify({
+        model: 'llama-3.1-8b-instant',
+        messages,
+        max_tokens: 450,
+        temperature: 0.3,
+      }),
+    });
+
+    if (res.ok) {
+      const data = await res.json();
+      const text = data?.choices?.[0]?.message?.content?.trim();
+      if (text) {
+        console.log('[chat] Responded via Groq');
+        return text;
+      }
+    } else {
+      const err = await res.text().catch(() => '');
+      console.error('[chat] Groq error', res.status, err);
+      throw new Error(`Groq error ${res.status}`);
+    }
+  }
+
+  throw new Error('No AI provider available. Enable Workers AI binding or set GROQ_API_KEY.');
+}
 
 // ─── System prompt builder ────────────────────────────────────────────────
 
@@ -143,8 +216,6 @@ export async function onRequestPost({ request, env }) {
     });
   }
 
-  if (!env.GEMINI_API_KEY) return jsonResp({ error: 'AI backend not configured' }, 503);
-
   let body;
   try { body = await request.json(); } catch { return jsonResp({ error: 'Invalid JSON' }, 400); }
 
@@ -154,17 +225,20 @@ export async function onRequestPost({ request, env }) {
     return jsonResp({ error: 'messages array required' }, 400);
   }
 
+  // Validate first message is from user
+  if (messages[0]?.role !== 'user') {
+    return jsonResp({ error: 'First message must be from user' }, 400);
+  }
+
   // ── Load client data ──
   let config, kbChunks, offerings;
 
   if (clientId === 'demo') {
-    // Demo mode: no KV needed
     config    = DEMO_CONFIG;
     offerings = DEMO_OFFERINGS;
     const lastMsg = messages[messages.length - 1]?.content || '';
     kbChunks  = retrieveRelevantChunks(lastMsg, [DEMO_KB_TEXT]);
   } else {
-    // Multi-tenant: load from KV
     if (!env.HELO_KV) return jsonResp({ error: 'KV not configured' }, 503);
 
     config = await env.HELO_KV.get(`client:${clientId}:config`, 'json');
@@ -177,19 +251,15 @@ export async function onRequestPost({ request, env }) {
     const lastMsg = messages[messages.length - 1]?.content || '';
 
     if (kbIndex.length > 0) {
-      // Load all chunk previews for relevance scoring, then fetch top chunks
       const topKeys = retrieveRelevantChunks(
         lastMsg,
         kbIndex.map(e => e.preview),
         5
       );
-
-      // Fetch the actual full chunks
       const chunkPromises = kbIndex
         .filter(e => topKeys.some(t => e.preview.startsWith(t.slice(0, 50))))
         .slice(0, 4)
         .map(e => env.HELO_KV.get(e.key, 'text'));
-
       const loadedChunks = await Promise.all(chunkPromises);
       kbChunks = loadedChunks.filter(Boolean);
     } else {
@@ -204,43 +274,25 @@ export async function onRequestPost({ request, env }) {
     }).catch(() => {});
   }
 
-  // ── Build prompt + call Gemini ──
+  // ── Build prompt + call AI ──
   const systemPrompt = buildSystemPrompt(config, kbChunks, offerings);
 
-  const contents = messages.slice(-10).map(m => ({
-    role: m.role === 'assistant' ? 'model' : 'user',
-    parts: [{ text: String(m.content || '').slice(0, 1500) }],
-  }));
-
-  // Gemini requires first content to be from user
-  if (contents[0]?.role !== 'user') {
-    return jsonResp({ error: 'First message must be from user' }, 400);
-  }
-
   try {
-    const r = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${env.GEMINI_API_KEY}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          system_instruction: { parts: [{ text: systemPrompt }] },
-          contents,
-          generationConfig: { temperature: 0.3, maxOutputTokens: 450 },
-        }),
-      }
-    );
-
-    const data = await r.json().catch(() => ({}));
-    if (!r.ok) return jsonResp({ error: data?.error?.message || 'Upstream error' }, 502);
-
-    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || '';
-    if (!text) return jsonResp({ error: 'Empty AI response' }, 502);
-
+    const text = await callAI(env, systemPrompt, messages);
     return jsonResp({ text, sessionId });
-
   } catch (err) {
-    console.error('[chat] Gemini error:', err);
-    return jsonResp({ error: 'AI service unreachable' }, 502);
+    console.error('[chat] AI error:', err.message);
+    return jsonResp({ error: 'AI service unavailable. Please try again.' }, 502);
   }
+}
+
+// CORS preflight for OPTIONS
+export async function onRequestOptions() {
+  return new Response(null, {
+    headers: {
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Methods': 'POST, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type',
+    },
+  });
 }

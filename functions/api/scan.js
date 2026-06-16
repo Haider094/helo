@@ -8,9 +8,11 @@
  * Body: { clientId, url, adminKey }
  *
  * Bindings required (wrangler.toml):
- *   - HELO_KV        → KV namespace
- *   - ADMIN_SECRET   → env var (string)
- *   - GEMINI_API_KEY → env var (string)
+ *   - HELO_KV      → KV namespace
+ *   - ADMIN_SECRET → env var (string)
+ *   - AI           → Workers AI binding (free, no key needed)
+ * Optional:
+ *   - GROQ_API_KEY → Groq fallback for offerings extraction
  */
 
 // ─── Config ────────────────────────────────────────────────────────────────
@@ -310,58 +312,77 @@ async function extractOfferings(text, pageUrl, env) {
   // Trim to ~3000 words to keep prompt manageable
   const trimmed = text.split(/\s+/).slice(0, 3000).join(' ');
 
-  if (!env.GEMINI_API_KEY) {
-    console.warn('[scan] No GEMINI_API_KEY — skipping offerings extraction');
+  const prompt = `${OFFERINGS_PROMPT}\n\nPage URL: ${pageUrl}\n\nPage content:\n${trimmed}`;
+
+  let rawText = null;
+
+  // ── Primary: Cloudflare Workers AI ──
+  if (env.AI) {
+    try {
+      const res = await env.AI.run('@cf/meta/llama-3.1-8b-instruct', {
+        messages: [
+          { role: 'system', content: 'You are a data extraction assistant. Return only valid JSON arrays, no markdown.' },
+          { role: 'user',   content: prompt },
+        ],
+        max_tokens: 1500,
+        temperature: 0.1,
+      });
+      rawText = res?.response ?? null;
+    } catch (err) {
+      console.warn(`[scan] Workers AI failed for ${pageUrl}, trying Groq:`, err.message);
+    }
+  }
+
+  // ── Fallback: Groq ──
+  if (!rawText && env.GROQ_API_KEY) {
+    try {
+      const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${env.GROQ_API_KEY}`,
+        },
+        body: JSON.stringify({
+          model: 'llama-3.1-8b-instant',
+          messages: [
+            { role: 'system', content: 'You are a data extraction assistant. Return only valid JSON arrays, no markdown.' },
+            { role: 'user',   content: prompt },
+          ],
+          max_tokens: 1500,
+          temperature: 0.1,
+        }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        rawText = data?.choices?.[0]?.message?.content ?? null;
+      }
+    } catch (err) {
+      console.warn(`[scan] Groq failed for ${pageUrl}:`, err.message);
+    }
+  }
+
+  if (!rawText) {
+    console.warn(`[scan] No AI provider available for ${pageUrl} — skipping offerings`);
     return [];
   }
 
   try {
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${env.GEMINI_API_KEY}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{
-            parts: [{
-              text: `${OFFERINGS_PROMPT}\n\nPage URL: ${pageUrl}\n\nPage content:\n${trimmed}`,
-            }],
-          }],
-          generationConfig: {
-            temperature: 0.1,
-            maxOutputTokens: 1500,
-          },
-        }),
-      }
-    );
-
-    if (!res.ok) {
-      console.warn(`[scan] Gemini error ${res.status} for ${pageUrl}`);
-      return [];
-    }
-
-    const data    = await res.json();
-    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text ?? '';
-
     // Strip any accidental markdown fences
     const cleaned = rawText.replace(/```json\s*/i, '').replace(/```\s*/g, '').trim();
-
     const offerings = JSON.parse(cleaned);
-
     if (!Array.isArray(offerings)) return [];
 
-    // Attach source page URL for debugging
     return offerings.map(o => ({
       name:          String(o.name || '').trim(),
       price:         o.price ? String(o.price).trim() : null,
       description:   String(o.description || '').trim(),
       bookingUrl:    o.bookingUrl ? String(o.bookingUrl).trim() : null,
       contactToBook: Boolean(o.contactToBook),
-      _sourcePage:   pageUrl,    // internal field, not exposed to widget
+      _sourcePage:   pageUrl,
     })).filter(o => o.name.length > 0);
 
   } catch (err) {
-    console.warn(`[scan] Offerings extraction failed for ${pageUrl}:`, err.message);
+    console.warn(`[scan] Offerings JSON parse failed for ${pageUrl}:`, err.message);
     return [];
   }
 }

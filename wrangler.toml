@@ -3,23 +3,28 @@
 # Or connect repo to Cloudflare Pages dashboard (recommended)
 
 name = "helo"
+pages_build_output_dir = "."
 compatibility_date = "2024-01-01"
 
 # KV namespace for all client data (configs, KB chunks, leads, usage)
-# Create this first: wrangler kv:namespace create HELO_KV
-# Then paste the id below.
 [[kv_namespaces]]
 binding = "HELO_KV"
 id      = "5e2144003b8543d1b86830bc89a1ff9f"
 
-# Environment variables are set in Cloudflare dashboard:
-#   Pages project → Settings → Environment variables
+# Cloudflare Workers AI — free 10k requests/day, no API key needed
+[ai]
+binding = "AI"
+
+# Secrets — set via Cloudflare dashboard or:
+#   npx wrangler pages secret put SECRET_NAME --project-name helo
 #
-# Required vars:
-#   GEMINI_API_KEY  = your Google Gemini API key (aistudio.google.com)
-#   RESEND_API_KEY  = your Resend API key (resend.com)
-#   ADMIN_SECRET    = a random secret string (for /api/scan auth)
-#   FROM_EMAIL      = hello@heloo.online
+# Required:
+#   RESEND_API_KEY = your Resend API key (resend.com) — for lead email alerts
+#   ADMIN_SECRET   = any random string — protects /api/scan endpoint
+#   FROM_EMAIL     = hello@heloo.online
 #
-# Optional:
-#   WORKERS_AI_KEY  = (if you later add Cloudflare Workers AI as primary)
+# Optional (AI fallback):
+#   GROQ_API_KEY   = free key from console.groq.com — Groq fallback if Workers AI fails
+#
+# NOT needed anymore:
+#   GEMINI_API_KEY — removed, we use Workers AI binding (env.AI) instead

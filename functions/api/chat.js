@@ -70,7 +70,7 @@ async function callAI(env, systemPrompt, userMessages) {
   // Enable in CF dashboard: Pages project → Settings → Functions → AI Binding
   if (env.AI) {
     try {
-      const res = await env.AI.run('@cf/meta/llama-3.1-8b-instruct', {
+      const res = await env.AI.run('@cf/meta/llama-3.1-8b-instruct-fast', {
         messages,
         max_tokens: 450,
         temperature: 0.3,

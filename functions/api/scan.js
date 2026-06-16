@@ -319,7 +319,7 @@ async function extractOfferings(text, pageUrl, env) {
   // ── Primary: Cloudflare Workers AI ──
   if (env.AI) {
     try {
-      const res = await env.AI.run('@cf/meta/llama-3.1-8b-instruct', {
+      const res = await env.AI.run('@cf/meta/llama-3.1-8b-instruct-fast', {
         messages: [
           { role: 'system', content: 'You are a data extraction assistant. Return only valid JSON arrays, no markdown.' },
           { role: 'user',   content: prompt },

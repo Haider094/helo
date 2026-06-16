@@ -211,7 +211,28 @@ function scriptedAnswer(q) {
   return FALLBACK;
 }
 
-/* conversation memory for the live AI */
+/* ── shared AI call ─────────────────────────────────────────────────────────
+   Sends messages to Chatbase via the /api/chat proxy.
+   Returns the reply text, or null if unavailable (network error, not deployed,
+   no env vars). Callers fall back to scriptedAnswer() when null is returned.   */
+async function queryAI(messages, endpoint = '/api/chat') {
+  if (!CONFIG.USE_LIVE_DEMO_AI || !location.protocol.startsWith('http')) return null;
+  try {
+    const ctrl = new AbortController();
+    const to = setTimeout(() => ctrl.abort(), 20000);
+    const r = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messages }),
+      signal: ctrl.signal
+    });
+    clearTimeout(to);
+    if (r.ok) { const j = await r.json(); if (j?.text) return j.text; }
+  } catch(e) { /* silently fall through */ }
+  return null;
+}
+
+/* conversation memory for the in-page chat card */
 const chatHistory = [];
 
 function askDemo(q) { const i = document.getElementById('chatInput'); if (!i) return; i.value = q; sendDemo(); }
@@ -227,31 +248,16 @@ async function sendDemo() {
   body.scrollTop = body.scrollHeight;
 
   chatHistory.push({ role: 'user', content: q });
-  let ans = null;
 
-  /* Live AI via secure proxy — works once deployed; silently falls back locally */
-  if (CONFIG.USE_LIVE_DEMO_AI && location.protocol.startsWith('http')) {
-    try {
-      const ctrl = new AbortController();
-      const to = setTimeout(() => ctrl.abort(), 20000);
-      const r = await fetch('/api/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: chatHistory }),
-        signal: ctrl.signal
-      });
-      clearTimeout(to);
-      if (r.ok) {
-        const j = await r.json();
-        if (j && j.text) ans = j.text;
-      }
-    } catch (e) { /* fall back to script */ }
-  }
+  /* 1. Try Chatbase via proxy */
+  let ans = await queryAI(chatHistory);
 
+  /* 2. No AI answer → fall back to scripted KB */
   if (!ans) {
-    ans = scriptedAnswer(q);
     await new Promise(res => setTimeout(res, 700));
+    ans = scriptedAnswer(q);
   }
+
   chatHistory.push({ role: 'assistant', content: ans });
   if (chatHistory.length > 24) chatHistory.splice(0, chatHistory.length - 24);
 
@@ -312,9 +318,6 @@ async function sendContact(e) {
     } catch (err) { /* fall through to mailto */ }
   }
 
-  if (status) status.textContent = 'Opening your email app…';
-  location.href = 'mailto:hello@aurorareply.com'
-    + '?subject=' + encodeURIComponent('Free demo request — ' + biz)
-    + '&body=' + encodeURIComponent('Name: ' + name + '\nBusiness: ' + biz + '\nWebsite: ' + site + '\n\n' + msg);
+  if (status) status.textContent = '⚠ Submission failed — please try again or reach out via WhatsApp.';
   return false;
 }

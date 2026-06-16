@@ -131,14 +131,105 @@
   <div class="foot">
     <div class="fbrand">AuroraReply</div>
     <div>AI guest assistants for tourism &amp; hospitality · Made in Finland 🇫🇮</div>
-    <div><a href="pricing.html">Pricing</a> · <a href="calculator.html">Calculator</a> · <a href="privacy.html">Privacy</a> · <a href="mailto:hello@aurorareply.com">hello@aurorareply.com</a></div>
+    <div><a href="pricing.html">Pricing</a> · <a href="calculator.html">Calculator</a> · <a href="privacy.html">Privacy</a></div>
   </div>
 </footer>
 
 <script src="assets/site.js"></script>
-<!-- Chatbase floating widget — the real AI agent (demo page only) -->
+<!-- AuroraReply branded floating chat widget -->
+<div id="ar-widget" aria-label="Chat widget">
+  <button id="ar-toggle" aria-label="Open chat" aria-expanded="false">
+    <svg class="icon-chat" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" fill="#03130b"/>
+    </svg>
+    <svg class="icon-x" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M18 6L6 18M6 6l12 12" stroke="#03130b" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+  </button>
+  <div id="ar-panel" role="dialog" aria-label="Chat with us">
+    <div id="ar-head">
+      <div id="ar-avatar">🌌</div>
+      <div id="ar-head-info">
+        <strong>Aurora Safaris — Guest Assistant</strong>
+        <small><span id="ar-dot"></span> Online · replies in seconds</small>
+      </div>
+      <button id="ar-close" aria-label="Close chat">✕</button>
+    </div>
+    <div id="ar-body" role="log" aria-live="polite">
+      <div class="ar-msg ar-bot">Hei! 👋 I can help with northern lights tours, accommodation, what to wear, pickup — in any language you like.</div>
+    </div>
+    <div id="ar-chips">
+      <button onclick="arAsk('How much is the northern lights tour?')">Tour price?</button>
+      <button onclick="arAsk('What should I wear?')">What to wear?</button>
+      <button onclick="arAsk('Do you offer hotel pickup?')">Hotel pickup?</button>
+    </div>
+    <div id="ar-input-row">
+      <input id="ar-input" type="text" placeholder="Ask in any language…" autocomplete="off" onkeydown="if(event.key==='Enter')arSend()">
+      <button id="ar-send" onclick="arSend()" aria-label="Send">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M22 2L11 13M22 2L15 22 11 13 2 9l20-7z" stroke="#03130b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+    <div id="ar-brand">Powered by <strong>AuroraReply</strong></div>
+  </div>
+</div>
+
 <script>
-(function(){if(!window.chatbase||window.chatbase("getState")!=="initialized"){window.chatbase=(...arguments)=>{if(!window.chatbase.q){window.chatbase.q=[]}window.chatbase.q.push(arguments)};window.chatbase=new Proxy(window.chatbase,{get(target,prop){if(prop==="q"){return target.q}return(...args)=>target(prop,...args)}})}const onLoad=function(){const script=document.createElement("script");script.src="https://www.chatbase.co/embed.min.js";script.id="vb0YrYR4noOZ2nvlmU1Lh";script.domain="www.chatbase.co";document.body.appendChild(script)};if(document.readyState==="complete"){onLoad()}else{window.addEventListener("load",onLoad)}})();
+// ── AuroraReply floating widget logic ──────────────────────────────────────
+(function(){
+  const arHistory = [];
+  const panel    = document.getElementById('ar-panel');
+  const body     = document.getElementById('ar-body');
+  const toggle   = document.getElementById('ar-toggle');
+  const closeBtn = document.getElementById('ar-close');
+  const input    = document.getElementById('ar-input');
+
+  function arOpen()  { panel.classList.add('open');    toggle.classList.add('open');    toggle.setAttribute('aria-expanded','true'); }
+  function arClose() { panel.classList.remove('open'); toggle.classList.remove('open'); toggle.setAttribute('aria-expanded','false'); }
+  toggle.addEventListener('click', () => panel.classList.contains('open') ? arClose() : arOpen());
+  closeBtn.addEventListener('click', arClose);
+
+  function appendMsg(role, text) {
+    const d = document.createElement('div');
+    d.className = 'ar-msg ar-' + role;
+    d.textContent = text;
+    body.appendChild(d);
+    body.scrollTop = body.scrollHeight;
+    return d;
+  }
+  function appendTyping() {
+    const d = document.createElement('div');
+    d.className = 'ar-msg ar-bot ar-typing';
+    d.innerHTML = '<i></i><i></i><i></i>';
+    body.appendChild(d);
+    body.scrollTop = body.scrollHeight;
+    return d;
+  }
+
+  window.arAsk = function(q) { input.value = q; arOpen(); arSend(); };
+
+  window.arSend = async function() {
+    const q = input.value.trim(); if (!q) return;
+    appendMsg('user', q);
+    input.value = '';
+    arHistory.push({ role:'user', content:q });
+    const typing = appendTyping();
+
+    /* 1. Try AuroraReply's own Chatbase agent via /api/widget */
+    let ans = (typeof queryAI === 'function') ? await queryAI(arHistory, '/api/widget') : null;
+
+    /* 2. No AI answer → fall back to scripted KB */
+    if (!ans) {
+      await new Promise(res => setTimeout(res, 750));
+      ans = (typeof scriptedAnswer === 'function') ? scriptedAnswer(q) : null;
+    }
+    if (!ans) ans = "Thanks for your question! Our team will follow up shortly.";
+
+    arHistory.push({ role:'assistant', content:ans });
+    if (arHistory.length > 24) arHistory.splice(0, arHistory.length - 24);
+    typing.remove();
+    appendMsg('bot', ans);
+  };
+})();
 </script>
 </body>
 </html>

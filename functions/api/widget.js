@@ -1,10 +1,13 @@
 /**
  * Helo — /api/widget
  * Powers the Helo-branded floating chat on the Helo marketing website.
- * Uses Google Gemini API (free tier) with Helo's own KB as context.
+ * Uses Cloudflare Workers AI (free, no API key needed — just the AI binding).
  *
- * Setup: Cloudflare dashboard → Pages project → Settings → Environment variables:
- *   GEMINI_API_KEY = (same key as /api/chat)
+ * Bindings required (wrangler.toml / Cloudflare Pages dashboard):
+ *   AI → Workers AI binding
+ *
+ * Optional fallback:
+ *   GROQ_API_KEY → Groq (llama-3.1-8b-instant, free 14 400 req/day)
  */
 
 const SYSTEM_PROMPT = `You are the website assistant for Helo, a service that sets up AI chatbots for businesses. Your job is to help visitors understand what Helo offers and encourage interested businesses to request a free demo.
@@ -49,44 +52,76 @@ Visit heloo.online/contact and leave your website address and business name. Fre
 
 IF YOU DON'T KNOW SOMETHING: say you don't have that information and suggest the visitor use the contact form at heloo.online/contact. Do not make up details.`;
 
+const CORS = {
+  'Content-Type': 'application/json',
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type',
+};
+
+const json = (obj, status = 200) =>
+  new Response(JSON.stringify(obj), { status, headers: CORS });
+
+export async function onRequestOptions() {
+  return new Response(null, { headers: CORS });
+}
+
 export async function onRequestPost({ request, env }) {
-  const json = (obj, status = 200) =>
-    new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' } });
-
-  if (!env.GEMINI_API_KEY) return json({ error: 'AI backend not configured' }, 503);
-
   let body;
   try { body = await request.json(); } catch { return json({ error: 'Invalid JSON' }, 400); }
 
   const messages = Array.isArray(body?.messages) ? body.messages : null;
   if (!messages?.length) return json({ error: 'No messages' }, 400);
 
-  const contents = messages.slice(-12).map(m => ({
-    role: m.role === 'assistant' ? 'model' : 'user',
-    parts: [{ text: String(m.content || '').slice(0, 1200) }]
-  }));
+  // Build message list — system prompt first, then last 12 turns
+  const aiMessages = [
+    { role: 'system', content: SYSTEM_PROMPT },
+    ...messages.slice(-12).map(m => ({
+      role: m.role === 'assistant' ? 'assistant' : 'user',
+      content: String(m.content || '').slice(0, 1200),
+    })),
+  ];
 
-  if (contents[0]?.role !== 'user') return json({ error: 'Invalid message order' }, 400);
-
-  try {
-    const r = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${env.GEMINI_API_KEY}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          system_instruction: { parts: [{ text: SYSTEM_PROMPT }] },
-          contents,
-          generationConfig: { temperature: 0.3, maxOutputTokens: 400 }
-        })
-      }
-    );
-    const data = await r.json().catch(() => ({}));
-    if (!r.ok) return json({ error: data?.error?.message || 'Upstream error' }, 502);
-    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || '';
-    if (!text) return json({ error: 'Empty response' }, 502);
-    return json({ text });
-  } catch {
-    return json({ error: 'AI service unreachable' }, 502);
+  // ── Primary: Cloudflare Workers AI (free, no key) ──
+  if (env.AI) {
+    try {
+      const res = await env.AI.run('@cf/meta/llama-3.1-8b-instruct', {
+        messages: aiMessages,
+        max_tokens: 400,
+        temperature: 0.3,
+      });
+      const text = res?.response?.trim();
+      if (text) return json({ text });
+    } catch (err) {
+      console.warn('[widget] Workers AI failed, trying Groq:', err.message);
+    }
   }
+
+  // ── Fallback: Groq (free 14 400 req/day) ──
+  if (env.GROQ_API_KEY) {
+    try {
+      const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${env.GROQ_API_KEY}`,
+        },
+        body: JSON.stringify({
+          model: 'llama-3.1-8b-instant',
+          messages: aiMessages,
+          max_tokens: 400,
+          temperature: 0.3,
+        }),
+      });
+      if (r.ok) {
+        const data = await r.json();
+        const text = data?.choices?.[0]?.message?.content?.trim();
+        if (text) return json({ text });
+      }
+    } catch (err) {
+      console.warn('[widget] Groq failed:', err.message);
+    }
+  }
+
+  return json({ error: 'AI backend not configured — add AI binding in Cloudflare Pages' }, 503);
 }

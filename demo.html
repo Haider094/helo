@@ -3,44 +3,62 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Live Demo — AuroraReply</title>
+<title>Live AI Chatbot Demo — See Helo Answer Guest Questions</title>
 <meta name="description" content="Talk to a live demo guest assistant. Ask in any language — it answers like it's been working at the front desk for years.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Fraunces:ital,opsz,wght@1,9..144,300..600&family=Inter:wght@200;300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/styles.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2304060d'/%3E%3Cpath d='M8 40 Q20 12 32 26 T56 22' stroke='%233ef0a8' stroke-width='6' fill='none' stroke-linecap='round' opacity='.9'/%3E%3Cpath d='M8 50 Q22 26 34 38 T56 34' stroke='%234fd6ff' stroke-width='4' fill='none' stroke-linecap='round' opacity='.7'/%3E%3C/svg%3E">
-<!-- TODO before deploy: replace aurorareply.com with your final domain -->
+<!-- TODO before deploy: replace heloo.online with your final domain -->
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="AuroraReply">
-<meta property="og:title" content="Try the Live Demo — AuroraReply">
+<meta property="og:site_name" content="Helo">
+<meta property="og:title" content="Try the Live Demo — Helo">
 <meta property="og:description" content="Talk to a demo guest assistant in any language. Yours gets trained on your own website — free demo in 48 hours.">
-<meta property="og:url" content="https://aurorareply.com/demo.html">
-<meta property="og:image" content="https://aurorareply.com/assets/og.png">
+<meta property="og:url" content="https://heloo.online/demo.html">
+<meta property="og:image" content="https://heloo.online/assets/og.png">
 <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://heloo.online/demo.html">
 </head>
 <body>
+<a href="#main-content" class="skip-link">Skip to main content</a>
 
-<nav id="nav">
+
+<nav id="nav" aria-label="Main navigation">
   <div class="nav-inner">
-    <a class="brand" href="index.html"><img src="assets/logo-mark.svg" alt="">AuroraReply</a>
+    <a href="index.html" class="brand">
+      <svg width="26" height="26" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <rect width="64" height="64" rx="14" fill="#04060d"/>
+        <path d="M8 40 Q20 12 32 26 T56 22" stroke="#3ef0a8" stroke-width="6" fill="none" stroke-linecap="round" opacity=".9"/>
+        <path d="M8 50 Q22 26 34 38 T56 34" stroke="#4fd6ff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/>
+      </svg>
+      HELO<span class="brand-bot" aria-hidden="true"><svg class="bot-icon" width="20" height="20" viewBox="0 0 24 26" fill="none">
+        <line x1="12" y1="5" x2="12" y2="1.2" stroke="#3ef0a8" stroke-width="1.8" stroke-linecap="round"/>
+        <circle class="bot-dot" cx="12" cy="1.2" r="2" fill="#3ef0a8"/>
+        <rect x="2" y="5" width="20" height="16" rx="5" stroke="#3ef0a8" stroke-width="1.8" fill="rgba(62,240,168,0.07)"/>
+        <rect class="bot-eye" x="6" y="10" width="4" height="4" rx="1.5" fill="#3ef0a8"/>
+        <rect class="bot-eye" x="14" y="10" width="4" height="4" rx="1.5" fill="#3ef0a8"/>
+        <path d="M8 18 Q12 22 16 18" stroke="#3ef0a8" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      </svg></span>
+    </a>
     <div class="nav-links">
-      <a href="demo.html">Live demo</a>
-      <a href="pricing.html">Pricing</a>
-      <a href="calculator.html">Calculator</a>
       <a href="how-it-works.html">How it works</a>
-      <a class="pill solid" href="contact.html">Free demo</a>
+      <a href="pricing.html">Pricing</a>
+      <a href="demo.html">Demo</a>
+      <a href="calculator.html">Calculator</a>
+      <a href="contact.html" class="pill magnetic">Get your demo</a>
     </div>
-    <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
+    <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
   </div>
 </nav>
-<div class="mobile-menu" id="mobileMenu">
-  <a href="index.html">Home</a>
-  <a href="demo.html">Live demo</a>
-  <a href="pricing.html">Pricing</a>
-  <a href="calculator.html">Calculator</a>
+<div id="mobileMenu" role="dialog" aria-modal="true" aria-label="Navigation">
   <a href="how-it-works.html">How it works</a>
-  <a class="pill solid" href="contact.html">Get a free demo</a>
+  <a href="pricing.html">Pricing</a>
+  <a href="demo.html">Demo</a>
+  <a href="calculator.html">Calculator</a>
+  <a href="contact.html" class="pill solid lg">Get your demo &rarr;</a>
 </div>
 
 <header class="hero page-hero">
@@ -57,7 +75,7 @@
   </div>
 </header>
 
-<section>
+<section id="main-content">
   <div class="wrap">
     <div class="index reveal">The proof</div>
     <h1 class="display reveal d1">Don't take our word.<br><span class="glow">Take its.</span></h1>
@@ -98,8 +116,10 @@
   </div>
 </section>
 
+<div class="sec-div" aria-hidden="true"></div>
+
 <div class="vista" aria-hidden="true">
-  <div class="v-aur" style="opacity:.28"></div>
+  <div class="v-aur" style="opacity:.55"></div>
   <div class="shoot"></div>
   <div class="birds">
     <svg viewBox="0 0 120 30" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="rgba(190,215,255,.6)" stroke-width="2" stroke-linecap="round">
@@ -129,107 +149,21 @@
 
 <footer>
   <div class="foot">
-    <div class="fbrand">AuroraReply</div>
-    <div>AI guest assistants for tourism &amp; hospitality · Made in Finland 🇫🇮</div>
-    <div><a href="pricing.html">Pricing</a> · <a href="calculator.html">Calculator</a> · <a href="privacy.html">Privacy</a></div>
+    <span class="fbrand">Helo</span>
+    <div class="foot-links">
+      <a href="privacy.html">Privacy</a>
+      <span style="color:var(--dim)">&middot;</span>
+      <a href="terms.html">Terms</a>
+      <span style="color:var(--dim)">&middot;</span>
+      <a href="contact.html">Contact</a>
+      <span style="color:var(--dim)">&middot;</span>
+      <a href="mailto:hello@heloo.online">hello@heloo.online</a>
+    </div>
+    <div class="foot-copy">&copy; 2026 Helo. All rights reserved.</div>
   </div>
 </footer>
 
 <script src="assets/site.js"></script>
-<!-- AuroraReply branded floating chat widget -->
-<div id="ar-widget" aria-label="Chat widget">
-  <button id="ar-toggle" aria-label="Open chat" aria-expanded="false">
-    <svg class="icon-chat" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" fill="#03130b"/>
-    </svg>
-    <svg class="icon-x" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M18 6L6 18M6 6l12 12" stroke="#03130b" stroke-width="2.5" stroke-linecap="round"/>
-    </svg>
-  </button>
-  <div id="ar-panel" role="dialog" aria-label="Chat with us">
-    <div id="ar-head">
-      <div id="ar-avatar">🌌</div>
-      <div id="ar-head-info">
-        <strong>Aurora Safaris — Guest Assistant</strong>
-        <small><span id="ar-dot"></span> Online · replies in seconds</small>
-      </div>
-      <button id="ar-close" aria-label="Close chat">✕</button>
-    </div>
-    <div id="ar-body" role="log" aria-live="polite">
-      <div class="ar-msg ar-bot">Hei! 👋 I can help with northern lights tours, accommodation, what to wear, pickup — in any language you like.</div>
-    </div>
-    <div id="ar-chips">
-      <button onclick="arAsk('How much is the northern lights tour?')">Tour price?</button>
-      <button onclick="arAsk('What should I wear?')">What to wear?</button>
-      <button onclick="arAsk('Do you offer hotel pickup?')">Hotel pickup?</button>
-    </div>
-    <div id="ar-input-row">
-      <input id="ar-input" type="text" placeholder="Ask in any language…" autocomplete="off" onkeydown="if(event.key==='Enter')arSend()">
-      <button id="ar-send" onclick="arSend()" aria-label="Send">
-        <svg viewBox="0 0 24 24" fill="none"><path d="M22 2L11 13M22 2L15 22 11 13 2 9l20-7z" stroke="#03130b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </button>
-    </div>
-    <div id="ar-brand">Powered by <strong>AuroraReply</strong></div>
-  </div>
-</div>
 
-<script>
-// ── AuroraReply floating widget logic ──────────────────────────────────────
-(function(){
-  const arHistory = [];
-  const panel    = document.getElementById('ar-panel');
-  const body     = document.getElementById('ar-body');
-  const toggle   = document.getElementById('ar-toggle');
-  const closeBtn = document.getElementById('ar-close');
-  const input    = document.getElementById('ar-input');
-
-  function arOpen()  { panel.classList.add('open');    toggle.classList.add('open');    toggle.setAttribute('aria-expanded','true'); }
-  function arClose() { panel.classList.remove('open'); toggle.classList.remove('open'); toggle.setAttribute('aria-expanded','false'); }
-  toggle.addEventListener('click', () => panel.classList.contains('open') ? arClose() : arOpen());
-  closeBtn.addEventListener('click', arClose);
-
-  function appendMsg(role, text) {
-    const d = document.createElement('div');
-    d.className = 'ar-msg ar-' + role;
-    d.textContent = text;
-    body.appendChild(d);
-    body.scrollTop = body.scrollHeight;
-    return d;
-  }
-  function appendTyping() {
-    const d = document.createElement('div');
-    d.className = 'ar-msg ar-bot ar-typing';
-    d.innerHTML = '<i></i><i></i><i></i>';
-    body.appendChild(d);
-    body.scrollTop = body.scrollHeight;
-    return d;
-  }
-
-  window.arAsk = function(q) { input.value = q; arOpen(); arSend(); };
-
-  window.arSend = async function() {
-    const q = input.value.trim(); if (!q) return;
-    appendMsg('user', q);
-    input.value = '';
-    arHistory.push({ role:'user', content:q });
-    const typing = appendTyping();
-
-    /* 1. Try AuroraReply's own Chatbase agent via /api/widget */
-    let ans = (typeof queryAI === 'function') ? await queryAI(arHistory, '/api/widget') : null;
-
-    /* 2. No AI answer → fall back to scripted KB */
-    if (!ans) {
-      await new Promise(res => setTimeout(res, 750));
-      ans = (typeof scriptedAnswer === 'function') ? scriptedAnswer(q) : null;
-    }
-    if (!ans) ans = "Thanks for your question! Our team will follow up shortly.";
-
-    arHistory.push({ role:'assistant', content:ans });
-    if (arHistory.length > 24) arHistory.splice(0, arHistory.length - 24);
-    typing.remove();
-    appendMsg('bot', ans);
-  };
-})();
-</script>
 </body>
 </html>

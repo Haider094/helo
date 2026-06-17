@@ -3,44 +3,62 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Pricing — AuroraReply</title>
-<meta name="description" content="Simple, seasonal-business-friendly pricing. Setup from €390, optional care plan €129/month. No long contracts.">
+<title>Helo Pricing — AI Chatbot for Tourism, from €390</title>
+<meta name="description" content="Simple, transparent pricing. Setup from €390, service from €29/month. No long contracts — every package starts with a free demo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Fraunces:ital,opsz,wght@1,9..144,300..600&family=Inter:wght@200;300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/styles.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2304060d'/%3E%3Cpath d='M8 40 Q20 12 32 26 T56 22' stroke='%233ef0a8' stroke-width='6' fill='none' stroke-linecap='round' opacity='.9'/%3E%3Cpath d='M8 50 Q22 26 34 38 T56 34' stroke='%234fd6ff' stroke-width='4' fill='none' stroke-linecap='round' opacity='.7'/%3E%3C/svg%3E">
-<!-- TODO before deploy: replace aurorareply.com with your final domain -->
+<!-- TODO before deploy: replace heloo.online with your final domain -->
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="AuroraReply">
-<meta property="og:title" content="Pricing — AuroraReply">
-<meta property="og:description" content="Setup from €390, optional care plan €129/month. No long contracts — and every package starts with a free demo.">
-<meta property="og:url" content="https://aurorareply.com/pricing.html">
-<meta property="og:image" content="https://aurorareply.com/assets/og.png">
+<meta property="og:site_name" content="Helo">
+<meta property="og:title" content="Pricing — Helo">
+<meta property="og:description" content="Setup from €390, service from €29/month. No long contracts — every package starts with a free demo.">
+<meta property="og:url" content="https://heloo.online/pricing.html">
+<meta property="og:image" content="https://heloo.online/assets/og.png">
 <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://heloo.online/pricing.html">
 </head>
 <body>
+<a href="#main-content" class="skip-link">Skip to main content</a>
 
-<nav id="nav">
+
+<nav id="nav" aria-label="Main navigation">
   <div class="nav-inner">
-    <a class="brand" href="index.html"><img src="assets/logo-mark.svg" alt="">AuroraReply</a>
+    <a href="index.html" class="brand">
+      <svg width="26" height="26" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <rect width="64" height="64" rx="14" fill="#04060d"/>
+        <path d="M8 40 Q20 12 32 26 T56 22" stroke="#3ef0a8" stroke-width="6" fill="none" stroke-linecap="round" opacity=".9"/>
+        <path d="M8 50 Q22 26 34 38 T56 34" stroke="#4fd6ff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/>
+      </svg>
+      HELO<span class="brand-bot" aria-hidden="true"><svg class="bot-icon" width="20" height="20" viewBox="0 0 24 26" fill="none">
+        <line x1="12" y1="5" x2="12" y2="1.2" stroke="#3ef0a8" stroke-width="1.8" stroke-linecap="round"/>
+        <circle class="bot-dot" cx="12" cy="1.2" r="2" fill="#3ef0a8"/>
+        <rect x="2" y="5" width="20" height="16" rx="5" stroke="#3ef0a8" stroke-width="1.8" fill="rgba(62,240,168,0.07)"/>
+        <rect class="bot-eye" x="6" y="10" width="4" height="4" rx="1.5" fill="#3ef0a8"/>
+        <rect class="bot-eye" x="14" y="10" width="4" height="4" rx="1.5" fill="#3ef0a8"/>
+        <path d="M8 18 Q12 22 16 18" stroke="#3ef0a8" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      </svg></span>
+    </a>
     <div class="nav-links">
-      <a href="demo.html">Live demo</a>
-      <a href="pricing.html">Pricing</a>
-      <a href="calculator.html">Calculator</a>
       <a href="how-it-works.html">How it works</a>
-      <a class="pill solid" href="contact.html">Free demo</a>
+      <a href="pricing.html">Pricing</a>
+      <a href="demo.html">Demo</a>
+      <a href="calculator.html">Calculator</a>
+      <a href="contact.html" class="pill magnetic">Get your demo</a>
     </div>
-    <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
+    <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
   </div>
 </nav>
-<div class="mobile-menu" id="mobileMenu">
-  <a href="index.html">Home</a>
-  <a href="demo.html">Live demo</a>
-  <a href="pricing.html">Pricing</a>
-  <a href="calculator.html">Calculator</a>
+<div id="mobileMenu" role="dialog" aria-modal="true" aria-label="Navigation">
   <a href="how-it-works.html">How it works</a>
-  <a class="pill solid" href="contact.html">Get a free demo</a>
+  <a href="pricing.html">Pricing</a>
+  <a href="demo.html">Demo</a>
+  <a href="calculator.html">Calculator</a>
+  <a href="contact.html" class="pill solid lg">Get your demo &rarr;</a>
 </div>
 
 <header class="hero page-hero">
@@ -57,49 +75,67 @@
   </div>
 </header>
 
-<section>
+<section id="main-content">
   <div class="wrap">
     <div class="index reveal">What it costs</div>
-    <h1 class="display reveal d1">One setup fee.<br><span class="alt">No surprises.</span></h1>
-    <p class="body-copy reveal d2" style="margin-top:18px">No long contracts. Cancel the care plan anytime — your assistant keeps working. Every package starts with a free demo, so you never pay before you've tested it.</p>
+    <h1 class="display reveal d1">Setup once.<br><span class="alt">Run all season.</span></h1>
+    <p class="body-copy reveal d2" style="margin-top:18px">One setup fee. One monthly service fee. No hidden platform costs, no per-message surprises — and every package starts with a free demo before you commit to anything.</p>
+<style>
+.monthly-fee{font-size:.88rem;color:var(--muted);margin-bottom:22px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.monthly-fee strong{color:var(--text);font-size:1.15rem}
+.ent-row{margin-top:28px;border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:32px 36px;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.ent-row h3{font-family:var(--display);font-size:1.3rem;font-weight:400;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
+.ent-row p{font-size:.85rem;color:var(--muted);max-width:560px;line-height:1.6}
+@media(max-width:600px){.ent-row{flex-direction:column;padding:24px 20px}}
+</style>
     <div class="plans reveal d2">
       <div class="plan">
         <h3>Starter</h3>
         <div class="price">€390</div><div class="per">one-time setup</div>
+        <div class="monthly-fee">+ <strong>€29</strong> / month</div>
         <ul>
+          <li>1 chatbot, 500 messages / month</li>
           <li>Assistant trained on your website</li>
           <li>90+ languages out of the box</li>
           <li>Installed &amp; tested on your site</li>
           <li>Lead capture — name &amp; email</li>
-          <li>Two rounds of answer tuning</li>
         </ul>
         <a class="pill" href="contact.html">Start with a free demo</a>
       </div>
       <div class="plan featured">
         <div class="fbadge">Most chosen</div>
-        <h3>Season-Ready</h3>
+        <h3>Growth</h3>
         <div class="price">€590</div><div class="per">one-time setup</div>
+        <div class="monthly-fee">+ <strong>€59</strong> / month</div>
         <ul>
+          <li>3 chatbots, 2,000 messages / month</li>
           <li>Everything in Starter</li>
-          <li>Booking-link &amp; calendar integration</li>
+          <li>PDF knowledge upload</li>
           <li>WhatsApp contact handoff</li>
-          <li>Seasonal welcome flows</li>
           <li>Priority setup — 48 hours</li>
         </ul>
         <a class="pill solid" href="contact.html">Start with a free demo</a>
       </div>
       <div class="plan">
-        <h3>Care Plan</h3>
-        <div class="price">€129</div><div class="per">per month · cancel anytime</div>
+        <h3>Pro</h3>
+        <div class="price">€990</div><div class="per">one-time setup</div>
+        <div class="monthly-fee">+ <strong>€99</strong> / month</div>
         <ul>
-          <li>Content updates — tours, prices</li>
-          <li>Monthly answer-quality review</li>
-          <li>Conversation insights report</li>
-          <li>Platform costs included</li>
-          <li>Email support, 24h response</li>
+          <li>10 chatbots, 10,000 messages / month</li>
+          <li>Everything in Growth</li>
+          <li>Custom widget domain</li>
+          <li>Seasonal welcome flows</li>
+          <li>Priority support, 24 h response</li>
         </ul>
-        <a class="pill" href="contact.html">Add after setup</a>
+        <a class="pill" href="contact.html">Start with a free demo</a>
       </div>
+    </div>
+    <div class="ent-row reveal d3">
+      <div>
+        <h3>Enterprise</h3>
+        <p>Unlimited chatbots &amp; messages, white-label widget, CRM integrations, dedicated account manager and SLA-backed support. Priced per your volume and needs.</p>
+      </div>
+      <a class="pill magnetic" href="contact.html" style="flex-shrink:0">Talk to us &rarr;</a>
     </div>
     <div class="numbers reveal d3">
       <div class="num"><b data-count="80" data-suffix="%">0%</b><span>of routine guest questions can be handled instantly — industry estimate</span></div>
@@ -128,7 +164,7 @@
   </div>
   <div class="v-ground"></div>
   <div class="snowfall"></div>
-  <div class="v-cap">Pause in May · relaunch in November</div>
+  <div class="v-cap">Pause billing anytime · relaunch when your season starts</div>
 </div>
 
 <section class="veil">
@@ -138,13 +174,14 @@
     <div class="reveal d2" style="margin-top:50px">
       <details><summary>What if the AI says something wrong?</summary><p>The assistant only answers from your approved content — it doesn't invent prices or promises. Anything it can't answer is handed to your email or WhatsApp. You review and approve the demo before anything goes live.</p></details>
       <details><summary>Is this GDPR-compliant?</summary><p>Yes. EU-compliant data handling, a privacy-policy template included, and no guest data used to train public AI models.</p></details>
-      <details><summary>We update prices every season — is that a problem?</summary><p>No. Tell us, or simply update your website, and the assistant re-learns. On the Care Plan we handle it within 24 hours.</p></details>
+      <details><summary>We update prices every season — is that a problem?</summary><p>No. Tell us, or simply update your website, and the assistant re-learns within 24 hours. Content updates are included in all monthly plans.</p></details>
       <details><summary>Does it work with our booking system?</summary><p>It links guests directly into your existing booking flow — Bókun, Johku, TrekkSoft or a simple form. It doesn't replace your system; it fills it.</p></details>
-      <details><summary>What does it cost to run after setup?</summary><p>Nothing mandatory. The optional Care Plan (€129/mo) covers platform costs, updates and reporting. Without it you pay the chatbot platform directly (from ~€40/mo) and we hand you the keys.</p></details>
+      <details><summary>What does the monthly fee cover?</summary><p>Platform hosting, AI usage costs, content updates, and answer-quality monitoring — bundled into one flat fee. Starter covers up to 500 messages/month, Growth 2,000, Pro 10,000. No surprise bills.</p></details>
+      <details><summary>Can I pause during the off-season?</summary><p>Yes. Just let us know before your quiet period and we'll pause billing. Your assistant stays in place and re-activates the moment your season starts — no re-setup needed.</p></details>
     </div>
   </div>
 </section>
-
+<div class="sec-div" aria-hidden="true"></div>
 <section class="finale short">
   <div class="aur a1"></div><div class="aur a2"></div>
   <div class="ridge r1"></div><div class="ridge r2"></div>
@@ -157,9 +194,17 @@
 
 <footer>
   <div class="foot">
-    <div class="fbrand">AuroraReply</div>
-    <div>AI guest assistants for tourism &amp; hospitality · Made in Finland 🇫🇮</div>
-    <div><a href="demo.html">Demo</a> · <a href="calculator.html">Calculator</a> · <a href="privacy.html">Privacy</a></div>
+    <span class="fbrand">Helo</span>
+    <div class="foot-links">
+      <a href="privacy.html">Privacy</a>
+      <span style="color:var(--dim)">&middot;</span>
+      <a href="terms.html">Terms</a>
+      <span style="color:var(--dim)">&middot;</span>
+      <a href="contact.html">Contact</a>
+      <span style="color:var(--dim)">&middot;</span>
+      <a href="mailto:hello@heloo.online">hello@heloo.online</a>
+    </div>
+    <div class="foot-copy">&copy; 2026 Helo. All rights reserved.</div>
   </div>
 </footer>
 

@@ -321,3 +321,323 @@ async function sendContact(e) {
   if (status) status.textContent = '⚠ Submission failed — please try again or reach out via WhatsApp.';
   return false;
 }
+
+/* ============================================================
+   HELO FLOATING WIDGET — injected on every page via site.js
+   • Toggle button always fixed bottom-right (flex column-reverse)
+   • Panel uses display:none / display:flex so it never displaces button
+   • Aurora background lives in #hw-aur (sibling, not inside body)
+     so it stays fixed while messages scroll
+   • KB: natural conversational answers + product knowledge
+   ============================================================ */
+(function () {
+
+  /* ── CSS ─────────────────────────────────────────────────── */
+  var _s = document.createElement('style');
+  _s.textContent = [
+    /* column-REVERSE: toggle button stays at BOTTOM, panel grows upward */
+    '#hw-widget{position:fixed;bottom:22px;right:22px;z-index:9100;display:flex;flex-direction:column-reverse;align-items:flex-end;gap:14px}',
+
+    /* toggle button — clean premium button, all aurora lives inside */
+    '#hw-toggle{width:58px;height:58px;border-radius:50%;background:linear-gradient(145deg,#5dffce 0%,#3ef0a8 45%,#1ab87e 100%);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 32px rgba(62,240,168,.42),0 2px 8px rgba(0,0,0,.22),inset 0 1.5px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(0,0,0,.14);transition:transform .3s cubic-bezier(.22,.68,0,1.2),box-shadow .3s;position:relative;overflow:hidden;animation:hw-glow 3.4s ease-in-out infinite}',
+    /* glass sheen — single slow light-streak across the button */
+    '#hw-toggle::before{content:"";position:absolute;top:0;left:-100%;width:45%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.44),transparent);transform:skewX(-15deg);animation:hw-sheen 5.5s ease-in-out infinite;pointer-events:none}',
+    /* hover: lifts and deepens shadow — same technique Stripe & Linear use */
+    '#hw-toggle:hover{transform:scale(1.1) translateY(-2px);animation:none;box-shadow:0 14px 48px rgba(62,240,168,.72),0 4px 12px rgba(0,0,0,.18),inset 0 1.5px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(0,0,0,.14)}',
+    '.hw-logo,.hw-x{position:absolute;transition:opacity .22s,transform .22s}',
+    '.hw-logo{width:30px;height:30px}',
+    /* live status dot — small pulse in corner signals "AI is online" */
+    '.hw-live{position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;background:#3ef0a8;border:2px solid rgba(3,19,11,.7);box-shadow:0 0 8px rgba(62,240,168,.8);animation:hw-livedot 2.4s ease-in-out infinite;z-index:2;pointer-events:none;transition:opacity .2s}',
+    '#hw-toggle[aria-expanded="true"] .hw-live{opacity:0}',
+    '.hw-x{width:18px;height:18px;stroke:#03130b;stroke-width:2.8;stroke-linecap:round}',
+    '#hw-toggle[aria-expanded="false"] .hw-x{opacity:0;transform:scale(.35) rotate(90deg)}',
+    '#hw-toggle[aria-expanded="false"] .hw-logo{opacity:1;transform:scale(1)}',
+    '#hw-toggle[aria-expanded="true"] .hw-logo{opacity:0;transform:scale(.35) rotate(-90deg)}',
+    '#hw-toggle[aria-expanded="true"] .hw-x{opacity:1;transform:scale(1) rotate(0)}',
+
+    /* panel — fixed height so it opens full-size and body stays scrollable */
+    '#hw-panel{display:none;width:320px;height:min(510px,calc(100svh - 100px));border-radius:20px;overflow:hidden;background:#0a0f1d;border:1px solid rgba(62,240,168,.18);box-shadow:0 28px 90px rgba(0,0,0,.75),0 0 0 1px rgba(62,240,168,.07);flex-direction:column;position:relative;transform:translateY(16px) scale(.95);opacity:0;transition:transform .38s cubic-bezier(.22,.68,0,1.2),opacity .3s}',
+    '#hw-panel.open{transform:none;opacity:1;pointer-events:auto}',
+
+    /* aurora background div — absolute, fills whole panel, does NOT scroll */
+    '#hw-aur{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:linear-gradient(180deg,#010912 0%,#020e1c 55%,#030c17 100%)}',
+    /* sweeping aurora curtain — conic gradient rotates like real northern lights */
+    '#hw-aur::before{content:"";position:absolute;top:-45%;left:-35%;right:-35%;bottom:-5%;background:conic-gradient(from 195deg at 40% 80%,transparent 0deg,rgba(62,240,168,.65) 28deg,rgba(79,214,255,.6) 58deg,rgba(130,60,230,.55) 90deg,rgba(62,240,168,.35) 118deg,transparent 148deg);filter:blur(22px);animation:hw-aur1 8s ease-in-out infinite alternate}',
+    /* radial colour pockets — purple top-right, green bottom-left, cyan centre */
+    '#hw-aur::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 85% 65% at 82% 18%,rgba(130,60,230,.6) 0%,transparent 62%),radial-gradient(ellipse 75% 60% at 14% 88%,rgba(62,240,168,.55) 0%,transparent 58%),radial-gradient(ellipse 55% 45% at 52% 52%,rgba(79,214,255,.22) 0%,transparent 68%);animation:hw-aur2 6s ease-in-out infinite alternate}',
+    '@keyframes hw-aur1{from{opacity:.7;transform:rotate(0deg) scale(1)}to{opacity:1;transform:rotate(32deg) scale(1.22)}}',
+    '@keyframes hw-aur2{from{opacity:.65;transform:translateY(0) scale(1)}to{opacity:1;transform:translateY(-16px) scale(1.1)}}',
+    /* particles — glow filter applied per-element via inline style */
+    '.hwp{position:absolute;border-radius:50%;pointer-events:none;z-index:1;animation:hw-rise linear infinite}',
+    '@keyframes hw-rise{0%{transform:translateY(0) translateX(0);opacity:0}10%{opacity:1}75%{opacity:.7}100%{transform:translateY(-500px) translateX(22px);opacity:0}}',
+
+    /* head — rich aurora header */
+    '#hw-head{padding:14px 15px;background:linear-gradient(135deg,#061428 0%,#0a1f3d 40%,#0d1a36 70%,#070e22 100%);border-bottom:1px solid rgba(62,240,168,.22);display:flex;align-items:center;gap:12px;flex-shrink:0;position:relative;z-index:2;overflow:hidden}',
+    /* aurora sweep across header — green left, purple right, animated */
+    '#hw-head::before{content:"";position:absolute;inset:0;background:conic-gradient(from 210deg at 18% 120%,transparent 0deg,rgba(62,240,168,.38) 28deg,rgba(79,214,255,.3) 52deg,rgba(130,60,230,.28) 78deg,transparent 105deg);filter:blur(8px);pointer-events:none;animation:hw-hd 7s ease-in-out infinite alternate}',
+    '#hw-head::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 60% 90% at 85% 50%,rgba(130,60,230,.28) 0%,transparent 70%),radial-gradient(ellipse 40% 80% at 10% 50%,rgba(62,240,168,.2) 0%,transparent 65%);pointer-events:none}',
+    '@keyframes hw-hd{from{opacity:.7;transform:scale(1) translateX(0)}to{opacity:1;transform:scale(1.08) translateX(6px)}}',
+    '.hw-av{width:40px;height:40px;flex-shrink:0;display:flex;align-items:center;justify-content:center}',
+    '.hw-bot{width:40px;height:44px;animation:hw-bob 3.6s ease-in-out infinite;filter:drop-shadow(0 0 7px rgba(62,240,168,.45))}',
+    '.hw-eye{transform-origin:center;transform-box:fill-box;animation:hw-blink 4.8s ease-in-out infinite}',
+    '.hw-eye2{animation-delay:.18s}',
+    '.hw-adot{animation:hw-pdot 2.2s ease-in-out infinite}',
+    '#hw-name{flex:1;min-width:0;position:relative;z-index:1}',
+    '#hw-name strong{display:block;font-size:.87rem;font-weight:700;color:#edf1ff;letter-spacing:.01em}',
+    '.hw-st{display:flex;align-items:center;gap:5px;font-size:.7rem;color:#7b86aa;margin-top:2px}',
+    '.hw-sdot{width:6px;height:6px;border-radius:50%;background:#3ef0a8;box-shadow:0 0 6px #3ef0a8;flex-shrink:0;animation:hw-pdot 2s ease-in-out infinite}',
+    '#hw-cls{width:28px;height:28px;border-radius:50%;background:transparent;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#7b86aa;flex-shrink:0;transition:color .2s,background .2s;position:relative;z-index:1}',
+    '#hw-cls:hover{color:#edf1ff;background:rgba(62,240,168,.1)}',
+    '#hw-cls svg{width:13px;height:13px;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;fill:none}',
+
+    /* body — transparent so aurora shows through; z-index above aurora */
+    '#hw-body{flex:1;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:10px;padding:14px 12px;position:relative;z-index:2;background:transparent;scrollbar-width:thin;scrollbar-color:rgba(62,240,168,.2) transparent;min-height:100px}',
+    /* messages */
+    '.hwm{position:relative;max-width:88%;padding:9px 13px;border-radius:13px;font-size:.82rem;line-height:1.6;word-break:break-word}',
+    '.hwm.bot{background:rgba(15,27,48,.9);backdrop-filter:blur(6px);color:#edf1ff;border-radius:4px 13px 13px 13px;align-self:flex-start;border:1px solid rgba(62,240,168,.12)}',
+    '.hwm.user{background:#3ef0a8;color:#03130b;border-radius:13px 4px 13px 13px;align-self:flex-end;font-weight:500}',
+    '.hwm.thinking{color:#7b86aa;font-style:italic;font-size:.76rem;align-self:flex-start;background:transparent;border:none;padding:5px 2px}',
+    '.hwm a{color:#3ef0a8;text-decoration:underline}',
+
+    /* foot — z-index above aurora */
+    '#hw-foot{display:flex;gap:8px;padding:10px 12px;border-top:1px solid rgba(62,240,168,.08);flex-shrink:0;background:rgba(10,15,29,.97);position:relative;z-index:2}',
+    '#hw-inp{flex:1;background:#0f1b30;border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:9px 12px;font-size:.82rem;color:#edf1ff;outline:none;min-width:0;transition:border-color .2s;font-family:inherit}',
+    '#hw-inp:focus{border-color:rgba(62,240,168,.45)}',
+    '#hw-inp::placeholder{color:#3e4865}',
+    '#hw-snd{width:36px;height:36px;flex-shrink:0;background:#3ef0a8;color:#03130b;border-radius:10px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .2s,transform .15s}',
+    '#hw-snd:hover{background:#62ffc4;transform:scale(1.07)}',
+    '#hw-snd svg{width:15px;height:15px;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}',
+
+    /* keyframes */
+    '@keyframes hw-glow{0%,100%{box-shadow:0 8px 32px rgba(62,240,168,.42),0 2px 8px rgba(0,0,0,.22),inset 0 1.5px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(0,0,0,.14)}50%{box-shadow:0 10px 52px rgba(62,240,168,.7),0 2px 8px rgba(0,0,0,.22),inset 0 1.5px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(0,0,0,.14)}}',
+    '@keyframes hw-sheen{0%,30%{transform:skewX(-15deg) translateX(0)}55%,100%{transform:skewX(-15deg) translateX(500%)}}',
+    '@keyframes hw-livedot{0%,100%{opacity:1;box-shadow:0 0 8px rgba(62,240,168,.8)}50%{opacity:.55;box-shadow:0 0 14px rgba(62,240,168,.4)}}',
+    '@keyframes hw-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}',
+    '@keyframes hw-blink{0%,87%,100%{transform:scaleY(1)}92%{transform:scaleY(.06)}96%{transform:scaleY(1)}}',
+    '@keyframes hw-pdot{0%,100%{opacity:1;filter:drop-shadow(0 0 3px #3ef0a8)}50%{opacity:.4;filter:drop-shadow(0 0 8px #3ef0a8)}}',
+
+    /* mobile */
+    '@media(max-width:640px){#hw-widget{bottom:90px;right:14px;gap:10px}#hw-toggle{width:48px;height:48px}.hw-logo{width:24px;height:24px}#hw-panel{width:min(300px,calc(100vw - 28px));height:min(380px,calc(100svh - 160px))}}',
+    '@media(max-width:400px){#hw-widget{bottom:80px;right:10px}#hw-panel{width:calc(100vw - 20px)}}'
+  ].join('');
+  document.head.appendChild(_s);
+
+  /* ── HTML ─────────────────────────────────────────────────── */
+  var wrap = document.createElement('div');
+  wrap.id = 'hw-widget';
+  wrap.setAttribute('aria-label', 'Chat with Helo');
+  wrap.innerHTML =
+    '<button id="hw-toggle" aria-label="Open Helo chat" aria-expanded="false">' +
+      /* Helo aurora logo */
+      '<svg class="hw-logo" viewBox="0 0 54 54" fill="none" aria-hidden="true">' +
+        '<path d="M5 38 Q17 8 27 23 T51 19" stroke="#03130b" stroke-width="7" stroke-linecap="round" fill="none" opacity=".9"/>' +
+        '<path d="M5 48 Q19 22 29 36 T51 32" stroke="#03130b" stroke-width="5" stroke-linecap="round" fill="none" opacity=".7"/>' +
+      '</svg>' +
+      /* X icon — shown when panel is open */
+      '<svg class="hw-x" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+        '<path d="M18 6L6 18M6 6l12 12"/>' +
+      '</svg>' +
+      /* live status dot — "AI is online" indicator */
+      '<span class="hw-live" aria-hidden="true"></span>' +
+    '</button>' +
+
+    '<div id="hw-panel" role="dialog" aria-label="Chat with Helo" aria-hidden="true">' +
+      /* aurora background layer — stays fixed as messages scroll */
+      '<div id="hw-aur" aria-hidden="true"></div>' +
+
+      /* HEAD */
+      '<div id="hw-head">' +
+        '<div class="hw-av">' +
+          '<svg class="hw-bot" viewBox="0 0 48 54" fill="none" aria-hidden="true">' +
+            /* antenna */
+            '<line x1="24" y1="13" x2="24" y2="5" stroke="#3ef0a8" stroke-width="2.2" stroke-linecap="round"/>' +
+            '<circle class="hw-adot" cx="24" cy="3.5" r="2.8" fill="#3ef0a8"/>' +
+            /* halo ring */
+            '<ellipse cx="24" cy="30" rx="20" ry="15" fill="none" stroke="rgba(62,240,168,.1)" stroke-width="9"/>' +
+            /* head */
+            '<rect x="3" y="13" width="42" height="32" rx="11" fill="#0d1526" stroke="#3ef0a8" stroke-width="1.6"/>' +
+            /* eyes */
+            '<rect class="hw-eye" x="9" y="20" width="11" height="10" rx="3.5" fill="#3ef0a8"/>' +
+            '<rect class="hw-eye hw-eye2" x="28" y="20" width="11" height="10" rx="3.5" fill="#3ef0a8"/>' +
+            /* smile */
+            '<path d="M13 36 Q24 44 35 36" stroke="#3ef0a8" stroke-width="2" fill="none" stroke-linecap="round"/>' +
+          '</svg>' +
+        '</div>' +
+        '<div id="hw-name">' +
+          '<strong>Helo</strong>' +
+          '<div class="hw-st"><span class="hw-sdot"></span>Ask me anything</div>' +
+        '</div>' +
+        '<button id="hw-cls" aria-label="Close chat">' +
+          '<svg viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12"/></svg>' +
+        '</button>' +
+      '</div>' +
+
+      /* BODY */
+      '<div id="hw-body">' +
+        '<div class="hwm bot">Hi! 👋 I\'m Helo\'s assistant. Ask me about <strong>pricing</strong>, how setup works, GDPR, languages, or type <em>demo</em> to try Helo free on your own site.</div>' +
+      '</div>' +
+
+      /* FOOT */
+      '<div id="hw-foot">' +
+        '<input id="hw-inp" type="text" placeholder="Ask about Helo…" aria-label="Your message" autocomplete="off">' +
+        '<button id="hw-snd" aria-label="Send">' +
+          '<svg viewBox="0 0 24 24" fill="none"><path d="M22 2L11 13M22 2L15 22l-4-9-9-4 20-7z"/></svg>' +
+        '</button>' +
+      '</div>' +
+
+    '</div>';
+  document.body.appendChild(wrap);
+
+  /* ── Aurora particles → injected into #hw-aur (not hw-body) so they
+        are fixed behind the chat and don't scroll with messages ── */
+  var _aur  = document.getElementById('hw-aur');
+  var _body = document.getElementById('hw-body');
+  var _pcolors = [
+    ['rgba(62,240,168,.9)',  '0 0 8px 3px rgba(62,240,168,.6)'],
+    ['rgba(79,214,255,.85)', '0 0 8px 3px rgba(79,214,255,.55)'],
+    ['rgba(130,60,230,.8)',  '0 0 8px 3px rgba(130,60,230,.5)'],
+    ['rgba(255,120,210,.75)','0 0 8px 3px rgba(255,120,210,.45)'],
+    ['rgba(62,240,168,.7)',  '0 0 6px 2px rgba(62,240,168,.5)'],
+  ];
+  for (var _i = 0; _i < 32; _i++) {
+    var _p = document.createElement('span');
+    _p.className = 'hwp';
+    var _sz = 2.2 + Math.random() * 4.5;
+    var _pc = _pcolors[_i % _pcolors.length];
+    _p.style.cssText = 'left:' + (Math.random() * 100) + '%;bottom:' + (Math.random() * 30) + '%;width:' + _sz + 'px;height:' + _sz + 'px;background:' + _pc[0] + ';box-shadow:' + _pc[1] + ';animation-duration:' + (7 + Math.random() * 9) + 's;animation-delay:-' + (Math.random() * 15) + 's';
+    _aur.appendChild(_p);
+  }
+
+  /* ── Helo product knowledge base ──────────────────────────── */
+  var _KB = [
+    { k: ['price', 'cost', '€', 'euro', 'pricing', 'fee', 'how much', 'expensive', 'cheap', 'afford', 'pay'],
+      a: 'Setup is a one-time fee — <strong>Starter €390</strong> or <strong>Season-Ready €590</strong>. The optional Care Plan is €129/month, cancel anytime. You only pay after testing your free demo — no card needed upfront. 💚' },
+    { k: ['how does', 'how do', 'how is', 'process', 'step', 'does it work', 'happen', 'build', 'create it'],
+      a: '3 simple steps:<br>1️⃣ Send your website URL — we scan your content.<br>2️⃣ Within <strong>48 hours</strong> you get a private demo link to test with real questions.<br>3️⃣ Happy? One snippet goes on your site and you\'re live.<br>You write nothing, train nothing. ⚡' },
+    { k: ['free', 'trial', 'demo', 'test', 'try', 'sample'],
+      a: 'Yes — every package starts with a <strong>free demo</strong> built from YOUR website. Test it before paying anything. No card, no commitment. Visit the <a href="contact.html" style="color:#3ef0a8">Contact page</a> to get started. 🌿' },
+    { k: ['language', 'multilingual', 'french', 'german', 'finnish', 'spanish', 'arabic', 'chinese', 'japanese', 'speak', 'translate'],
+      a: '<strong>90+ languages</strong> out of the box. The assistant detects which language the guest writes in and replies in the same one — automatically. No extra setup needed. 🌍' },
+    { k: ['gdpr', 'data', 'privacy', 'safe', 'secure', 'legal', 'eu', 'europe', 'complian'],
+      a: 'GDPR-safe by default — EU-compliant data handling, privacy-policy template included, and guest data is <strong>never</strong> used to train public AI models. Your content stays yours. 🔒' },
+    { k: ['cancel', 'pause', 'stop', 'contract', 'season', 'winter', 'summer', 'off-season'],
+      a: 'No long contracts. Cancel the Care Plan anytime — your assistant keeps running. Seasonal businesses can pause in the off-season and relaunch without paying for silence. ✅' },
+    { k: ['wrong', 'mistake', 'invent', 'hallucinate', 'bad answer', 'error', 'lie', 'promise', 'false'],
+      a: 'The assistant only answers from your <strong>approved content</strong> — it never invents prices or makes promises. Unknown questions are handed to your email or WhatsApp. You approve the demo before it goes live. 🛡️' },
+    { k: ['booking', 'system', 'bókun', 'johku', 'trekk', 'bokun', 'integration', 'calendar', 'reservation', 'fareharbor'],
+      a: 'Helo links guests into your existing booking flow — Bókun, Johku, TrekkSoft, Fareharbor, or a simple form. It doesn\'t replace your system; it fills it with warmer leads. 📅' },
+    { k: ['time', 'long', 'fast', '48', 'hour', 'setup', 'quick', 'ready', 'live'],
+      a: '<strong>48 hours</strong> from "yes" to live on your website — that\'s our promise. Day 1 we scan your site. Day 2 you get your private demo. After approval, installation takes about 5 minutes. ⚡' },
+    { k: ['start', 'begin', 'contact', 'sign up', 'get started', 'ready', 'next step', 'order'],
+      a: 'Easiest way: go to our <a href="contact.html" style="color:#3ef0a8">Contact page</a>, paste your website URL, and within 48 hours you\'ll have a demo built from your content — free, no commitment, no card. 👉' },
+    { k: ['what is helo', 'what does helo', 'about helo', 'explain helo', 'tell me about helo', 'overview', 'introduce helo'],
+      a: 'Helo builds <strong>AI guest assistants</strong> for tourism businesses. Visitors get instant answers in any language, 24/7. Helo handles pricing questions, availability, lead capture, and bookings — so your inbox fills with qualified enquiries instead of basic questions. 🌌' },
+    { k: ['tourism', 'hotel', 'safari', 'tour', 'travel', 'outdoor', 'activity', 'wilderness', 'lodge', 'hospitality'],
+      a: 'Helo is built specifically for <strong>tourism</strong> — safaris, guided tours, wilderness lodges, activity companies. It understands seasonal businesses, multilingual guests, and the real questions travellers ask. 🏔️' },
+    { k: ['lead', 'email', 'capture', 'inquiry', 'enquiry', 'follow up', 'contact form'],
+      a: 'Helo captures leads automatically. When a guest is ready to book, the assistant collects their name and email and sends it straight to your inbox. No guest falls through the cracks — even at 2am. 📩' },
+    { k: ['install', 'snippet', 'code', 'technical', 'website', 'wordpress', 'wix', 'squarespace'],
+      a: 'Installation is <strong>one small code snippet</strong> — copy, paste, done. We handle it with you or your web person. Takes about 5 minutes and breaks nothing. No technical skills needed. 🔧' },
+    { k: ['support', 'help', 'update', 'maintain', 'care', 'plan', 'service', 'include'],
+      a: 'The <strong>Care Plan (€129/mo)</strong> covers content updates, monthly quality reviews, conversation insights reports, platform costs, and email support with 24h response. Without it we hand you full access and you manage it directly. 💬' },
+    { k: ['calculator', 'roi', 'return', 'save', 'profit', 'money', 'earn', 'revenue'],
+      a: 'Check our <a href="calculator.html" style="color:#3ef0a8">ROI Calculator</a> — plug in your question volume, booking value, and season length to see what unanswered enquiries are costing you. Most clients recover the setup fee in the first season. 📊' },
+  ];
+
+  var _FALLBACK = 'Good question! Visit our <a href="how-it-works.html" style="color:#3ef0a8">How It Works</a> or <a href="pricing.html" style="color:#3ef0a8">Pricing</a> pages, or <a href="contact.html" style="color:#3ef0a8">drop us a message</a> — we reply within a few hours. 💚';
+
+  function _answer(q) {
+    var ql = q.toLowerCase().trim();
+    /* standalone greetings */
+    if (/^(hi|hello|hey|hei|moi|terve|hallo|bonjour|salut|hola|ciao)[!.,\s😊👋]*$/i.test(ql))
+      return 'Hi! 👋 Great to meet you. I\'m Helo\'s assistant. Ask me about pricing, how it works, GDPR, languages — or type <em>demo</em> to try Helo free on your own website.';
+    /* conversational — MUST come before KB loop so broad keywords don\'t match */
+    if (/how are you|how('re| are) you doing|you okay|you good|you alright/i.test(ql))
+      return 'Doing great, thanks for asking! 😊 I\'m Helo\'s AI assistant — always on and ready to help. What would you like to know? Pricing, how setup works, languages we support?';
+    if (/what('s| is) your name|who are you|introduce yourself/i.test(ql))
+      return 'I\'m Helo\'s assistant — built to answer questions about our AI guest assistant product for tourism businesses. Ask me about pricing, the free demo, GDPR, or anything Helo. 🌌';
+    if (/what can you (do|help|answer)|how can you help|what are you/i.test(ql))
+      return 'I can answer questions about Helo — pricing, how it works, languages supported, GDPR, setup time, booking integrations, and more. Type <em>demo</em> to get a free demo on your own website. 💚';
+    if (/(good morning|good afternoon|good evening|good night)/i.test(ql))
+      return 'Good to hear from you! 🌙 Ask me anything about Helo — pricing, setup, languages, GDPR — I\'m here to help.';
+    if (/^(ok|okay|sure|cool|great|nice|awesome|perfect|got it|i see)[!.,\s]*$/i.test(ql))
+      return 'Great! Is there anything else you\'d like to know about Helo? Pricing, the demo, how it handles bookings? 💚';
+    /* thanks */
+    if (/(thank|thanks|kiitos|danke|merci|gracias)/i.test(ql))
+      return 'Happy to help! Anything else about Helo — pricing, setup, GDPR — just ask. 💚';
+    /* demo shortcut */
+    if (/\bdemo\b/i.test(ql))
+      return 'Love it! Head to our <a href="contact.html" style="color:#3ef0a8">Contact page</a>, paste your website URL, and within 48 hours you\'ll have a demo assistant trained on your own content — free, no card. 🌿';
+    /* KB product lookup */
+    for (var _j = 0; _j < _KB.length; _j++) {
+      if (_KB[_j].k.some(function (k) { return ql.indexOf(k) !== -1; }))
+        return _KB[_j].a;
+    }
+    return _FALLBACK;
+  }
+
+  /* ── Widget logic ─────────────────────────────────────────── */
+  var _tog  = document.getElementById('hw-toggle');
+  var _pan  = document.getElementById('hw-panel');
+  var _cls  = document.getElementById('hw-cls');
+  var _inp  = document.getElementById('hw-inp');
+  var _snd  = document.getElementById('hw-snd');
+  var _hist = [];
+
+  function _open(v) {
+    if (v) {
+      /* make visible first, then trigger transition in next paint */
+      _pan.style.display = 'flex';
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () { _pan.classList.add('open'); });
+      });
+      _tog.setAttribute('aria-expanded', 'true');
+      _pan.setAttribute('aria-hidden', 'false');
+      if (_inp) setTimeout(function () { _inp.focus(); }, 100);
+    } else {
+      _pan.classList.remove('open');
+      _tog.setAttribute('aria-expanded', 'false');
+      _pan.setAttribute('aria-hidden', 'true');
+      /* hide after transition so close animation plays fully */
+      setTimeout(function () {
+        if (!_pan.classList.contains('open')) _pan.style.display = 'none';
+      }, 420);
+    }
+  }
+
+  _tog.addEventListener('click', function () { _open(_pan.style.display !== 'flex'); });
+  _cls.addEventListener('click', function () { _open(false); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && _pan.classList.contains('open')) _open(false);
+  });
+
+  function _add(text, role) {
+    var m = document.createElement('div');
+    m.className = 'hwm ' + role;
+    if (role === 'bot') { m.innerHTML = text; } else { m.textContent = text; }
+    _body.appendChild(m);
+    _body.scrollTop = _body.scrollHeight;
+    return m;
+  }
+
+  async function _send() {
+    if (!_inp) return;
+    var q = _inp.value.trim(); if (!q) return;
+    _inp.value = '';
+    _add(q, 'user');
+    var t = _add('Typing…', 'thinking');
+    _hist.push({ role: 'user', content: q });
+    var ans = null;
+    /* try live AI first if deployed; falls through silently if unavailable */
+    try { ans = await queryAI(_hist, '/api/widget'); } catch (e) {}
+    if (!ans) ans = _answer(q);
+    _hist.push({ role: 'assistant', content: ans });
+    if (_hist.length > 20) _hist.splice(0, _hist.length - 20);
+    if (t.parentNode) t.remove();
+    _add(ans, 'bot');
+  }
+
+  _snd.addEventListener('click', _send);
+  _inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') _send(); });
+
+})();

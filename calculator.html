@@ -3,44 +3,61 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Savings Calculator — What does silence cost? | AuroraReply</title>
+<title>Savings Calculator — What does silence cost? | Helo</title>
 <meta name="description" content="Free calculator: see what unanswered overnight guest questions cost your tourism business per season — and what answering them instantly is worth.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Fraunces:ital,opsz,wght@1,9..144,300..600&family=Inter:wght@200;300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/styles.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2304060d'/%3E%3Cpath d='M8 40 Q20 12 32 26 T56 22' stroke='%233ef0a8' stroke-width='6' fill='none' stroke-linecap='round' opacity='.9'/%3E%3Cpath d='M8 50 Q22 26 34 38 T56 34' stroke='%234fd6ff' stroke-width='4' fill='none' stroke-linecap='round' opacity='.7'/%3E%3C/svg%3E">
-<!-- TODO before deploy: replace aurorareply.com with your final domain -->
+<!-- TODO before deploy: replace heloo.online with your final domain -->
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="AuroraReply">
+<meta property="og:site_name" content="Helo">
 <meta property="og:title" content="Free Savings Calculator — What do unanswered guest questions cost?">
 <meta property="og:description" content="Estimate what slow replies cost your tourism business per season — free interactive calculator, no signup.">
-<meta property="og:url" content="https://aurorareply.com/calculator.html">
-<meta property="og:image" content="https://aurorareply.com/assets/og.png">
+<meta property="og:url" content="https://heloo.online/calculator.html">
+<meta property="og:image" content="https://heloo.online/assets/og.png">
 <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://heloo.online/calculator.html">
 </head>
 <body>
+<a href="#main-content" class="skip-link">Skip to main content</a>
 
-<nav id="nav">
+<nav id="nav" aria-label="Main navigation">
   <div class="nav-inner">
-    <a class="brand" href="index.html"><img src="assets/logo-mark.svg" alt="">AuroraReply</a>
+    <a href="index.html" class="brand">
+      <svg width="26" height="26" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <rect width="64" height="64" rx="14" fill="#04060d"/>
+        <path d="M8 40 Q20 12 32 26 T56 22" stroke="#3ef0a8" stroke-width="6" fill="none" stroke-linecap="round" opacity=".9"/>
+        <path d="M8 50 Q22 26 34 38 T56 34" stroke="#4fd6ff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/>
+      </svg>
+      HELO<span class="brand-bot" aria-hidden="true"><svg class="bot-icon" width="20" height="20" viewBox="0 0 24 26" fill="none">
+        <line x1="12" y1="5" x2="12" y2="1.2" stroke="#3ef0a8" stroke-width="1.8" stroke-linecap="round"/>
+        <circle class="bot-dot" cx="12" cy="1.2" r="2" fill="#3ef0a8"/>
+        <rect x="2" y="5" width="20" height="16" rx="5" stroke="#3ef0a8" stroke-width="1.8" fill="rgba(62,240,168,0.07)"/>
+        <rect class="bot-eye" x="6" y="10" width="4" height="4" rx="1.5" fill="#3ef0a8"/>
+        <rect class="bot-eye" x="14" y="10" width="4" height="4" rx="1.5" fill="#3ef0a8"/>
+        <path d="M8 18 Q12 22 16 18" stroke="#3ef0a8" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      </svg></span>
+    </a>
     <div class="nav-links">
-      <a href="demo.html">Live demo</a>
-      <a href="pricing.html">Pricing</a>
-      <a href="calculator.html">Calculator</a>
       <a href="how-it-works.html">How it works</a>
-      <a class="pill solid" href="contact.html">Free demo</a>
+      <a href="pricing.html">Pricing</a>
+      <a href="demo.html">Demo</a>
+      <a href="calculator.html">Calculator</a>
+      <a href="contact.html" class="pill magnetic">Get your demo</a>
     </div>
-    <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
+    <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
   </div>
 </nav>
-<div class="mobile-menu" id="mobileMenu">
-  <a href="index.html">Home</a>
-  <a href="demo.html">Live demo</a>
-  <a href="pricing.html">Pricing</a>
-  <a href="calculator.html">Calculator</a>
+<div id="mobileMenu" role="dialog" aria-modal="true" aria-label="Navigation">
   <a href="how-it-works.html">How it works</a>
-  <a class="pill solid" href="contact.html">Get a free demo</a>
+  <a href="pricing.html">Pricing</a>
+  <a href="demo.html">Demo</a>
+  <a href="calculator.html">Calculator</a>
+  <a href="contact.html" class="pill solid lg">Get your demo &rarr;</a>
 </div>
 
 <header class="hero page-hero">
@@ -57,7 +74,7 @@
   </div>
 </header>
 
-<section>
+<section id="main-content">
   <div class="wrap">
     <div class="index reveal">The free tool</div>
     <h1 class="display reveal d1">Count the bookings<br><span class="alt">you never saw.</span></h1>
@@ -87,7 +104,7 @@
 
       <div class="result-card reveal d3">
         <div class="rrow"><div class="rlabel">Revenue lost to silence, per season</div><div class="rval lost" id="r-lost">€0</div></div>
-        <div class="rrow"><div class="rlabel">AuroraReply cost, full season</div><div class="rval" id="r-cost">€0</div></div>
+        <div class="rrow"><div class="rlabel">Helo cost, full season</div><div class="rval" id="r-cost">€0</div></div>
         <div class="rrow"><div class="rlabel">Return on every euro</div><div class="rval gain" id="r-roi">0×</div></div>
         <div class="cta-row">
           <a class="pill solid magnetic" href="contact.html">Stop the loss — free demo</a>
@@ -132,7 +149,7 @@
     </div>
   </div>
 </section>
-
+<div class="sec-div" aria-hidden="true"></div>
 <section class="tight veil">
   <div class="wrap">
     <div class="teaser reveal">
@@ -147,9 +164,17 @@
 
 <footer>
   <div class="foot">
-    <div class="fbrand">AuroraReply</div>
-    <div>AI guest assistants for tourism &amp; hospitality · Made in Finland 🇫🇮</div>
-    <div><a href="demo.html">Demo</a> · <a href="pricing.html">Pricing</a> · <a href="privacy.html">Privacy</a></div>
+    <span class="fbrand">Helo</span>
+    <div class="foot-links">
+      <a href="privacy.html">Privacy</a>
+      <span style="color:var(--dim)">&middot;</span>
+      <a href="terms.html">Terms</a>
+      <span style="color:var(--dim)">&middot;</span>
+      <a href="contact.html">Contact</a>
+      <span style="color:var(--dim)">&middot;</span>
+      <a href="mailto:hello@heloo.online">hello@heloo.online</a>
+    </div>
+    <div class="foot-copy">&copy; 2026 Helo. All rights reserved.</div>
   </div>
 </footer>
 

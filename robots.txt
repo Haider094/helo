@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
 
-# TODO before deploy: replace aurorareply.com with your final domain
-Sitemap: https://aurorareply.com/sitemap.xml
+Sitemap: https://heloo.online/sitemap.xml

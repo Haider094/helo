@@ -3,44 +3,62 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Get Your Free Demo — AuroraReply</title>
+<title>Get Your Free AI Chatbot Demo — Contact Helo</title>
 <meta name="description" content="Send your website address. Within two days you get a private link to your own AI guest assistant — test it, then decide. Free, no card.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Fraunces:ital,opsz,wght@1,9..144,300..600&family=Inter:wght@200;300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/styles.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2304060d'/%3E%3Cpath d='M8 40 Q20 12 32 26 T56 22' stroke='%233ef0a8' stroke-width='6' fill='none' stroke-linecap='round' opacity='.9'/%3E%3Cpath d='M8 50 Q22 26 34 38 T56 34' stroke='%234fd6ff' stroke-width='4' fill='none' stroke-linecap='round' opacity='.7'/%3E%3C/svg%3E">
-<!-- TODO before deploy: replace aurorareply.com with your final domain -->
+<!-- TODO before deploy: replace heloo.online with your final domain -->
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="AuroraReply">
-<meta property="og:title" content="Get Your Free Demo — AuroraReply">
+<meta property="og:site_name" content="Helo">
+<meta property="og:title" content="Get Your Free Demo — Helo">
 <meta property="og:description" content="Send your website address — within two days you test your own AI guest assistant. Free, no card, no commitment.">
-<meta property="og:url" content="https://aurorareply.com/contact.html">
-<meta property="og:image" content="https://aurorareply.com/assets/og.png">
+<meta property="og:url" content="https://heloo.online/contact.html">
+<meta property="og:image" content="https://heloo.online/assets/og.png">
 <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://heloo.online/contact.html">
 </head>
 <body>
+<a href="#main-content" class="skip-link">Skip to main content</a>
 
-<nav id="nav">
+
+<nav id="nav" aria-label="Main navigation">
   <div class="nav-inner">
-    <a class="brand" href="index.html"><img src="assets/logo-mark.svg" alt="">AuroraReply</a>
+    <a href="index.html" class="brand">
+      <svg width="26" height="26" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <rect width="64" height="64" rx="14" fill="#04060d"/>
+        <path d="M8 40 Q20 12 32 26 T56 22" stroke="#3ef0a8" stroke-width="6" fill="none" stroke-linecap="round" opacity=".9"/>
+        <path d="M8 50 Q22 26 34 38 T56 34" stroke="#4fd6ff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/>
+      </svg>
+      HELO<span class="brand-bot" aria-hidden="true"><svg class="bot-icon" width="20" height="20" viewBox="0 0 24 26" fill="none">
+        <line x1="12" y1="5" x2="12" y2="1.2" stroke="#3ef0a8" stroke-width="1.8" stroke-linecap="round"/>
+        <circle class="bot-dot" cx="12" cy="1.2" r="2" fill="#3ef0a8"/>
+        <rect x="2" y="5" width="20" height="16" rx="5" stroke="#3ef0a8" stroke-width="1.8" fill="rgba(62,240,168,0.07)"/>
+        <rect class="bot-eye" x="6" y="10" width="4" height="4" rx="1.5" fill="#3ef0a8"/>
+        <rect class="bot-eye" x="14" y="10" width="4" height="4" rx="1.5" fill="#3ef0a8"/>
+        <path d="M8 18 Q12 22 16 18" stroke="#3ef0a8" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      </svg></span>
+    </a>
     <div class="nav-links">
-      <a href="demo.html">Live demo</a>
-      <a href="pricing.html">Pricing</a>
-      <a href="calculator.html">Calculator</a>
       <a href="how-it-works.html">How it works</a>
-      <a class="pill solid" href="contact.html">Free demo</a>
+      <a href="pricing.html">Pricing</a>
+      <a href="demo.html">Demo</a>
+      <a href="calculator.html">Calculator</a>
+      <a href="contact.html" class="pill magnetic">Get your demo</a>
     </div>
-    <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
+    <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
   </div>
 </nav>
-<div class="mobile-menu" id="mobileMenu">
-  <a href="index.html">Home</a>
-  <a href="demo.html">Live demo</a>
-  <a href="pricing.html">Pricing</a>
-  <a href="calculator.html">Calculator</a>
+<div id="mobileMenu" role="dialog" aria-modal="true" aria-label="Navigation">
   <a href="how-it-works.html">How it works</a>
-  <a class="pill solid" href="contact.html">Get a free demo</a>
+  <a href="pricing.html">Pricing</a>
+  <a href="demo.html">Demo</a>
+  <a href="calculator.html">Calculator</a>
+  <a href="contact.html" class="pill solid lg">Get your demo &rarr;</a>
 </div>
 
 <header class="hero page-hero">
@@ -57,7 +75,7 @@
   </div>
 </header>
 
-<section>
+<section id="main-content">
   <div class="wrap">
     <div class="index reveal">The beginning</div>
     <h1 class="display reveal d1">Send your website.<br><span class="glow">Get it answering.</span></h1>
@@ -87,17 +105,46 @@
       </form>
 
       <div class="contact-ways reveal d3">
+        <p class="ways-label">What to expect</p>
+
+        <div class="way" style="cursor:default">
+          <div class="ic">📋</div>
+          <div class="way-text">
+            <b>Day 1 — we scan your site</b>
+            <span>We read your tours, prices, and FAQs to understand your business before we build anything.</span>
+          </div>
+        </div>
+
+        <div class="way" style="cursor:default">
+          <div class="ic">🔗</div>
+          <div class="way-text">
+            <b>Day 2 — your private demo link</b>
+            <span>Test your assistant with the hardest questions your guests actually ask. If something's off, we fix it.</span>
+          </div>
+        </div>
+
+        <div class="way" style="cursor:default">
+          <div class="ic">✅</div>
+          <div class="way-text">
+            <b>You decide, no pressure</b>
+            <span>Happy with it? We go live. Not ready? No invoice, no obligation.</span>
+          </div>
+        </div>
+
         <a class="way" data-whatsapp href="#">
           <div class="ic">💬</div>
-          <div><b>WhatsApp</b><span>Fastest for quick questions</span></div>
+          <div class="way-text">
+            <b>Prefer WhatsApp?</b>
+            <span>Message us directly — fastest way to get a quick answer or start the process.</span>
+          </div>
         </a>
-        <div class="way" style="cursor:default">
-          <div class="ic">⏱️</div>
-          <div><b>What happens next</b><span>Day 1: we read your site → Day 2: your demo link arrives → You decide.</span></div>
-        </div>
+
         <div class="way" style="cursor:default">
           <div class="ic">🔒</div>
-          <div><b>GDPR-compliant</b><span>EU data handling · your content stays yours</span></div>
+          <div class="way-text">
+            <b>GDPR-safe by default</b>
+            <span>EU data handling. Your content stays yours — never shared, never sold.</span>
+          </div>
         </div>
       </div>
     </div>
@@ -105,7 +152,7 @@
 </section>
 
 <div class="vista" aria-hidden="true">
-  <div class="v-aur" style="opacity:.28"></div>
+  <div class="v-aur" style="opacity:.55"></div>
   <div class="shoot"></div>
   <div class="birds">
     <svg viewBox="0 0 120 30" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="rgba(190,215,255,.6)" stroke-width="2" stroke-linecap="round">
@@ -123,9 +170,17 @@
 
 <footer>
   <div class="foot">
-    <div class="fbrand">AuroraReply</div>
-    <div>AI guest assistants for tourism &amp; hospitality · Made in Finland 🇫🇮</div>
-    <div><a href="demo.html">Demo</a> · <a href="pricing.html">Pricing</a> · <a href="calculator.html">Calculator</a> · <a href="privacy.html">Privacy</a></div>
+    <span class="fbrand">Helo</span>
+    <div class="foot-links">
+      <a href="privacy.html">Privacy</a>
+      <span style="color:var(--dim)">&middot;</span>
+      <a href="terms.html">Terms</a>
+      <span style="color:var(--dim)">&middot;</span>
+      <a href="contact.html">Contact</a>
+      <span style="color:var(--dim)">&middot;</span>
+      <a href="mailto:hello@heloo.online">hello@heloo.online</a>
+    </div>
+    <div class="foot-copy">&copy; 2026 Helo. All rights reserved.</div>
   </div>
 </footer>
 

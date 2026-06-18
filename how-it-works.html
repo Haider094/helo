@@ -42,11 +42,22 @@
       </svg></span>
     </a>
     <div class="nav-links">
-      <a href="how-it-works.html">How it works</a>
-      <a href="pricing.html">Pricing</a>
-      <a href="demo.html">Demo</a>
-      <a href="calculator.html">Calculator</a>
-      <a href="contact.html" class="pill magnetic">Get your demo</a>
+      <a href="how-it-works.html" data-i18n="nav.hiw">How it works</a>
+      <a href="pricing.html" data-i18n="nav.pricing">Pricing</a>
+      <a href="demo.html" data-i18n="nav.demo">Demo</a>
+      <a href="calculator.html" data-i18n="nav.calc">Calculator</a>
+      <a href="contact.html" class="pill magnetic" data-i18n="nav.cta">Get your demo</a>
+    </div>
+    <div class="lang-sw" id="heloLangSw">
+      <button class="lang-btn" id="heloLangBtn" aria-label="Change language" aria-expanded="false">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        <span id="heloLangCode">EN</span>
+        <svg class="lang-chev" width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="lang-drop" id="heloLangDrop" role="listbox" aria-label="Language">
+        <div class="lang-opt active" data-lang="en" role="option">English</div>
+        <div class="lang-opt" data-lang="fi" role="option">Suomi</div>
+      </div>
     </div>
     <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false">
       <span></span><span></span><span></span>
@@ -54,11 +65,11 @@
   </div>
 </nav>
 <div id="mobileMenu" role="dialog" aria-modal="true" aria-label="Navigation">
-  <a href="how-it-works.html">How it works</a>
-  <a href="pricing.html">Pricing</a>
-  <a href="demo.html">Demo</a>
-  <a href="calculator.html">Calculator</a>
-  <a href="contact.html" class="pill solid lg">Get your demo &rarr;</a>
+  <a href="how-it-works.html" data-i18n="nav.hiw">How it works</a>
+  <a href="pricing.html" data-i18n="nav.pricing">Pricing</a>
+  <a href="demo.html" data-i18n="nav.demo">Demo</a>
+  <a href="calculator.html" data-i18n="nav.calc">Calculator</a>
+  <a href="contact.html" class="pill solid lg" data-i18n="nav.cta.mob">Get your demo &rarr;</a>
 </div>
 
 <header class="hero page-hero">
@@ -77,29 +88,29 @@
 
 <section id="main-content">
   <div class="wrap">
-    <div class="index reveal">The process</div>
-    <h1 class="display reveal d1">You do <span class="glow">nothing.</span><br><span class="alt">That's the point.</span></h1>
+    <div class="index reveal" data-i18n="hiw.label">The process</div>
+    <h1 class="display reveal d1" data-i18n-html="hiw.h1">You do <span class="glow">nothing.</span><br><span class="alt">That's the point.</span></h1>
     <div class="acts reveal d2">
-      <div class="act"><div class="no">01</div><h3>We read your website</h3><p>Send your address. Your tours, prices, FAQs, booking terms and PDFs become the assistant's knowledge automatically. You write nothing, train nothing.</p></div>
-      <div class="act"><div class="no">02</div><h3>You approve the demo</h3><p>Within two days, a private link arrives. Ask it your hardest guest questions. Anything off? We tune the answers until they're exactly right — two rounds included.</p></div>
-      <div class="act"><div class="no">03</div><h3>We install it</h3><p>One small code snippet on your website — we handle it with you or your web person. Takes minutes, breaks nothing.</p></div>
-      <div class="act"><div class="no">04</div><h3>It answers all season</h3><p>Every visitor gets instant answers in their language, day and night. Warm leads land in your inbox. You update tours or prices? It re-learns.</p></div>
+      <div class="act"><div class="no">01</div><h3 data-i18n="hiw.a1.h">We read your website</h3><p data-i18n="hiw.a1.p">Send your address. Your tours, prices, FAQs, booking terms and PDFs become the assistant's knowledge automatically. You write nothing, train nothing.</p></div>
+      <div class="act"><div class="no">02</div><h3 data-i18n="hiw.a2.h">You approve the demo</h3><p data-i18n="hiw.a2.p">Within two days, a private link arrives. Ask it your hardest guest questions. Anything off? We tune the answers until they're exactly right — two rounds included.</p></div>
+      <div class="act"><div class="no">03</div><h3 data-i18n="hiw.a3.h">We install it</h3><p data-i18n="hiw.a3.p">One small code snippet on your website — we handle it with you or your web person. Takes minutes, breaks nothing.</p></div>
+      <div class="act"><div class="no">04</div><h3 data-i18n="hiw.a4.h">It answers all season</h3><p data-i18n="hiw.a4.p">Every visitor gets instant answers in their language, day and night. Warm leads land in your inbox. You update tours or prices? It re-learns.</p></div>
     </div>
   </div>
 </section>
 <div class="sec-div" aria-hidden="true"></div>
 <section class="veil">
   <div class="wrap">
-    <div class="index reveal">The ground rules</div>
-    <h2 class="display reveal d1">Safe. <span class="alt">Honest.</span> <span class="glow">Yours.</span></h2>
+    <div class="index reveal" data-i18n="hiw.rules.label">The ground rules</div>
+    <h2 class="display reveal d1" data-i18n-html="hiw.rules.h2">Safe. <span class="alt">Honest.</span> <span class="glow">Yours.</span></h2>
     <div class="demo-grid" style="margin-top:40px">
       <div class="reveal d1">
-        <div class="qa"><h3>It never invents</h3><p>The assistant answers only from your approved content. No made-up prices, no imaginary promises. Unknown question? It hands the guest to your email or WhatsApp.</p></div>
-        <div class="qa"><h3>GDPR by default</h3><p>EU-compliant data handling, privacy-policy template included, and no guest data used to train public AI models.</p></div>
+        <div class="qa"><h3 data-i18n="hiw.qa1.h">It never invents</h3><p data-i18n="hiw.qa1.p">The assistant answers only from your approved content. No made-up prices, no imaginary promises. Unknown question? It hands the guest to your email or WhatsApp.</p></div>
+        <div class="qa"><h3 data-i18n="hiw.qa2.h">GDPR by default</h3><p data-i18n="hiw.qa2.p">EU-compliant data handling, privacy-policy template included, and no guest data used to train public AI models.</p></div>
       </div>
       <div class="reveal d2">
-        <div class="qa"><h3>You own everything</h3><p>Your content, your guest data, your account. Stop the care plan anytime — the assistant keeps working and we hand you the keys.</p></div>
-        <div class="qa"><h3>Built for seasons</h3><p>Pause in May, relaunch in November. Seasonal businesses shouldn't pay for silence — so they don't.</p></div>
+        <div class="qa"><h3 data-i18n="hiw.qa3.h">You own everything</h3><p data-i18n="hiw.qa3.p">Your content, your guest data, your account. Stop the care plan anytime — the assistant keeps working and we hand you the keys.</p></div>
+        <div class="qa"><h3 data-i18n="hiw.qa4.h">Built for seasons</h3><p data-i18n="hiw.qa4.p">Pause in May, relaunch in November. Seasonal businesses shouldn't pay for silence — so they don't.</p></div>
       </div>
     </div>
   </div>
@@ -131,10 +142,10 @@
   <div class="wrap">
     <div class="teaser reveal">
       <div>
-        <h3>Two days from now, <span style="background:linear-gradient(100deg,var(--aurora),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent">it's answering.</span></h3>
-        <p>Start with the free demo — your website, your tours, zero commitment.</p>
+        <h3 data-i18n-html="hiw.tsr.h">Two days from now, <span style="background:linear-gradient(100deg,var(--aurora),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent">it's answering.</span></h3>
+        <p data-i18n="hiw.tsr.p">Start with the free demo — your website, your tours, zero commitment.</p>
       </div>
-      <a class="pill solid magnetic" href="contact.html">Start now</a>
+      <a class="pill solid magnetic" href="contact.html" data-i18n="hiw.tsr.cta">Start now</a>
     </div>
   </div>
 </section>
@@ -142,19 +153,11 @@
 <footer>
   <div class="foot">
     <span class="fbrand">Helo</span>
-    <div class="foot-links">
-      <a href="privacy.html">Privacy</a>
-      <span style="color:var(--dim)">&middot;</span>
-      <a href="terms.html">Terms</a>
-      <span style="color:var(--dim)">&middot;</span>
-      <a href="contact.html">Contact</a>
-      <span style="color:var(--dim)">&middot;</span>
-      <a href="mailto:hello@heloo.online">hello@heloo.online</a>
-    </div>
-    <div class="foot-copy">&copy; 2026 Helo. All rights reserved.</div>
+    <div class="foot-copy">&copy; 2026 Helo &nbsp;&middot;&nbsp; <a href="privacy.html" data-i18n="footer.privacy">Privacy</a> &nbsp;&middot;&nbsp; <a href="terms.html" data-i18n="footer.terms">Terms</a></div>
   </div>
 </footer>
 
 <script src="assets/site.js"></script>
+<script src="assets/lang.js"></script>
 </body>
 </html>

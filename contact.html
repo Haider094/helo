@@ -42,11 +42,22 @@
       </svg></span>
     </a>
     <div class="nav-links">
-      <a href="how-it-works.html">How it works</a>
-      <a href="pricing.html">Pricing</a>
-      <a href="demo.html">Demo</a>
-      <a href="calculator.html">Calculator</a>
-      <a href="contact.html" class="pill magnetic">Get your demo</a>
+      <a href="how-it-works.html" data-i18n="nav.hiw">How it works</a>
+      <a href="pricing.html" data-i18n="nav.pricing">Pricing</a>
+      <a href="demo.html" data-i18n="nav.demo">Demo</a>
+      <a href="calculator.html" data-i18n="nav.calc">Calculator</a>
+      <a href="contact.html" class="pill magnetic" data-i18n="nav.cta">Get your demo</a>
+    </div>
+    <div class="lang-sw" id="heloLangSw">
+      <button class="lang-btn" id="heloLangBtn" aria-label="Change language" aria-expanded="false">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        <span id="heloLangCode">EN</span>
+        <svg class="lang-chev" width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="lang-drop" id="heloLangDrop" role="listbox" aria-label="Language">
+        <div class="lang-opt active" data-lang="en" role="option">English</div>
+        <div class="lang-opt" data-lang="fi" role="option">Suomi</div>
+      </div>
     </div>
     <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false">
       <span></span><span></span><span></span>
@@ -54,11 +65,11 @@
   </div>
 </nav>
 <div id="mobileMenu" role="dialog" aria-modal="true" aria-label="Navigation">
-  <a href="how-it-works.html">How it works</a>
-  <a href="pricing.html">Pricing</a>
-  <a href="demo.html">Demo</a>
-  <a href="calculator.html">Calculator</a>
-  <a href="contact.html" class="pill solid lg">Get your demo &rarr;</a>
+  <a href="how-it-works.html" data-i18n="nav.hiw">How it works</a>
+  <a href="pricing.html" data-i18n="nav.pricing">Pricing</a>
+  <a href="demo.html" data-i18n="nav.demo">Demo</a>
+  <a href="calculator.html" data-i18n="nav.calc">Calculator</a>
+  <a href="contact.html" class="pill solid lg" data-i18n="nav.cta.mob">Get your demo &rarr;</a>
 </div>
 
 <header class="hero page-hero">
@@ -77,73 +88,73 @@
 
 <section id="main-content">
   <div class="wrap">
-    <div class="index reveal">The beginning</div>
-    <h1 class="display reveal d1">Send your website.<br><span class="glow">Get it answering.</span></h1>
-    <p class="body-copy reveal d2" style="margin-top:18px">Within two days you get a private link to your own assistant, trained on your tours and prices. Test it with your hardest guest questions — then decide.</p>
+    <div class="index reveal" data-i18n="con.label">The beginning</div>
+    <h1 class="display reveal d1" data-i18n-html="con.h1">Send your website.<br><span class="glow">Get it answering.</span></h1>
+    <p class="body-copy reveal d2" style="margin-top:18px" data-i18n="con.intro">Within two days you get a private link to your own assistant, trained on your tours and prices. Test it with your hardest guest questions — then decide.</p>
 
     <div class="form-grid">
       <form class="cform reveal d2" onsubmit="return sendContact(event)">
         <div class="field">
-          <label for="f-name">Your name</label>
+          <label for="f-name" data-i18n="con.f.name">Your name</label>
           <input id="f-name" type="text" placeholder="Matti Virtanen" required>
         </div>
         <div class="field">
-          <label for="f-biz">Business name</label>
+          <label for="f-biz" data-i18n="con.f.biz">Business name</label>
           <input id="f-biz" type="text" placeholder="Aurora Safaris Oy" required>
         </div>
         <div class="field">
-          <label for="f-site">Website address</label>
+          <label for="f-site" data-i18n="con.f.site">Website address</label>
           <input id="f-site" type="text" placeholder="www.yourbusiness.fi" required>
         </div>
         <div class="field">
-          <label for="f-msg">Anything we should know? (optional)</label>
+          <label for="f-msg" data-i18n="con.f.msg">Anything we should know? (optional)</label>
           <textarea id="f-msg" placeholder="Busiest season, languages your guests use, booking system…"></textarea>
         </div>
-        <button class="pill solid magnetic" type="submit" style="width:100%">Request my free demo</button>
+        <button class="pill solid magnetic" type="submit" style="width:100%" data-i18n="con.f.submit">Request my free demo</button>
         <p class="form-status" id="f-status" role="status" aria-live="polite"></p>
-        <p class="calc-note" style="margin-top:6px;text-align:center">Sends directly to us — or opens your email app as a backup.</p>
+        <p class="calc-note" style="margin-top:6px;text-align:center" data-i18n="con.f.note">Sends directly to us — or opens your email app as a backup.</p>
       </form>
 
       <div class="contact-ways reveal d3">
-        <p class="ways-label">What to expect</p>
+        <p class="ways-label" data-i18n="con.ways.label">What to expect</p>
 
         <div class="way" style="cursor:default">
           <div class="ic">📋</div>
           <div class="way-text">
-            <b>Day 1 — we scan your site</b>
-            <span>We read your tours, prices, and FAQs to understand your business before we build anything.</span>
+            <b data-i18n="con.w1.b">Day 1 — we scan your site</b>
+            <span data-i18n="con.w1.s">We read your tours, prices, and FAQs to understand your business before we build anything.</span>
           </div>
         </div>
 
         <div class="way" style="cursor:default">
           <div class="ic">🔗</div>
           <div class="way-text">
-            <b>Day 2 — your private demo link</b>
-            <span>Test your assistant with the hardest questions your guests actually ask. If something's off, we fix it.</span>
+            <b data-i18n="con.w2.b">Day 2 — your private demo link</b>
+            <span data-i18n="con.w2.s">Test your assistant with the hardest questions your guests actually ask. If something's off, we fix it.</span>
           </div>
         </div>
 
         <div class="way" style="cursor:default">
           <div class="ic">✅</div>
           <div class="way-text">
-            <b>You decide, no pressure</b>
-            <span>Happy with it? We go live. Not ready? No invoice, no obligation.</span>
+            <b data-i18n="con.w3.b">You decide, no pressure</b>
+            <span data-i18n="con.w3.s">Happy with it? We go live. Not ready? No invoice, no obligation.</span>
           </div>
         </div>
 
         <a class="way" data-whatsapp href="#">
           <div class="ic">💬</div>
           <div class="way-text">
-            <b>Prefer WhatsApp?</b>
-            <span>Message us directly — fastest way to get a quick answer or start the process.</span>
+            <b data-i18n="con.w4.b">Prefer WhatsApp?</b>
+            <span data-i18n="con.w4.s">Message us directly — fastest way to get a quick answer or start the process.</span>
           </div>
         </a>
 
         <div class="way" style="cursor:default">
           <div class="ic">🔒</div>
           <div class="way-text">
-            <b>GDPR-safe by default</b>
-            <span>EU data handling. Your content stays yours — never shared, never sold.</span>
+            <b data-i18n="con.w5.b">GDPR-safe by default</b>
+            <span data-i18n="con.w5.s">EU data handling. Your content stays yours — never shared, never sold.</span>
           </div>
         </div>
       </div>
@@ -171,19 +182,11 @@
 <footer>
   <div class="foot">
     <span class="fbrand">Helo</span>
-    <div class="foot-links">
-      <a href="privacy.html">Privacy</a>
-      <span style="color:var(--dim)">&middot;</span>
-      <a href="terms.html">Terms</a>
-      <span style="color:var(--dim)">&middot;</span>
-      <a href="contact.html">Contact</a>
-      <span style="color:var(--dim)">&middot;</span>
-      <a href="mailto:hello@heloo.online">hello@heloo.online</a>
-    </div>
-    <div class="foot-copy">&copy; 2026 Helo. All rights reserved.</div>
+    <div class="foot-copy">&copy; 2026 Helo &nbsp;&middot;&nbsp; <a href="privacy.html" data-i18n="footer.privacy">Privacy</a> &nbsp;&middot;&nbsp; <a href="terms.html" data-i18n="footer.terms">Terms</a></div>
   </div>
 </footer>
 
 <script src="assets/site.js"></script>
+<script src="assets/lang.js"></script>
 </body>
 </html>

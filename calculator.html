@@ -41,11 +41,22 @@
       </svg></span>
     </a>
     <div class="nav-links">
-      <a href="how-it-works.html">How it works</a>
-      <a href="pricing.html">Pricing</a>
-      <a href="demo.html">Demo</a>
-      <a href="calculator.html">Calculator</a>
-      <a href="contact.html" class="pill magnetic">Get your demo</a>
+      <a href="how-it-works.html" data-i18n="nav.hiw">How it works</a>
+      <a href="pricing.html" data-i18n="nav.pricing">Pricing</a>
+      <a href="demo.html" data-i18n="nav.demo">Demo</a>
+      <a href="calculator.html" data-i18n="nav.calc">Calculator</a>
+      <a href="contact.html" class="pill magnetic" data-i18n="nav.cta">Get your demo</a>
+    </div>
+    <div class="lang-sw" id="heloLangSw">
+      <button class="lang-btn" id="heloLangBtn" aria-label="Change language" aria-expanded="false">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        <span id="heloLangCode">EN</span>
+        <svg class="lang-chev" width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="lang-drop" id="heloLangDrop" role="listbox" aria-label="Language">
+        <div class="lang-opt active" data-lang="en" role="option">English</div>
+        <div class="lang-opt" data-lang="fi" role="option">Suomi</div>
+      </div>
     </div>
     <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false">
       <span></span><span></span><span></span>
@@ -53,11 +64,11 @@
   </div>
 </nav>
 <div id="mobileMenu" role="dialog" aria-modal="true" aria-label="Navigation">
-  <a href="how-it-works.html">How it works</a>
-  <a href="pricing.html">Pricing</a>
-  <a href="demo.html">Demo</a>
-  <a href="calculator.html">Calculator</a>
-  <a href="contact.html" class="pill solid lg">Get your demo &rarr;</a>
+  <a href="how-it-works.html" data-i18n="nav.hiw">How it works</a>
+  <a href="pricing.html" data-i18n="nav.pricing">Pricing</a>
+  <a href="demo.html" data-i18n="nav.demo">Demo</a>
+  <a href="calculator.html" data-i18n="nav.calc">Calculator</a>
+  <a href="contact.html" class="pill solid lg" data-i18n="nav.cta.mob">Get your demo &rarr;</a>
 </div>
 
 <header class="hero page-hero">
@@ -76,38 +87,38 @@
 
 <section id="main-content">
   <div class="wrap">
-    <div class="index reveal">The free tool</div>
-    <h1 class="display reveal d1">Count the bookings<br><span class="alt">you never saw.</span></h1>
-    <p class="body-copy reveal d2" style="margin-top:18px">Adjust the sliders to match your business. The result is an estimate of what slow replies cost you per season — and what instant answers are worth.</p>
+    <div class="index reveal" data-i18n="calc.label">The free tool</div>
+    <h1 class="display reveal d1" data-i18n-html="calc.h1">Count the bookings<br><span class="alt">you never saw.</span></h1>
+    <p class="body-copy reveal d2" style="margin-top:18px" data-i18n="calc.intro">Adjust the sliders to match your business. The result is an estimate of what slow replies cost you per season — and what instant answers are worth.</p>
 
     <div class="calc-grid">
       <div class="calc-panel reveal d2">
-        <h3>Your season</h3>
+        <h3 data-i18n="calc.panel.h">Your season</h3>
         <div class="ctrl">
-          <label>Guest questions arriving outside office hours, per night <output id="c-questions-out">6</output></label>
+          <label><span data-i18n="calc.lbl.q">Guest questions arriving outside office hours, per night</span> <output id="c-questions-out">6</output></label>
           <input type="range" id="c-questions" min="1" max="30" value="6">
         </div>
         <div class="ctrl">
-          <label>Average booking value <output id="c-value-out">€300</output></label>
+          <label><span data-i18n="calc.lbl.val">Average booking value</span> <output id="c-value-out">€300</output></label>
           <input type="range" id="c-value" min="50" max="2000" step="10" value="300">
         </div>
         <div class="ctrl">
-          <label>Share of askers who book when answered instantly <output id="c-conv-out">20%</output></label>
+          <label><span data-i18n="calc.lbl.conv">Share of askers who book when answered instantly</span> <output id="c-conv-out">20%</output></label>
           <input type="range" id="c-conv" min="5" max="50" value="20">
         </div>
         <div class="ctrl">
-          <label>Season length, nights <output id="c-nights-out">120</output></label>
+          <label><span data-i18n="calc.lbl.nights">Season length, nights</span> <output id="c-nights-out">120</output></label>
           <input type="range" id="c-nights" min="30" max="365" value="120">
         </div>
-        <p class="calc-note">Assumption: half of overnight questions are lost to competitors who reply faster. Cost side uses the Season-Ready setup (€590) plus the Care Plan (€129/mo) for your season length. Estimates, not promises — your demo will tell you more.</p>
+        <p class="calc-note" data-i18n="calc.note">Assumption: half of overnight questions are lost to competitors who reply faster. Cost side uses the Season-Ready setup (€590) plus the Care Plan (€129/mo) for your season length. Estimates, not promises — your demo will tell you more.</p>
       </div>
 
       <div class="result-card reveal d3">
-        <div class="rrow"><div class="rlabel">Revenue lost to silence, per season</div><div class="rval lost" id="r-lost">€0</div></div>
-        <div class="rrow"><div class="rlabel">Helo cost, full season</div><div class="rval" id="r-cost">€0</div></div>
-        <div class="rrow"><div class="rlabel">Return on every euro</div><div class="rval gain" id="r-roi">0×</div></div>
+        <div class="rrow"><div class="rlabel" data-i18n="calc.r.lost">Revenue lost to silence, per season</div><div class="rval lost" id="r-lost">€0</div></div>
+        <div class="rrow"><div class="rlabel" data-i18n="calc.r.cost">Helo cost, full season</div><div class="rval" id="r-cost">€0</div></div>
+        <div class="rrow"><div class="rlabel" data-i18n="calc.r.roi">Return on every euro</div><div class="rval gain" id="r-roi">0×</div></div>
         <div class="cta-row">
-          <a class="pill solid magnetic" href="contact.html">Stop the loss — free demo</a>
+          <a class="pill solid magnetic" href="contact.html" data-i18n="calc.r.cta">Stop the loss — free demo</a>
           <div style="margin-top:14px;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)">No card · Live in 48 hours</div>
         </div>
       </div>
@@ -139,13 +150,13 @@
 
 <section class="tight">
   <div class="wrap faq-wrap">
-    <div class="index reveal">Why this matters</div>
-    <h2 class="display reveal d1" style="font-size:clamp(1.6rem,3.4vw,2.4rem)">Overnight replies <span class="glow">decide bookings.</span></h2>
-    <p class="body-copy reveal d2" style="margin-top:20px;max-width:640px">Tourism guests plan across time zones: a traveller in Tokyo or New York is comparing Lapland operators while Finland sleeps. Research on lead response consistently shows the first business to answer wins a large share of bookings — speed matters more than price for first contact. An AI assistant doesn't replace your service; it makes sure the conversation starts with you instead of a faster competitor.</p>
+    <div class="index reveal" data-i18n="calc.faq.label">Why this matters</div>
+    <h2 class="display reveal d1" style="font-size:clamp(1.6rem,3.4vw,2.4rem)" data-i18n-html="calc.faq.h2">Overnight replies <span class="glow">decide bookings.</span></h2>
+    <p class="body-copy reveal d2" style="margin-top:20px;max-width:640px" data-i18n="calc.faq.body">Tourism guests plan across time zones: a traveller in Tokyo or New York is comparing Lapland operators while Finland sleeps. Research on lead response consistently shows the first business to answer wins a large share of bookings — speed matters more than price for first contact. An AI assistant doesn't replace your service; it makes sure the conversation starts with you instead of a faster competitor.</p>
     <div class="reveal d3" style="margin-top:40px">
-      <details><summary>How does the calculator estimate my loss?</summary><p>Overnight questions per night × the share who would book when answered instantly × an assumed 50% lost to slow replies × your average booking value × season length. The cost side uses our Season-Ready setup (€590) plus the Care Plan (€129/month) for your season. All inputs are adjustable — it's an estimate to frame the decision, not a promise.</p></details>
-      <details><summary>What counts as an "overnight question"?</summary><p>Any guest message arriving when nobody can reply within minutes: website forms and chats at night, weekends, busy tour hours. For many operators that's most messages — check your inbox timestamps for a quick reality check.</p></details>
-      <details><summary>Is the result realistic?</summary><p>It depends on your inputs, so use your real numbers. The free demo is the honest next step: it shows actual guest questions answered with your actual content before you pay anything.</p></details>
+      <details><summary data-i18n="calc.faq.q1">How does the calculator estimate my loss?</summary><p data-i18n="calc.faq.a1">Overnight questions per night × the share who would book when answered instantly × an assumed 50% lost to slow replies × your average booking value × season length. The cost side uses our Season-Ready setup (€590) plus the Care Plan (€129/month) for your season. All inputs are adjustable — it's an estimate to frame the decision, not a promise.</p></details>
+      <details><summary data-i18n="calc.faq.q2">What counts as an "overnight question"?</summary><p data-i18n="calc.faq.a2">Any guest message arriving when nobody can reply within minutes: website forms and chats at night, weekends, busy tour hours. For many operators that's most messages — check your inbox timestamps for a quick reality check.</p></details>
+      <details><summary data-i18n="calc.faq.q3">Is the result realistic?</summary><p data-i18n="calc.faq.a3">It depends on your inputs, so use your real numbers. The free demo is the honest next step: it shows actual guest questions answered with your actual content before you pay anything.</p></details>
     </div>
   </div>
 </section>
@@ -154,10 +165,10 @@
   <div class="wrap">
     <div class="teaser reveal">
       <div>
-        <h3>Numbers are nice. <span style="background:linear-gradient(100deg,var(--aurora),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent">Proof is better.</span></h3>
-        <p>Talk to the live demo assistant — ask it the same questions your guests ask you.</p>
+        <h3 data-i18n-html="calc.tsr.h">Numbers are nice. <span style="background:linear-gradient(100deg,var(--aurora),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent">Proof is better.</span></h3>
+        <p data-i18n="calc.tsr.p">Talk to the live demo assistant — ask it the same questions your guests ask you.</p>
       </div>
-      <a class="pill magnetic" href="demo.html">Try the live demo</a>
+      <a class="pill magnetic" href="demo.html" data-i18n="calc.tsr.cta">Try the live demo</a>
     </div>
   </div>
 </section>
@@ -165,19 +176,11 @@
 <footer>
   <div class="foot">
     <span class="fbrand">Helo</span>
-    <div class="foot-links">
-      <a href="privacy.html">Privacy</a>
-      <span style="color:var(--dim)">&middot;</span>
-      <a href="terms.html">Terms</a>
-      <span style="color:var(--dim)">&middot;</span>
-      <a href="contact.html">Contact</a>
-      <span style="color:var(--dim)">&middot;</span>
-      <a href="mailto:hello@heloo.online">hello@heloo.online</a>
-    </div>
-    <div class="foot-copy">&copy; 2026 Helo. All rights reserved.</div>
+    <div class="foot-copy">&copy; 2026 Helo &nbsp;&middot;&nbsp; <a href="privacy.html" data-i18n="footer.privacy">Privacy</a> &nbsp;&middot;&nbsp; <a href="terms.html" data-i18n="footer.terms">Terms</a></div>
   </div>
 </footer>
 
 <script src="assets/site.js"></script>
+<script src="assets/lang.js"></script>
 </body>
 </html>

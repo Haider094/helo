@@ -10,7 +10,7 @@
  * Bindings required (wrangler.toml):
  *   - HELO_KV        → KV namespace
  *   - RESEND_API_KEY → env var
- *   - FROM_EMAIL     → env var (e.g. "hello@heloo.online")
+ *   - FROM_EMAIL     → env var (e.g. "team@heloo.online")
  */
 
 export async function onRequestPost({ request, env }) {
@@ -70,7 +70,7 @@ export async function onRequestPost({ request, env }) {
 
   // Send email alert to business owner via Resend (non-blocking)
   if (env.RESEND_API_KEY && config.contactEmail) {
-    const fromEmail = env.FROM_EMAIL || 'hello@heloo.online';
+    const fromEmail = env.FROM_EMAIL || 'team@heloo.online';
     const emailBody = {
       from:    `Helo Lead Alerts <${fromEmail}>`,
       to:      [config.contactEmail],

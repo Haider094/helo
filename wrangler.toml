@@ -21,7 +21,7 @@ binding = "AI"
 # Required:
 #   RESEND_API_KEY = your Resend API key (resend.com) — for lead email alerts
 #   ADMIN_SECRET   = any random string — protects /api/scan endpoint
-#   FROM_EMAIL     = hello@heloo.online
+#   FROM_EMAIL     = team@heloo.online
 #
 # Optional (AI fallback):
 #   GROQ_API_KEY   = free key from console.groq.com — Groq fallback if Workers AI fails

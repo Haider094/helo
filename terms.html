@@ -39,11 +39,22 @@
       </svg></span>
     </a>
     <div class="nav-links">
-      <a href="how-it-works.html">How it works</a>
-      <a href="pricing.html">Pricing</a>
-      <a href="demo.html">Demo</a>
-      <a href="calculator.html">Calculator</a>
-      <a href="contact.html" class="pill magnetic">Get your demo</a>
+      <a href="how-it-works.html" data-i18n="nav.hiw">How it works</a>
+      <a href="pricing.html" data-i18n="nav.pricing">Pricing</a>
+      <a href="demo.html" data-i18n="nav.demo">Demo</a>
+      <a href="calculator.html" data-i18n="nav.calc">Calculator</a>
+      <a href="contact.html" class="pill magnetic" data-i18n="nav.cta">Get your demo</a>
+    </div>
+    <div class="lang-sw" id="heloLangSw">
+      <button class="lang-btn" id="heloLangBtn" aria-label="Change language" aria-expanded="false">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        <span id="heloLangCode">EN</span>
+        <svg class="lang-chev" width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="lang-drop" id="heloLangDrop" role="listbox" aria-label="Language">
+        <div class="lang-opt active" data-lang="en" role="option">English</div>
+        <div class="lang-opt" data-lang="fi" role="option">Suomi</div>
+      </div>
     </div>
     <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false">
       <span></span><span></span><span></span>
@@ -51,11 +62,11 @@
   </div>
 </nav>
 <div id="mobileMenu" role="dialog" aria-modal="true" aria-label="Navigation">
-  <a href="how-it-works.html">How it works</a>
-  <a href="pricing.html">Pricing</a>
-  <a href="demo.html">Demo</a>
-  <a href="calculator.html">Calculator</a>
-  <a href="contact.html" class="pill solid lg">Get your demo &rarr;</a>
+  <a href="how-it-works.html" data-i18n="nav.hiw">How it works</a>
+  <a href="pricing.html" data-i18n="nav.pricing">Pricing</a>
+  <a href="demo.html" data-i18n="nav.demo">Demo</a>
+  <a href="calculator.html" data-i18n="nav.calc">Calculator</a>
+  <a href="contact.html" class="pill solid lg" data-i18n="nav.cta.mob">Get your demo &rarr;</a>
 </div>
 
 <header class="hero page-hero">
@@ -74,8 +85,8 @@
 
 <section id="main-content">
   <div class="wrap faq-wrap">
-    <div class="index reveal">Terms of service</div>
-    <h1 class="display reveal d1" style="font-size:clamp(1.8rem,4vw,3rem)">Short. Fair. <span class="glow">Honest.</span></h1>
+    <div class="index reveal" data-i18n="trm.label">Terms of service</div>
+    <h1 class="display reveal d1" style="font-size:clamp(1.8rem,4vw,3rem)" data-i18n-html="trm.h1">Short. Fair. <span class="glow">Honest.</span></h1>
     <p class="body-copy reveal d2" style="margin-top:18px">Last updated: June 2026. Governed by Finnish law.</p>
 
     <div class="reveal d2" style="margin-top:40px;color:var(--muted);font-size:.96rem;line-height:1.8;max-width:720px">
@@ -105,7 +116,7 @@
       <p>We will give you 14 days' notice of any material changes via email. Continued use after the effective date means you accept the new terms.</p>
 
       <h3 style="color:var(--text);margin:30px 0 10px;font-weight:600">9. Questions</h3>
-      <p>Contact us via the <a href="contact.html" style="color:var(--aurora)">contact form</a> or email <a href="mailto:hello@heloo.online" style="color:var(--aurora)">hello@heloo.online</a>. We respond within 2 business days.</p>
+      <p>Contact us via the <a href="contact.html" style="color:var(--aurora)">contact form</a> or email <a href="mailto:team@heloo.online" style="color:var(--aurora)">team@heloo.online</a>. We respond within 2 business days.</p>
     </div>
   </div>
 </section>
@@ -113,19 +124,11 @@
 <footer>
   <div class="foot">
     <span class="fbrand">Helo</span>
-    <div class="foot-links">
-      <a href="privacy.html">Privacy</a>
-      <span style="color:var(--dim)">&middot;</span>
-      <a href="terms.html">Terms</a>
-      <span style="color:var(--dim)">&middot;</span>
-      <a href="contact.html">Contact</a>
-      <span style="color:var(--dim)">&middot;</span>
-      <a href="mailto:hello@heloo.online">hello@heloo.online</a>
-    </div>
-    <div class="foot-copy">&copy; 2026 Helo. All rights reserved.</div>
+    <div class="foot-copy">&copy; 2026 Helo &nbsp;&middot;&nbsp; <a href="privacy.html" data-i18n="footer.privacy">Privacy</a> &nbsp;&middot;&nbsp; <a href="terms.html" data-i18n="footer.terms">Terms</a></div>
   </div>
 </footer>
 
 <script src="assets/site.js"></script>
+<script src="assets/lang.js"></script>
 </body>
 </html>

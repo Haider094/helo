@@ -775,7 +775,7 @@
     "@type": "Organization",
     "name": "Helo",
     "url": "https://heloo.online",
-    "email": "hello@heloo.online"
+    "email": "team@heloo.online"
   },
   "featureList": [
     "24/7 AI guest support",
@@ -809,11 +809,22 @@
       </svg></span>
     </a>
     <div class="nav-links">
-      <a href="how-it-works.html">How it works</a>
-      <a href="pricing.html">Pricing</a>
-      <a href="demo.html">Demo</a>
-      <a href="calculator.html">Calculator</a>
-      <a href="contact.html" class="pill magnetic">Get your demo</a>
+      <a href="how-it-works.html" data-i18n="nav.hiw">How it works</a>
+      <a href="pricing.html" data-i18n="nav.pricing">Pricing</a>
+      <a href="demo.html" data-i18n="nav.demo">Demo</a>
+      <a href="calculator.html" data-i18n="nav.calc">Calculator</a>
+      <a href="contact.html" class="pill magnetic" data-i18n="nav.cta">Get your demo</a>
+    </div>
+    <div class="lang-sw" id="heloLangSw">
+      <button class="lang-btn" id="heloLangBtn" aria-label="Change language" aria-expanded="false">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        <span id="heloLangCode">EN</span>
+        <svg class="lang-chev" width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="lang-drop" id="heloLangDrop" role="listbox" aria-label="Language">
+        <div class="lang-opt active" data-lang="en" role="option">English</div>
+        <div class="lang-opt" data-lang="fi" role="option">Suomi</div>
+      </div>
     </div>
     <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false">
       <span></span><span></span><span></span>
@@ -823,11 +834,11 @@
 
 <!-- ═══ MOBILE MENU ═══ -->
 <div id="mobileMenu" role="dialog" aria-modal="true" aria-label="Navigation">
-  <a href="how-it-works.html">How it works</a>
-  <a href="pricing.html">Pricing</a>
-  <a href="demo.html">Demo</a>
-  <a href="calculator.html">Calculator</a>
-  <a href="contact.html" class="pill solid lg">Get your demo &rarr;</a>
+  <a href="how-it-works.html" data-i18n="nav.hiw">How it works</a>
+  <a href="pricing.html" data-i18n="nav.pricing">Pricing</a>
+  <a href="demo.html" data-i18n="nav.demo">Demo</a>
+  <a href="calculator.html" data-i18n="nav.calc">Calculator</a>
+  <a href="contact.html" class="pill solid lg" data-i18n="nav.cta.mob">Get your demo &rarr;</a>
 </div>
 
 <!-- ═══ DOT NAV ═══ -->
@@ -877,23 +888,23 @@
     <div class="hero-copy">
       <div class="hero-badge">
         <span class="hb-dot"></span>
-        AI guest assistant &middot; Tourism
+        <span data-i18n="idx.badge">AI guest assistant &middot; Tourism</span>
       </div>
       <h1 class="hero-h1">
-        Grow faster with<br>
-        <span class="h1-line2">a chatbot built for your business.</span>
+        <span data-i18n="idx.h1a">Grow faster with</span><br>
+        <span class="h1-line2" data-i18n="idx.h1b">a chatbot built for your business.</span>
       </h1>
-      <p class="hero-sub">
+      <p class="hero-sub" data-i18n="idx.sub">
         Helo learns your tours, prices, and policies &mdash; then handles every guest question while you focus on what matters.
       </p>
       <div class="hero-ctas">
-        <a href="contact.html" class="pill solid lg magnetic">Get my free demo</a>
-        <a href="demo.html" class="pill lg magnetic">See it live &rarr;</a>
+        <a href="contact.html" class="pill solid lg magnetic" data-i18n="idx.cta1">Get my free demo</a>
+        <a href="demo.html" class="pill lg magnetic" data-i18n="idx.cta2">See it live &rarr;</a>
       </div>
       <div class="hero-trust">
-        <span class="ht-item">No card needed</span>
-        <span class="ht-item">Live in 48 h</span>
-        <span class="ht-item">GDPR compliant</span>
+        <span class="ht-item" data-i18n="idx.trust1">No card needed</span>
+        <span class="ht-item" data-i18n="idx.trust2">Live in 48 h</span>
+        <span class="ht-item" data-i18n="idx.trust3">GDPR compliant</span>
       </div>
     </div>
 
@@ -923,13 +934,13 @@
           <div class="tc-av" style="background:linear-gradient(135deg,#3ef0a8,#4fd6ff)">&#x1F98A;</div>
           <div class="tc-info">
             <div class="tc-name">Helo AI &middot; Arctic Glamping</div>
-            <div class="tc-status"><span class="tc-dot"></span>Online &middot; answers instantly</div>
+            <div class="tc-status"><span class="tc-dot"></span><span data-i18n="idx.widstat">Online &middot; answers instantly</span></div>
           </div>
         </div>
         <div class="tc-body feat-body" id="widgetBody"></div>
         <div id="widgetTyping"><span></span><span></span><span></span></div>
         <div class="tc-input">
-          <div id="widgetInputField" class="tc-field">Ask about tours, prices&hellip;</div>
+          <div id="widgetInputField" class="tc-field" data-i18n="idx.widhint">Ask about tours, prices&hellip;</div>
           <div class="tc-send" id="featSendBtn" style="background:#3ef0a8" aria-hidden="true">
             <svg viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>
           </div>
@@ -937,31 +948,31 @@
       </div>
       </div><!-- /.feat-wrap -->
 
-      <p class="ind-note">Works for any tourism, hospitality or service business</p>
+      <p class="ind-note" data-i18n="idx.widnote">Works for any tourism, hospitality or service business</p>
 
     </div><!-- /.hero-widget-wrap -->
 
 
-  <div class="scroll-hint" aria-hidden="true">scroll</div>
+  <div class="scroll-hint" aria-hidden="true" data-i18n="idx.scroll">scroll</div>
 </header>
 
 <!-- ═══ PROOF STRIP ═══ -->
 <div class="proof-strip" role="list">
   <div class="ps-item" role="listitem">
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>
-    <strong>90+</strong> languages
+    <strong>90+</strong> <span data-i18n="idx.ps.langs">languages</span>
   </div>
   <div class="ps-item" role="listitem">
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-    <strong>48 h</strong> setup
+    <strong>48 h</strong> <span data-i18n="idx.ps.setup">setup</span>
   </div>
   <div class="ps-item" role="listitem">
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-    <strong>24/7</strong> answers
+    <strong>24/7</strong> <span data-i18n="idx.ps.answers">answers</span>
   </div>
   <div class="ps-item" role="listitem">
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-    from <strong>&euro;29</strong>/month
+    from <strong>&euro;29</strong>/<span data-i18n="idx.ps.month">month</span>
   </div>
 </div>
 
@@ -998,8 +1009,8 @@
 <!-- ═══ WHY HELO ═══ -->
 <section id="story" data-dotsec="story">
   <div class="wrap">
-    <p class="index reveal">Why Helo</p>
-    <h2 class="display reveal d1">
+    <p class="index reveal" data-i18n="idx.why.label">Why Helo</p>
+    <h2 class="display reveal d1" data-i18n-html="idx.why.h2">
       Built for operators who<br><span class="alt glow">can&rsquo;t afford to miss</span> a booking.
     </h2>
     <div class="why-grid">
@@ -1015,8 +1026,8 @@
           </svg>
         </div>
         <div class="why-stat">4 sec</div>
-        <h3 class="why-title">Never miss a 2am booking</h3>
-        <p class="why-body">Guests ask when inspiration strikes &mdash; midnight, Christmas Eve, mid-flight. Helo replies in under 4 seconds. You wake up to a confirmed reservation.</p>
+        <h3 class="why-title" data-i18n="idx.why.c1.h">Never miss a 2am booking</h3>
+        <p class="why-body" data-i18n="idx.why.c1.p">Guests ask when inspiration strikes &mdash; midnight, Christmas Eve, mid-flight. Helo replies in under 4 seconds. You wake up to a confirmed reservation.</p>
       </div>
 
       <div class="why-card reveal d2">
@@ -1029,8 +1040,8 @@
           </svg>
         </div>
         <div class="why-stat">90+</div>
-        <h3 class="why-title">Every language, zero translation apps</h3>
-        <p class="why-body">German families in January. Japanese couples in February. French groups in March. Helo speaks to everyone fluently &mdash; in their own words, not yours translated.</p>
+        <h3 class="why-title" data-i18n="idx.why.c2.h">Every language, zero translation apps</h3>
+        <p class="why-body" data-i18n="idx.why.c2.p">German families in January. Japanese couples in February. French groups in March. Helo speaks to everyone fluently &mdash; in their own words, not yours translated.</p>
       </div>
 
       <div class="why-card reveal d3">
@@ -1041,8 +1052,8 @@
           </svg>
         </div>
         <div class="why-stat">48 hrs</div>
-        <h3 class="why-title">Live before your next week starts</h3>
-        <p class="why-body">No integrations. No developers. No IT tickets. Give us your website URL on Monday &mdash; your chatbot is live and answering guests by Wednesday.</p>
+        <h3 class="why-title" data-i18n="idx.why.c3.h">Live before your next week starts</h3>
+        <p class="why-body" data-i18n="idx.why.c3.p">No integrations. No developers. No IT tickets. Give us your website URL on Monday &mdash; your chatbot is live and answering guests by Wednesday.</p>
       </div>
 
     </div>
@@ -1082,31 +1093,31 @@
 <!-- ═══ HOW IT WORKS ═══ -->
 <section id="how" data-dotsec="how">
   <div class="wrap">
-    <p class="index reveal">How it works</p>
-    <h2 class="display reveal d1">
+    <p class="index reveal" data-i18n="idx.how.label">How it works</p>
+    <h2 class="display reveal d1" data-i18n-html="idx.how.h2">
       From zero to<br><span class="alt glow">live in 48 hours</span>
     </h2>
-    <p class="body-copy reveal d2" style="margin-top:16px">No tech team needed. No integrations. Just your website URL and we handle the rest.</p>
+    <p class="body-copy reveal d2" style="margin-top:16px" data-i18n="idx.how.sub">No tech team needed. No integrations. Just your website URL and we handle the rest.</p>
     <div class="acts">
       <div class="act reveal d1">
         <div class="no">01</div>
-        <h3>We read your website</h3>
-        <p>Give us your URL. Our system reads all your tours, prices, FAQs, and policies automatically &mdash; no copy-paste needed.</p>
+        <h3 data-i18n="idx.how.a1.h">We read your website</h3>
+        <p data-i18n="idx.how.a1.p">Give us your URL. Our system reads all your tours, prices, FAQs, and policies automatically &mdash; no copy-paste needed.</p>
       </div>
       <div class="act reveal d2">
         <div class="no">02</div>
-        <h3>You review the demo</h3>
-        <p>We send you a working demo trained on your business within 24 hours. Ask it hard questions. We tune it until it&rsquo;s right.</p>
+        <h3 data-i18n="idx.how.a2.h">You review the demo</h3>
+        <p data-i18n="idx.how.a2.p">We send you a working demo trained on your business within 24 hours. Ask it hard questions. We tune it until it&rsquo;s right.</p>
       </div>
       <div class="act reveal d3">
         <div class="no">03</div>
-        <h3>One line of code</h3>
-        <p>Paste a single script tag into your website. Helo appears instantly &mdash; no plugins, no WordPress drama, no developers required.</p>
+        <h3 data-i18n="idx.how.a3.h">One line of code</h3>
+        <p data-i18n="idx.how.a3.p">Paste a single script tag into your website. Helo appears instantly &mdash; no plugins, no WordPress drama, no developers required.</p>
       </div>
       <div class="act reveal d4">
         <div class="no">04</div>
-        <h3>It answers all season</h3>
-        <p>From October to April &mdash; every guest, every language, every hour. You get a weekly digest of what people asked and booked.</p>
+        <h3 data-i18n="idx.how.a4.h">It answers all season</h3>
+        <p data-i18n="idx.how.a4.p">From October to April &mdash; every guest, every language, every hour. You get a weekly digest of what people asked and booked.</p>
       </div>
     </div>
   </div>
@@ -1166,22 +1177,22 @@
 <!-- ═══ NUMBERS ═══ -->
 <section id="numbers" data-dotsec="numbers" class="tight">
   <div class="wrap">
-    <p class="index reveal">By the numbers</p>
-    <h2 class="display reveal d1">
+    <p class="index reveal" data-i18n="idx.num.label">By the numbers</p>
+    <h2 class="display reveal d1" data-i18n-html="idx.num.h2">
       The season<br><span class="alt glow">in one glance</span>
     </h2>
     <div class="numbers" style="margin-top:28px">
       <div class="num reveal d1">
         <b data-count="840" data-suffix="">0</b>
-        <p>guest questions<br>per average season</p>
+        <p data-i18n-html="idx.num.n1">guest questions<br>per average season</p>
       </div>
       <div class="num reveal d2">
         <b data-count="94" data-suffix="%">0</b>
-        <p>resolved by Helo<br>without staff involvement</p>
+        <p data-i18n-html="idx.num.n2">resolved by Helo<br>without staff involvement</p>
       </div>
       <div class="num reveal d3">
         <b data-count="90" data-suffix="+">0</b>
-        <p>languages understood<br>and answered fluently</p>
+        <p data-i18n-html="idx.num.n3">languages understood<br>and answered fluently</p>
       </div>
     </div>
   </div>
@@ -1190,21 +1201,21 @@
 <!-- ═══ EXPLORE ═══ -->
 <section id="explore" data-dotsec="explore" class="tight">
   <div class="wrap">
-    <p class="index reveal">Explore</p>
+    <p class="index reveal" data-i18n="idx.exp.label">Explore</p>
     <div class="teasers">
       <div class="teaser reveal d1">
         <div>
-          <h3>Try the live demo</h3>
-          <p>Ask Helo real questions about a Lapland aurora tour &mdash; see exactly what your guests would experience.</p>
+          <h3 data-i18n="idx.exp.t1.h">Try the live demo</h3>
+          <p data-i18n="idx.exp.t1.p">Ask Helo real questions about a Lapland aurora tour &mdash; see exactly what your guests would experience.</p>
         </div>
-        <a href="demo.html" class="pill magnetic">Open demo &rarr;</a>
+        <a href="demo.html" class="pill magnetic" data-i18n="idx.exp.t1.cta">Open demo &rarr;</a>
       </div>
       <div class="teaser reveal d2">
         <div>
-          <h3>Calculate your ROI</h3>
-          <p>Enter your season length and average booking value. See what Helo saves you in missed conversions.</p>
+          <h3 data-i18n="idx.exp.t2.h">Calculate your ROI</h3>
+          <p data-i18n="idx.exp.t2.p">Enter your season length and average booking value. See what Helo saves you in missed conversions.</p>
         </div>
-        <a href="calculator.html" class="pill magnetic">Run calculator &rarr;</a>
+        <a href="calculator.html" class="pill magnetic" data-i18n="idx.exp.t2.cta">Run calculator &rarr;</a>
       </div>
     </div>
   </div>
@@ -1213,15 +1224,15 @@
 <!-- ═══ FINALE ═══ -->
 <section class="finale tight" id="contact-cta">
   <div class="inner">
-    <p class="index reveal" style="justify-content:center">Ready?</p>
-    <h2 class="display reveal d1">
+    <p class="index reveal" style="justify-content:center" data-i18n="idx.fin.label">Ready?</p>
+    <h2 class="display reveal d1" data-i18n-html="idx.fin.h2">
       Your demo.<br><span class="alt glow">Free. In 24 hours.</span>
     </h2>
-    <p class="reveal d2">We read your website, build you a working AI assistant, and send it over. No commitment. If you love it, we go live.</p>
+    <p class="reveal d2" data-i18n="idx.fin.body">We read your website, build you a working AI assistant, and send it over. No commitment. If you love it, we go live.</p>
     <div class="reveal d3">
-      <a href="contact.html" class="pill solid lg magnetic">Get my free demo</a>
+      <a href="contact.html" class="pill solid lg magnetic" data-i18n="idx.fin.cta">Get my free demo</a>
     </div>
-    <p class="micro reveal d4">Setup &middot; Review &middot; Live &mdash; all within 48 hours</p>
+    <p class="micro reveal d4" data-i18n="idx.fin.micro">Setup &middot; Review &middot; Live &mdash; all within 48 hours</p>
   </div>
 </section>
 
@@ -1229,20 +1240,12 @@
 <footer>
   <div class="foot">
     <span class="fbrand">Helo</span>
-    <div class="foot-links">
-      <a href="privacy.html">Privacy</a>
-      <span style="color:var(--dim)">&middot;</span>
-      <a href="terms.html">Terms</a>
-      <span style="color:var(--dim)">&middot;</span>
-      <a href="contact.html">Contact</a>
-      <span style="color:var(--dim)">&middot;</span>
-      <a href="mailto:hello@heloo.online">hello@heloo.online</a>
-    </div>
-    <div class="foot-copy">&copy; 2026 Helo. All rights reserved.</div>
+    <div class="foot-copy">&copy; 2026 Helo &nbsp;&middot;&nbsp; <a href="privacy.html" data-i18n="footer.privacy">Privacy</a> &nbsp;&middot;&nbsp; <a href="terms.html" data-i18n="footer.terms">Terms</a></div>
   </div>
 </footer>
 
 <script src="assets/site.js" defer></script>
+<script src="assets/lang.js" defer></script>
 <script>
 /* ── HERO INDUSTRY TABS + FEATURED CARD ── */
 (function(){

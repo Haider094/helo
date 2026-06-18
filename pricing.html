@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Helo Pricing — AI Chatbot for Tourism, from €390</title>
-<meta name="description" content="Simple, transparent pricing. Setup from €390, service from €29/month. No long contracts — every package starts with a free demo.">
+<title>Helo Pricing — AI Chatbot for Tourism, from €290</title>
+<meta name="description" content="Simple, transparent pricing. Setup from €290, service from €39/month. No long contracts — every package starts with a free demo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Fraunces:ital,opsz,wght@1,9..144,300..600&family=Inter:wght@200;300;400;500;600&display=swap" rel="stylesheet">
@@ -14,7 +14,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Helo">
 <meta property="og:title" content="Pricing — Helo">
-<meta property="og:description" content="Setup from €390, service from €29/month. No long contracts — every package starts with a free demo.">
+<meta property="og:description" content="Setup from €290, service from €39/month. No long contracts — every package starts with a free demo.">
 <meta property="og:url" content="https://heloo.online/pricing.html">
 <meta property="og:image" content="https://heloo.online/assets/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -42,11 +42,22 @@
       </svg></span>
     </a>
     <div class="nav-links">
-      <a href="how-it-works.html">How it works</a>
-      <a href="pricing.html">Pricing</a>
-      <a href="demo.html">Demo</a>
-      <a href="calculator.html">Calculator</a>
-      <a href="contact.html" class="pill magnetic">Get your demo</a>
+      <a href="how-it-works.html" data-i18n="nav.hiw">How it works</a>
+      <a href="pricing.html" data-i18n="nav.pricing">Pricing</a>
+      <a href="demo.html" data-i18n="nav.demo">Demo</a>
+      <a href="calculator.html" data-i18n="nav.calc">Calculator</a>
+      <a href="contact.html" class="pill magnetic" data-i18n="nav.cta">Get your demo</a>
+    </div>
+    <div class="lang-sw" id="heloLangSw">
+      <button class="lang-btn" id="heloLangBtn" aria-label="Change language" aria-expanded="false">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        <span id="heloLangCode">EN</span>
+        <svg class="lang-chev" width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="lang-drop" id="heloLangDrop" role="listbox" aria-label="Language">
+        <div class="lang-opt active" data-lang="en" role="option">English</div>
+        <div class="lang-opt" data-lang="fi" role="option">Suomi</div>
+      </div>
     </div>
     <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false">
       <span></span><span></span><span></span>
@@ -54,11 +65,11 @@
   </div>
 </nav>
 <div id="mobileMenu" role="dialog" aria-modal="true" aria-label="Navigation">
-  <a href="how-it-works.html">How it works</a>
-  <a href="pricing.html">Pricing</a>
-  <a href="demo.html">Demo</a>
-  <a href="calculator.html">Calculator</a>
-  <a href="contact.html" class="pill solid lg">Get your demo &rarr;</a>
+  <a href="how-it-works.html" data-i18n="nav.hiw">How it works</a>
+  <a href="pricing.html" data-i18n="nav.pricing">Pricing</a>
+  <a href="demo.html" data-i18n="nav.demo">Demo</a>
+  <a href="calculator.html" data-i18n="nav.calc">Calculator</a>
+  <a href="contact.html" class="pill solid lg" data-i18n="nav.cta.mob">Get your demo &rarr;</a>
 </div>
 
 <header class="hero page-hero">
@@ -77,70 +88,82 @@
 
 <section id="main-content">
   <div class="wrap">
-    <div class="index reveal">What it costs</div>
-    <h1 class="display reveal d1">Setup once.<br><span class="alt">Run all season.</span></h1>
-    <p class="body-copy reveal d2" style="margin-top:18px">One setup fee. One monthly service fee. No hidden platform costs, no per-message surprises — and every package starts with a free demo before you commit to anything.</p>
+    <div class="index reveal" data-i18n="prc.label">What it costs</div>
+    <h1 class="display reveal d1" data-i18n-html="prc.h1">Setup once.<br><span class="alt">Run all season.</span></h1>
+    <p class="body-copy reveal d2" style="margin-top:18px" data-i18n="prc.intro">One setup fee. One monthly service fee. No hidden platform costs, no per-message surprises — and every package starts with a free demo before you commit to anything.</p>
 <style>
-.monthly-fee{font-size:.88rem;color:var(--muted);margin-bottom:22px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.monthly-fee{font-size:.88rem;color:var(--muted);margin-bottom:6px;padding-bottom:0}
 .monthly-fee strong{color:var(--text);font-size:1.15rem}
+.yr1-total{font-size:.78rem;color:var(--muted);margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.price-toggle{display:flex;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:4px;width:fit-content;margin:0 auto 32px}
+.tog-btn{background:none;border:none;padding:8px 22px;border-radius:99px;cursor:pointer;font-family:var(--body);font-size:.85rem;color:var(--muted);transition:all .2s}
+.tog-btn.active{background:var(--text);color:var(--bg)}
+.save-badge{font-size:.7rem;background:var(--aurora);color:#04060d;padding:2px 8px;border-radius:99px;margin-left:5px;vertical-align:middle;font-weight:600}
 .ent-row{margin-top:28px;border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:32px 36px;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
 .ent-row h3{font-family:var(--display);font-size:1.3rem;font-weight:400;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
 .ent-row p{font-size:.85rem;color:var(--muted);max-width:560px;line-height:1.6}
 @media(max-width:600px){.ent-row{flex-direction:column;padding:24px 20px}}
 </style>
+    <div class="price-toggle reveal d2">
+      <button class="tog-btn active" id="togMonthly" onclick="setPricing('monthly')">Monthly</button>
+      <button class="tog-btn" id="togAnnual" onclick="setPricing('annual')">Annual <span class="save-badge">save ~25%</span></button>
+    </div>
     <div class="plans reveal d2">
       <div class="plan">
-        <h3>Starter</h3>
-        <div class="price">€390</div><div class="per">one-time setup</div>
-        <div class="monthly-fee">+ <strong>€29</strong> / month</div>
+        <h3>Explorer</h3>
+        <div class="price">€290</div><div class="per" data-i18n="prc.setup">one-time setup</div>
+        <div class="monthly-fee">+ <strong class="plan-price" data-monthly="€39" data-annual="€29">€39</strong> / <span class="price-period">month</span></div>
+        <div class="yr1-total">Year 1 total: <strong class="yr1-val" data-monthly="758" data-annual="638">€758</strong></div>
         <ul>
-          <li>1 chatbot, 500 messages / month</li>
-          <li>Assistant trained on your website</li>
-          <li>90+ languages out of the box</li>
-          <li>Installed &amp; tested on your site</li>
-          <li>Lead capture — name &amp; email</li>
+          <li data-i18n="prc.f.msgs1">150 guest conversations / month</li>
+          <li data-i18n="prc.f.trained">Assistant trained on your website</li>
+          <li data-i18n="prc.f.langs">90+ languages out of the box</li>
+          <li data-i18n="prc.f.install">Installed &amp; tested on your site</li>
+          <li data-i18n="prc.f.leads">Lead capture — name &amp; email</li>
         </ul>
-        <a class="pill" href="contact.html">Start with a free demo</a>
+        <a class="pill" href="contact.html" data-i18n="prc.plan.cta">Start with a free demo</a>
       </div>
       <div class="plan featured">
-        <div class="fbadge">Most chosen</div>
-        <h3>Growth</h3>
-        <div class="price">€590</div><div class="per">one-time setup</div>
-        <div class="monthly-fee">+ <strong>€59</strong> / month</div>
+        <div class="fbadge" data-i18n="prc.most">Most chosen</div>
+        <h3>Season</h3>
+        <div class="price">€490</div><div class="per" data-i18n="prc.setup">one-time setup</div>
+        <div class="monthly-fee">+ <strong class="plan-price" data-monthly="€69" data-annual="€59">€69</strong> / <span class="price-period">month</span></div>
+        <div class="yr1-total">Year 1 total: <strong class="yr1-val" data-monthly="1318" data-annual="1198">€1,318</strong></div>
         <ul>
-          <li>3 chatbots, 2,000 messages / month</li>
-          <li>Everything in Starter</li>
-          <li>PDF knowledge upload</li>
-          <li>WhatsApp contact handoff</li>
-          <li>Priority setup — 48 hours</li>
+          <li data-i18n="prc.f.msgs3">500 guest conversations / month</li>
+          <li data-i18n="prc.f.starter">Everything in Explorer</li>
+          <li data-i18n="prc.f.pdf">PDF &amp; document uploads</li>
+          <li data-i18n="prc.f.wa">WhatsApp contact handoff</li>
+          <li data-i18n="prc.f.prio.setup">Priority setup — 48 hours</li>
         </ul>
-        <a class="pill solid" href="contact.html">Start with a free demo</a>
+        <a class="pill solid" href="contact.html" data-i18n="prc.plan.cta">Start with a free demo</a>
       </div>
       <div class="plan">
-        <h3>Pro</h3>
-        <div class="price">€990</div><div class="per">one-time setup</div>
-        <div class="monthly-fee">+ <strong>€99</strong> / month</div>
+        <h3>Lodge</h3>
+        <div class="price">€790</div><div class="per" data-i18n="prc.setup">one-time setup</div>
+        <div class="monthly-fee">+ <strong class="plan-price" data-monthly="€119" data-annual="€99">€119</strong> / <span class="price-period">month</span></div>
+        <div class="yr1-total">Year 1 total: <strong class="yr1-val" data-monthly="2218" data-annual="1978">€2,218</strong></div>
         <ul>
-          <li>10 chatbots, 10,000 messages / month</li>
-          <li>Everything in Growth</li>
-          <li>Custom widget domain</li>
-          <li>Seasonal welcome flows</li>
-          <li>Priority support, 24 h response</li>
+          <li data-i18n="prc.f.msgs10">2,000 guest conversations / month</li>
+          <li data-i18n="prc.f.growth">Everything in Season</li>
+          <li data-i18n="prc.f.seasonal">Seasonal welcome flows</li>
+          <li data-i18n="prc.f.domain">Custom widget branding</li>
+          <li data-i18n="prc.f.prio.sup">Dedicated WhatsApp support line</li>
         </ul>
-        <a class="pill" href="contact.html">Start with a free demo</a>
+        <a class="pill" href="contact.html" data-i18n="prc.plan.cta">Start with a free demo</a>
       </div>
     </div>
     <div class="ent-row reveal d3">
       <div>
         <h3>Enterprise</h3>
-        <p>Unlimited chatbots &amp; messages, white-label widget, CRM integrations, dedicated account manager and SLA-backed support. Priced per your volume and needs.</p>
+        <p data-i18n="prc.ent.p">Unlimited guest conversations, white-label widget, CRM integrations, dedicated account manager and SLA-backed support. Priced per your volume and needs.</p>
       </div>
-      <a class="pill magnetic" href="contact.html" style="flex-shrink:0">Talk to us &rarr;</a>
+      <a class="pill magnetic" href="contact.html" style="flex-shrink:0" data-i18n="prc.ent.cta">Talk to us &rarr;</a>
     </div>
     <div class="numbers reveal d3">
-      <div class="num"><b data-count="80" data-suffix="%">0%</b><span>of routine guest questions can be handled instantly — industry estimate</span></div>
-      <div class="num"><b data-count="3" data-suffix="×">0×</b><span>more qualified leads reported in AI-messaging case studies</span></div>
-      <div class="num"><b data-count="48" data-suffix="h">0h</b><span>from "yes" to live on your website — our promise</span></div>
+      <div class="num"><b data-count="80" data-suffix="%">0%</b><span data-i18n="prc.num.n1">of routine guest questions can be handled instantly — industry estimate</span></div>
+      <div class="num"><b data-count="3" data-suffix="×">0×</b><span data-i18n="prc.num.n2">more qualified leads reported in AI-messaging case studies</span></div>
+      <div class="num"><b data-count="48" data-suffix="h">0h</b><span data-i18n="prc.num.n3">from "yes" to live on your website — our promise</span></div>
     </div>
   </div>
 </section>
@@ -169,15 +192,15 @@
 
 <section class="veil">
   <div class="wrap faq-wrap">
-    <div class="index reveal">The questions</div>
-    <h2 class="display reveal d1">Honest <span class="alt">answers.</span></h2>
+    <div class="index reveal" data-i18n="prc.faq.label">The questions</div>
+    <h2 class="display reveal d1" data-i18n-html="prc.faq.h2">Honest <span class="alt">answers.</span></h2>
     <div class="reveal d2" style="margin-top:50px">
-      <details><summary>What if the AI says something wrong?</summary><p>The assistant only answers from your approved content — it doesn't invent prices or promises. Anything it can't answer is handed to your email or WhatsApp. You review and approve the demo before anything goes live.</p></details>
-      <details><summary>Is this GDPR-compliant?</summary><p>Yes. EU-compliant data handling, a privacy-policy template included, and no guest data used to train public AI models.</p></details>
-      <details><summary>We update prices every season — is that a problem?</summary><p>No. Tell us, or simply update your website, and the assistant re-learns within 24 hours. Content updates are included in all monthly plans.</p></details>
-      <details><summary>Does it work with our booking system?</summary><p>It links guests directly into your existing booking flow — Bókun, Johku, TrekkSoft or a simple form. It doesn't replace your system; it fills it.</p></details>
-      <details><summary>What does the monthly fee cover?</summary><p>Platform hosting, AI usage costs, content updates, and answer-quality monitoring — bundled into one flat fee. Starter covers up to 500 messages/month, Growth 2,000, Pro 10,000. No surprise bills.</p></details>
-      <details><summary>Can I pause during the off-season?</summary><p>Yes. Just let us know before your quiet period and we'll pause billing. Your assistant stays in place and re-activates the moment your season starts — no re-setup needed.</p></details>
+      <details><summary data-i18n="prc.faq.q1">What if the AI says something wrong?</summary><p data-i18n="prc.faq.a1">The assistant only answers from your approved content — it doesn't invent prices or promises. Anything it can't answer is handed to your email or WhatsApp. You review and approve the demo before anything goes live.</p></details>
+      <details><summary data-i18n="prc.faq.q2">Is this GDPR-compliant?</summary><p data-i18n="prc.faq.a2">Yes. EU-compliant data handling, a privacy-policy template included, and no guest data used to train public AI models.</p></details>
+      <details><summary data-i18n="prc.faq.q3">We update prices every season — is that a problem?</summary><p data-i18n="prc.faq.a3">No. Tell us, or simply update your website, and the assistant re-learns within 24 hours. Content updates are included in all monthly plans.</p></details>
+      <details><summary data-i18n="prc.faq.q4">Does it work with our booking system?</summary><p data-i18n="prc.faq.a4">It links guests directly into your existing booking flow — Bókun, Johku, TrekkSoft or a simple form. It doesn't replace your system; it fills it.</p></details>
+      <details><summary data-i18n="prc.faq.q5">What does the monthly fee cover?</summary><p data-i18n="prc.faq.a5">Platform hosting, AI usage costs, content updates, and answer-quality monitoring — bundled into one flat fee. Explorer covers up to 150 guest conversations/month, Season 500, Lodge 2,000. No surprise bills.</p></details>
+      <details><summary data-i18n="prc.faq.q6">Can I pause during the off-season?</summary><p data-i18n="prc.faq.a6">Yes. Just let us know before your quiet period and we'll pause billing. Your assistant stays in place and re-activates the moment your season starts — no re-setup needed.</p></details>
     </div>
   </div>
 </section>
@@ -186,28 +209,36 @@
   <div class="aur a1"></div><div class="aur a2"></div>
   <div class="ridge r1"></div><div class="ridge r2"></div>
   <div class="inner">
-    <h2 class="display">Test it <span class="glow">free</span> first.</h2>
-    <p>Every package starts with a demo built from your website — decide after you've talked to it.</p>
-    <a class="pill solid magnetic" href="contact.html">Get my free demo</a>
+    <h2 class="display" data-i18n-html="prc.fin.h2">Test it <span class="glow">free</span> first.</h2>
+    <p data-i18n="prc.fin.p">Every package starts with a demo built from your website — decide after you've talked to it.</p>
+    <a class="pill solid magnetic" href="contact.html" data-i18n="prc.fin.cta">Get my free demo</a>
   </div>
 </section>
 
 <footer>
   <div class="foot">
     <span class="fbrand">Helo</span>
-    <div class="foot-links">
-      <a href="privacy.html">Privacy</a>
-      <span style="color:var(--dim)">&middot;</span>
-      <a href="terms.html">Terms</a>
-      <span style="color:var(--dim)">&middot;</span>
-      <a href="contact.html">Contact</a>
-      <span style="color:var(--dim)">&middot;</span>
-      <a href="mailto:hello@heloo.online">hello@heloo.online</a>
-    </div>
-    <div class="foot-copy">&copy; 2026 Helo. All rights reserved.</div>
+    <div class="foot-copy">&copy; 2026 Helo &nbsp;&middot;&nbsp; <a href="privacy.html" data-i18n="footer.privacy">Privacy</a> &nbsp;&middot;&nbsp; <a href="terms.html" data-i18n="footer.terms">Terms</a></div>
   </div>
 </footer>
 
+<script>
+function setPricing(type) {
+  document.querySelectorAll('.plan-price').forEach(function(el) {
+    el.textContent = el.dataset[type];
+  });
+  document.querySelectorAll('.yr1-val').forEach(function(el) {
+    var n = parseInt(el.dataset[type]);
+    el.textContent = '€' + n.toLocaleString('en');
+  });
+  document.querySelectorAll('.price-period').forEach(function(el) {
+    el.textContent = type === 'annual' ? 'month, billed annually' : 'month';
+  });
+  document.getElementById('togMonthly').classList.toggle('active', type === 'monthly');
+  document.getElementById('togAnnual').classList.toggle('active', type === 'annual');
+}
+</script>
 <script src="assets/site.js"></script>
+<script src="assets/lang.js"></script>
 </body>
 </html>

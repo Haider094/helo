@@ -458,7 +458,7 @@
     // ─── Greeting ─────────────────────────────────────────────────────────────
     function greet() {
       const text = c.greeting || `Hi! I'm ${c.botName}. How can I help?`;
-      addBotBubble(text, false); // false = don't count toward exchange trigger
+      addBubble('bot', text); // UI only — do NOT add to messages array sent to API
     }
 
     // ─── Append bubbles ───────────────────────────────────────────────────────

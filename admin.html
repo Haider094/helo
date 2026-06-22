@@ -582,7 +582,7 @@ let currentOfferings    = [];
 
 async function api(method, params = {}, body = null) {
   if (method === 'GET') {
-    params.adminKey = ADMIN_KEY;
+    if (!params.adminKey) params.adminKey = ADMIN_KEY;
     const qs  = new URLSearchParams(params).toString();
     const res = await fetch(`/api/admin?${qs}`);
     return res.json();

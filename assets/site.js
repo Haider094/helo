@@ -1,4 +1,4 @@
-/* ============ AuroraReply shared JS ============ */
+/* ============ Helo shared JS ============ */
 
 /* ---- CONFIG: fill these in when ready ----
    WEB3FORMS_KEY: free key from https://web3forms.com (makes the contact form send directly).
@@ -154,7 +154,7 @@ document.querySelectorAll('.snowfall').forEach(c => {
 
 /* (vista parallax now handled by the smooth parallax engine above) */
 
-/* ============ demo chat (scripted — swapped for real Chatbase bot later) ============ */
+/* ============ demo chat (scripted fallback — AI via /api/chat when deployed) ============ */
 const KB = [
   { k: ["price", "cost", "much", "maksa", "paljonko", "kostet", "coûte", "prix", "€"], a: {
     en: "Our Northern Lights Safari is €95 per adult and €55 for children (4–14). It includes hotel pickup in Rovaniemi, thermal clothing, a campfire stop with hot juice, and photos taken by your guide. 🌌",
@@ -212,7 +212,7 @@ function scriptedAnswer(q) {
 }
 
 /* ── shared AI call ─────────────────────────────────────────────────────────
-   Sends messages to Chatbase via the /api/chat proxy.
+   Sends messages to /api/chat (Cloudflare Pages Function).
    Returns the reply text, or null if unavailable (network error, not deployed,
    no env vars). Callers fall back to scriptedAnswer() when null is returned.   */
 async function queryAI(messages, endpoint = '/api/chat') {
@@ -249,7 +249,7 @@ async function sendDemo() {
 
   chatHistory.push({ role: 'user', content: q });
 
-  /* 1. Try Chatbase via proxy */
+  /* 1. Try AI via proxy */
   let ans = await queryAI(chatHistory);
 
   /* 2. No AI answer → fall back to scripted KB */
@@ -280,7 +280,7 @@ async function sendDemo() {
     const bookingsLost = qs.value * (conv.value / 100) * lostShare;
     const lost = bookingsLost * val.value * nights.value;
     const months = Math.max(1, Math.round(nights.value / 30));
-    const cost = 590 + 129 * months;
+    const cost = 490 + 69 * months; // Season plan: €490 setup + €69/mo
     const roi = lost / cost;
     $('r-lost').textContent = fmt(lost);
     $('r-cost').textContent = fmt(cost);
@@ -510,41 +510,70 @@ async function sendContact(e) {
 
   /* ── Helo product knowledge base ──────────────────────────── */
   var _KB = [
-    { k: ['price', 'cost', '€', 'euro', 'pricing', 'fee', 'how much', 'expensive', 'cheap', 'afford', 'pay'],
-      a: 'Setup is a one-time fee — <strong>Starter €390</strong> or <strong>Season-Ready €590</strong>. The optional Care Plan is €129/month, cancel anytime. You only pay after testing your free demo — no card needed upfront. 💚' },
-    { k: ['how does', 'how do', 'how is', 'process', 'step', 'does it work', 'happen', 'build', 'create it'],
-      a: '3 simple steps:<br>1️⃣ Send your website URL — we scan your content.<br>2️⃣ Within <strong>48 hours</strong> you get a private demo link to test with real questions.<br>3️⃣ Happy? One snippet goes on your site and you\'re live.<br>You write nothing, train nothing. ⚡' },
-    { k: ['free', 'trial', 'demo', 'test', 'try', 'sample'],
-      a: 'Yes — every package starts with a <strong>free demo</strong> built from YOUR website. Test it before paying anything. No card, no commitment. Visit the <a href="contact.html" style="color:#3ef0a8">Contact page</a> to get started. 🌿' },
-    { k: ['language', 'multilingual', 'french', 'german', 'finnish', 'spanish', 'arabic', 'chinese', 'japanese', 'speak', 'translate'],
-      a: '<strong>90+ languages</strong> out of the box. The assistant detects which language the guest writes in and replies in the same one — automatically. No extra setup needed. 🌍' },
+    /* About / overview — highest priority, checked first */
+    { k: ['what is this', 'what is helo', 'what does helo', 'about helo', 'explain helo', 'tell me about', 'overview', 'introduce', 'who are you', 'what do you do', 'what does this'],
+      a: 'Helo builds <strong>AI guest assistants</strong> for tourism businesses. Paste one code snippet on your website and it answers visitor questions 24/7 in any language — prices, availability, booking info, lead capture. You get warm enquiries in your inbox instead of silence at 2am. 🌌' },
+    { k: ['tourism', 'safari', 'tour operator', 'wilderness', 'lodge', 'hospitality', 'cottage', 'activity park', 'boat trip'],
+      a: 'Helo is built specifically for <strong>tourism</strong> — safaris, guided tours, wilderness lodges, activity companies. It understands seasonal businesses, multilingual guests, and the real questions travellers ask. 🏔️' },
+
+    /* Pricing — updated to Explorer / Season / Lodge */
+    { k: ['price', 'cost', '€', 'euro', 'pricing', 'fee', 'how much', 'expensive', 'cheap', 'afford', 'pay', 'explorer', 'season plan', 'lodge plan'],
+      a: 'Three plans, all starting with a <strong>free demo</strong>:<br>🟢 <strong>Explorer</strong> — €290 setup + €39/mo (150 conversations)<br>🔵 <strong>Season</strong> — €490 setup + €69/mo (500 conversations, PDF uploads, WhatsApp)<br>🟣 <strong>Lodge</strong> — €790 setup + €119/mo (2,000 conversations, custom branding)<br>Annual billing saves ~25%. No card until you\'ve tested your demo. 💚' },
+
+    /* How it works */
+    { k: ['how does it work', 'how do i', 'how is it', 'process', 'steps', 'does it work', 'what happens', 'build', 'create it', 'how long'],
+      a: '4 steps — you do almost none of them:<br>1️⃣ Send your URL — we scan your content automatically<br>2️⃣ <strong>48 hours</strong> later you get a private demo link<br>3️⃣ Two rounds of revisions included — approve before anything goes live<br>4️⃣ One code snippet on your site — takes 5 minutes ⚡' },
+
+    /* Demo / free trial */
+    { k: ['free', 'trial', 'demo', 'test', 'try', 'sample', 'no commitment', 'no card'],
+      a: 'Every package starts with a <strong>free demo</strong> built from your own website. Test it with your hardest questions before paying anything. No card, no commitment. <a href="contact.html" style="color:#3ef0a8">Request yours here →</a> 🌿' },
+
+    /* Languages */
+    { k: ['language', 'multilingual', 'french', 'german', 'finnish', 'spanish', 'arabic', 'chinese', 'japanese', 'speak', 'translate', '90'],
+      a: '<strong>90+ languages</strong> supported. The assistant detects which language the visitor writes in and replies in the same one automatically. No extra setup. 🌍' },
+
+    /* GDPR / privacy */
     { k: ['gdpr', 'data', 'privacy', 'safe', 'secure', 'legal', 'eu', 'europe', 'complian'],
       a: 'GDPR-safe by default — EU-compliant data handling, privacy-policy template included, and guest data is <strong>never</strong> used to train public AI models. Your content stays yours. 🔒' },
-    { k: ['cancel', 'pause', 'stop', 'contract', 'season', 'winter', 'summer', 'off-season'],
-      a: 'No long contracts. Cancel the Care Plan anytime — your assistant keeps running. Seasonal businesses can pause in the off-season and relaunch without paying for silence. ✅' },
-    { k: ['wrong', 'mistake', 'invent', 'hallucinate', 'bad answer', 'error', 'lie', 'promise', 'false'],
-      a: 'The assistant only answers from your <strong>approved content</strong> — it never invents prices or makes promises. Unknown questions are handed to your email or WhatsApp. You approve the demo before it goes live. 🛡️' },
+
+    /* Seasonal pause / cancellation */
+    { k: ['cancel', 'pause', 'stop', 'contract', 'season', 'winter', 'summer', 'off-season', 'quiet period'],
+      a: 'No long contracts. Pause billing in the off-season — your assistant stays in place and reactivates when your season starts. Cancel anytime. ✅' },
+
+    /* AI accuracy / wrong answers */
+    { k: ['wrong', 'mistake', 'invent', 'hallucin', 'bad answer', 'error', 'lie', 'promise', 'false', 'accurate'],
+      a: 'The assistant only answers from your <strong>approved content</strong> — no invented prices, no made-up promises. Unknown questions go to your email or WhatsApp. You approve the demo before it goes live. 🛡️' },
+
+    /* Booking integrations */
     { k: ['booking', 'system', 'bókun', 'johku', 'trekk', 'bokun', 'integration', 'calendar', 'reservation', 'fareharbor'],
-      a: 'Helo links guests into your existing booking flow — Bókun, Johku, TrekkSoft, Fareharbor, or a simple form. It doesn\'t replace your system; it fills it with warmer leads. 📅' },
-    { k: ['time', 'long', 'fast', '48', 'hour', 'setup', 'quick', 'ready', 'live'],
-      a: '<strong>48 hours</strong> from "yes" to live on your website — that\'s our promise. Day 1 we scan your site. Day 2 you get your private demo. After approval, installation takes about 5 minutes. ⚡' },
-    { k: ['start', 'begin', 'contact', 'sign up', 'get started', 'ready', 'next step', 'order'],
-      a: 'Easiest way: go to our <a href="contact.html" style="color:#3ef0a8">Contact page</a>, paste your website URL, and within 48 hours you\'ll have a demo built from your content — free, no commitment, no card. 👉' },
-    { k: ['what is helo', 'what does helo', 'about helo', 'explain helo', 'tell me about helo', 'overview', 'introduce helo'],
-      a: 'Helo builds <strong>AI guest assistants</strong> for tourism businesses. Visitors get instant answers in any language, 24/7. Helo handles pricing questions, availability, lead capture, and bookings — so your inbox fills with qualified enquiries instead of basic questions. 🌌' },
-    { k: ['tourism', 'hotel', 'safari', 'tour', 'travel', 'outdoor', 'activity', 'wilderness', 'lodge', 'hospitality'],
-      a: 'Helo is built specifically for <strong>tourism</strong> — safaris, guided tours, wilderness lodges, activity companies. It understands seasonal businesses, multilingual guests, and the real questions travellers ask. 🏔️' },
-    { k: ['lead', 'email', 'capture', 'inquiry', 'enquiry', 'follow up', 'contact form'],
-      a: 'Helo captures leads automatically. When a guest is ready to book, the assistant collects their name and email and sends it straight to your inbox. No guest falls through the cracks — even at 2am. 📩' },
-    { k: ['install', 'snippet', 'code', 'technical', 'website', 'wordpress', 'wix', 'squarespace'],
-      a: 'Installation is <strong>one small code snippet</strong> — copy, paste, done. We handle it with you or your web person. Takes about 5 minutes and breaks nothing. No technical skills needed. 🔧' },
-    { k: ['support', 'help', 'update', 'maintain', 'care', 'plan', 'service', 'include'],
-      a: 'The <strong>Care Plan (€129/mo)</strong> covers content updates, monthly quality reviews, conversation insights reports, platform costs, and email support with 24h response. Without it we hand you full access and you manage it directly. 💬' },
-    { k: ['calculator', 'roi', 'return', 'save', 'profit', 'money', 'earn', 'revenue'],
-      a: 'Check our <a href="calculator.html" style="color:#3ef0a8">ROI Calculator</a> — plug in your question volume, booking value, and season length to see what unanswered enquiries are costing you. Most clients recover the setup fee in the first season. 📊' },
+      a: 'Helo links guests into your existing booking flow — Bókun, Johku, TrekkSoft, Fareharbor, or a simple form. It does not replace your system; it fills it with warmer leads. 📅' },
+
+    /* Setup speed */
+    { k: ['48 hour', '48h', 'fast', 'quick', 'ready', 'live', 'how fast', 'turnaround'],
+      a: '<strong>48 hours</strong> from your website URL to a live demo — that is the promise. Day 1 we scan your site. Day 2 you get your private link. After approval, installation takes about 5 minutes. ⚡' },
+
+    /* Lead capture */
+    { k: ['lead', 'email', 'capture', 'inquiry', 'enquiry', 'follow up'],
+      a: 'Helo captures leads automatically. When a visitor is ready to book, the assistant collects name and email and sends it straight to your inbox — even at 2am. 📩' },
+
+    /* Installation / technical */
+    { k: ['install', 'snippet', 'code', 'technical', 'wordpress', 'wix', 'squarespace', 'how to add'],
+      a: 'Installation is <strong>one small code snippet</strong> — copy, paste, done. We handle it with you or your web person. Takes 5 minutes and breaks nothing. No technical skills needed. 🔧' },
+
+    /* Monthly plan / care plan */
+    { k: ['monthly', 'subscription', 'care plan', 'update', 'maintain', 'include', 'what is covered'],
+      a: 'The monthly fee covers platform hosting, AI usage, content updates, and answer-quality monitoring — bundled into one flat fee. No surprise bills. 💬' },
+
+    /* ROI / calculator */
+    { k: ['calculator', 'roi', 'return', 'save', 'profit', 'revenue', 'earn', 'missed booking'],
+      a: 'Check our <a href="calculator.html" style="color:#3ef0a8">ROI Calculator</a> — enter your question volume, booking value, and season length to see what unanswered enquiries cost you per season. 📊' },
+
+    /* Get started */
+    { k: ['start', 'begin', 'contact', 'sign up', 'get started', 'next step', 'order', 'request'],
+      a: 'Go to our <a href="contact.html" style="color:#3ef0a8">Contact page</a>, paste your website URL, and within 48 hours you get a demo trained on your content — free, no card, no commitment. 👉' },
   ];
 
-  var _FALLBACK = 'Good question! Visit our <a href="how-it-works.html" style="color:#3ef0a8">How It Works</a> or <a href="pricing.html" style="color:#3ef0a8">Pricing</a> pages, or <a href="contact.html" style="color:#3ef0a8">drop us a message</a> — we reply within a few hours. 💚';
+  var _FALLBACK = 'I\'m Helo\'s assistant. I can help with pricing, how setup works, GDPR, languages, or booking integrations. Or visit our <a href="how-it-works.html" style="color:#3ef0a8">How It Works</a> and <a href="pricing.html" style="color:#3ef0a8">Pricing</a> pages — or <a href="contact.html" style="color:#3ef0a8">send us a message</a> and we reply within a few hours. 💚';
 
   function _answer(q) {
     var ql = q.toLowerCase().trim();

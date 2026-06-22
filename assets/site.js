@@ -670,3 +670,11 @@ async function sendContact(e) {
   _inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') _send(); });
 
 })();
+
+/* ── Helo embeddable widget (left side, clientId=heloo) ── */
+(function () {
+  var s = document.createElement('script');
+  s.src = '/widget.js?clientId=heloo&position=left';
+  s.async = true;
+  document.body.appendChild(s);
+})();

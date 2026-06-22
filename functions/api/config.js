@@ -60,15 +60,17 @@ export async function onRequestGet({ request, env }) {
 
   // Return ONLY the fields safe to expose publicly
   const publicConfig = {
-    clientId:     config.clientId,
-    businessName: config.businessName,
-    botName:      config.botName,
-    greeting:     config.greeting,
-    primaryColor: config.primaryColor,
-    language:     config.language,
-    logoUrl:      config.logoUrl ?? null,
-    headerPhoto:  config.widget?.headerPhoto ?? null,
-    style:        config.widget?.style ?? 'branded',
+    clientId:          config.clientId,
+    businessName:      config.businessName,
+    botName:           config.botName,
+    greeting:          config.greeting,
+    primaryColor:      config.primaryColor,
+    language:          config.language,
+    logoUrl:           config.logoUrl           ?? null,
+    headerPhoto:       config.widget?.headerPhoto ?? null,
+    style:             config.widget?.style      ?? 'branded',
+    contactPreference: config.contactPreference  ?? 'email',
+    whatsappNumber:    config.whatsappNumber     ?? null,
   };
 
   return new Response(JSON.stringify(publicConfig), {

@@ -658,7 +658,20 @@ async function sendContact(e) {
     _hist.push({ role: 'user', content: q });
     var ans = null;
     /* try live AI first if deployed; falls through silently if unavailable */
-    try { ans = await queryAI(_hist, '/api/widget'); } catch (e) {}
+    try {
+      if (CONFIG.USE_LIVE_DEMO_AI && location.protocol.startsWith('http')) {
+        var ctrl = new AbortController();
+        var _to = setTimeout(function () { ctrl.abort(); }, 20000);
+        var _r = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ clientId: 'heloo', messages: _hist }),
+          signal: ctrl.signal
+        });
+        clearTimeout(_to);
+        if (_r.ok) { var _j = await _r.json(); if (_j && _j.text) ans = _j.text; }
+      }
+    } catch (e) {}
     if (!ans) ans = _answer(q);
     _hist.push({ role: 'assistant', content: ans });
     if (_hist.length > 20) _hist.splice(0, _hist.length - 20);
@@ -671,10 +684,3 @@ async function sendContact(e) {
 
 })();
 
-/* ── Helo embeddable widget (left side, clientId=heloo) ── */
-(function () {
-  var s = document.createElement('script');
-  s.src = '/widget.js?clientId=heloo&position=left';
-  s.async = true;
-  document.body.appendChild(s);
-})();

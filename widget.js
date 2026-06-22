@@ -488,16 +488,34 @@
       messages.push({ role: 'assistant', content: text });
       if (countExchange) {
         botMsgCount++;
-        // Show lead capture after first real bot answer
-        if (botMsgCount >= 1 && !leadDone) {
-          setTimeout(() => {
-            if (!leadDone) lead.classList.add('show');
-          }, 1200);
-        }
-        // Show WA bar if applicable, after 2nd bot reply
-        if (hasWA && botMsgCount >= 2 && waBar) {
-          waBar.classList.add('show');
-        }
+        checkResponseForCTAs(text);
+      }
+    }
+
+    // Show WhatsApp / lead capture only when bot signals it can't fully help
+    function checkResponseForCTAs(text) {
+      const lower = text.toLowerCase();
+      const botCantAnswer =
+        lower.includes("don't have") ||
+        lower.includes("i don't know") ||
+        lower.includes("not sure") ||
+        lower.includes("not certain") ||
+        lower.includes("reach out") ||
+        lower.includes("get in touch") ||
+        lower.includes("email us") ||
+        lower.includes("contact us") ||
+        lower.includes("contact me") ||
+        lower.includes("send us") ||
+        lower.includes("whatsapp");
+
+      // WhatsApp bar — only when bot mentions WhatsApp or directs to contact
+      if (hasWA && waBar && lower.includes('whatsapp')) {
+        setTimeout(() => waBar.classList.add('show'), 600);
+      }
+
+      // Lead capture — only when bot can't answer and directs visitor elsewhere
+      if (!leadDone && botCantAnswer) {
+        setTimeout(() => { if (!leadDone) lead.classList.add('show'); }, 900);
       }
     }
 

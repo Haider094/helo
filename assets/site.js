@@ -175,12 +175,12 @@ const KB = [
     en: "Free cancellation up to 24h before the tour. If we cancel due to weather, you choose a full refund or a new date. ✅",
     de: "Kostenlose Stornierung bis 24 h vor der Tour. ✅", fr: "Annulation gratuite jusqu'à 24 h avant le départ. ✅", fi: "Ilmainen peruutus 24 h ennen retkeä. ✅" } },
   { k: ["see", "guarantee", "chance", "aurora", "lights", "revontul", "polarlicht", "aurores"], a: {
-    en: "Nature decides 😊 — but our guides track solar activity and cloud maps to drive where the sky is clearest. About 7 out of 10 winter nights succeed. See nothing? Join the next tour at −50%.",
-    de: "Die Natur entscheidet 😊 — unsere Guides verfolgen Wolkenkarten. Etwa 7 von 10 Winternächten sind erfolgreich.",
-    fr: "C'est la nature qui décide 😊 — nos guides suivent les cartes nuageuses. Environ 7 nuits sur 10 sont réussies.",
-    fi: "Luonto päättää 😊 — oppaamme seuraavat pilvikarttoja. Noin 7/10 talviyöstä onnistuu." } }
+    en: "Nature decides 😊, but our guides track solar activity and cloud maps to drive where the sky is clearest. About 7 out of 10 winter nights succeed. See nothing? Join the next tour at −50%.",
+    de: "Die Natur entscheidet 😊, aber unsere Guides verfolgen Wolkenkarten. Etwa 7 von 10 Winternächten sind erfolgreich.",
+    fr: "C'est la nature qui décide 😊, mais nos guides suivent les cartes nuageuses. Environ 7 nuits sur 10 sont réussies.",
+    fi: "Luonto päättää 😊, mutta oppaamme seuraavat pilvikarttoja. Noin 7/10 talviyöstä onnistuu." } }
 ];
-const FALLBACK = "Great question! I'd connect you with our team for that — leave your email or WhatsApp and we'll reply within the hour. Meanwhile: tours run nightly Dec–Mar, €95/adult, hotel pickup included. 🌌";
+const FALLBACK = "I'd connect you with our team for that. Leave your email or WhatsApp and we'll reply within the hour. Tours run nightly Dec–Mar, €95/adult, hotel pickup included. 🌌";
 
 function detectLang(t) {
   t = t.toLowerCase();
@@ -191,13 +191,13 @@ function detectLang(t) {
 }
 
 const GREET = {
-  en: "Hei, welcome! 👋 I'm the Aurora Safaris assistant. Ask me about our northern lights tours, prices, what to wear, or hotel pickup — in any language you like.",
+  en: "Hei, welcome! 👋 I'm the Aurora Safaris assistant. Ask me about our northern lights tours, prices, what to wear, or hotel pickup, in any language you like.",
   de: "Hallo und willkommen! 👋 Ich bin der Aurora-Safaris-Assistent. Fragen Sie mich nach Touren, Preisen, Kleidung oder Hotelabholung.",
   fr: "Bonjour et bienvenue ! 👋 Je suis l'assistant d'Aurora Safaris. Posez-moi vos questions sur les tours, les prix, les vêtements ou le transfert hôtel.",
   fi: "Hei ja tervetuloa! 👋 Olen Aurora Safariksen avustaja. Kysy retkistä, hinnoista, pukeutumisesta tai hotellikuljetuksesta."
 };
 const THANKS = {
-  en: "You're very welcome! Anything else about the tours — dates, prices, pickup — just ask. 🌌",
+  en: "You're very welcome! Anything else about the tours, dates, prices, pickup, just ask. 🌌",
   de: "Sehr gerne! Wenn Sie noch Fragen zu den Touren haben, fragen Sie einfach. 🌌",
   fr: "Avec plaisir ! D'autres questions sur les tours ? Je suis là. 🌌",
   fi: "Ole hyvä! Kysy ihmeessä lisää retkistä. 🌌"
@@ -305,7 +305,7 @@ async function sendContact(e) {
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         body: JSON.stringify({
           access_key: CONFIG.WEB3FORMS_KEY,
-          subject: 'Free demo request — ' + biz,
+          subject: 'Free demo request: ' + biz,
           name: name, business: biz, website: site, message: msg
         })
       });
@@ -318,7 +318,7 @@ async function sendContact(e) {
     } catch (err) { /* fall through to mailto */ }
   }
 
-  if (status) status.textContent = '⚠ Submission failed — please try again or reach out via WhatsApp.';
+  if (status) status.textContent = '⚠ Submission failed. Please try again or reach out via WhatsApp.';
   return false;
 }
 
@@ -512,17 +512,17 @@ async function sendContact(e) {
   var _KB = [
     /* About / overview — highest priority, checked first */
     { k: ['what is this', 'what is helo', 'what does helo', 'about helo', 'explain helo', 'tell me about', 'overview', 'introduce', 'who are you', 'what do you do', 'what does this'],
-      a: 'Helo builds <strong>AI guest assistants</strong> for tourism businesses. Paste one code snippet on your website and it answers visitor questions 24/7 in any language — prices, availability, booking info, lead capture. You get warm enquiries in your inbox instead of silence at 2am. 🌌' },
+      a: 'Helo builds <strong>AI guest assistants</strong> for tourism businesses. Paste one code snippet on your website and it answers visitor questions 24/7 in any language: prices, availability, booking info, lead capture. You get warm enquiries in your inbox instead of silence at 2am. 🌌' },
     { k: ['tourism', 'safari', 'tour operator', 'wilderness', 'lodge', 'hospitality', 'cottage', 'activity park', 'boat trip'],
-      a: 'Helo is built specifically for <strong>tourism</strong> — safaris, guided tours, wilderness lodges, activity companies. It understands seasonal businesses, multilingual guests, and the real questions travellers ask. 🏔️' },
+      a: 'Helo is built specifically for <strong>tourism</strong>: safaris, guided tours, wilderness lodges, activity companies. It understands seasonal businesses, multilingual guests, and the real questions travellers ask. 🏔️' },
 
     /* Pricing — updated to Explorer / Season / Lodge */
     { k: ['price', 'cost', '€', 'euro', 'pricing', 'fee', 'how much', 'expensive', 'cheap', 'afford', 'pay', 'explorer', 'season plan', 'lodge plan'],
-      a: 'Three plans, all starting with a <strong>free demo</strong>:<br>🟢 <strong>Explorer</strong> — €290 setup + €39/mo (150 conversations)<br>🔵 <strong>Season</strong> — €490 setup + €69/mo (500 conversations, PDF uploads, WhatsApp)<br>🟣 <strong>Lodge</strong> — €790 setup + €119/mo (2,000 conversations, custom branding)<br>Annual billing saves ~25%. No card until you\'ve tested your demo. 💚' },
+      a: 'Three plans, all starting with a <strong>free demo</strong>:<br>🟢 <strong>Explorer</strong>: €290 setup + €39/mo (150 conversations)<br>🔵 <strong>Season</strong>: €490 setup + €69/mo (500 conversations, PDF uploads, WhatsApp)<br>🟣 <strong>Lodge</strong>: €790 setup + €119/mo (2,000 conversations, custom branding)<br>Annual billing saves ~25%. No card until you\'ve tested your demo. 💚' },
 
     /* How it works */
     { k: ['how does it work', 'how do i', 'how is it', 'process', 'steps', 'does it work', 'what happens', 'build', 'create it', 'how long'],
-      a: '4 steps — you do almost none of them:<br>1️⃣ Send your URL — we scan your content automatically<br>2️⃣ <strong>48 hours</strong> later you get a private demo link<br>3️⃣ Two rounds of revisions included — approve before anything goes live<br>4️⃣ One code snippet on your site — takes 5 minutes ⚡' },
+      a: '4 steps, and you do almost none of them:<br>1️⃣ Send your URL. We scan your content automatically<br>2️⃣ <strong>48 hours</strong> later you get a private demo link<br>3️⃣ Two rounds of revisions included. Approve before anything goes live<br>4️⃣ One code snippet on your site. Takes 5 minutes ⚡' },
 
     /* Demo / free trial */
     { k: ['free', 'trial', 'demo', 'test', 'try', 'sample', 'no commitment', 'no card'],
@@ -534,69 +534,69 @@ async function sendContact(e) {
 
     /* GDPR / privacy */
     { k: ['gdpr', 'data', 'privacy', 'safe', 'secure', 'legal', 'eu', 'europe', 'complian'],
-      a: 'GDPR-safe by default — EU-compliant data handling, privacy-policy template included, and guest data is <strong>never</strong> used to train public AI models. Your content stays yours. 🔒' },
+      a: 'GDPR-safe by default. EU-compliant data handling, privacy-policy template included, and guest data is <strong>never</strong> used to train public AI models. Your content stays yours. 🔒' },
 
     /* Seasonal pause / cancellation */
     { k: ['cancel', 'pause', 'stop', 'contract', 'season', 'winter', 'summer', 'off-season', 'quiet period'],
-      a: 'No long contracts. Pause billing in the off-season — your assistant stays in place and reactivates when your season starts. Cancel anytime. ✅' },
+      a: 'No long contracts. Pause billing in the off-season and your assistant stays in place, reactivating when your season starts. Cancel anytime. ✅' },
 
     /* AI accuracy / wrong answers */
     { k: ['wrong', 'mistake', 'invent', 'hallucin', 'bad answer', 'error', 'lie', 'promise', 'false', 'accurate'],
-      a: 'The assistant only answers from your <strong>approved content</strong> — no invented prices, no made-up promises. Unknown questions go to your email or WhatsApp. You approve the demo before it goes live. 🛡️' },
+      a: 'The assistant only answers from your <strong>approved content</strong>. No invented prices, no made-up promises. Unknown questions go to your email or WhatsApp. You approve the demo before it goes live. 🛡️' },
 
     /* Booking integrations */
     { k: ['booking', 'system', 'bókun', 'johku', 'trekk', 'bokun', 'integration', 'calendar', 'reservation', 'fareharbor'],
-      a: 'Helo links guests into your existing booking flow — Bókun, Johku, TrekkSoft, Fareharbor, or a simple form. It does not replace your system; it fills it with warmer leads. 📅' },
+      a: 'Helo links guests into your existing booking flow: Bókun, Johku, TrekkSoft, Fareharbor, or a simple form. It does not replace your system; it fills it with warmer leads. 📅' },
 
     /* Setup speed */
     { k: ['48 hour', '48h', 'fast', 'quick', 'ready', 'live', 'how fast', 'turnaround'],
-      a: '<strong>48 hours</strong> from your website URL to a live demo — that is the promise. Day 1 we scan your site. Day 2 you get your private link. After approval, installation takes about 5 minutes. ⚡' },
+      a: '<strong>48 hours</strong> from your website URL to a live demo. That is the promise. Day 1 we scan your site. Day 2 you get your private link. After approval, installation takes about 5 minutes. ⚡' },
 
     /* Lead capture */
     { k: ['lead', 'email', 'capture', 'inquiry', 'enquiry', 'follow up'],
-      a: 'Helo captures leads automatically. When a visitor is ready to book, the assistant collects name and email and sends it straight to your inbox — even at 2am. 📩' },
+      a: 'Helo captures leads automatically. When a visitor is ready to book, the assistant collects name and email and sends it straight to your inbox, even at 2am. 📩' },
 
     /* Installation / technical */
     { k: ['install', 'snippet', 'code', 'technical', 'wordpress', 'wix', 'squarespace', 'how to add'],
-      a: 'Installation is <strong>one small code snippet</strong> — copy, paste, done. We handle it with you or your web person. Takes 5 minutes and breaks nothing. No technical skills needed. 🔧' },
+      a: 'Installation is <strong>one small code snippet</strong>: copy, paste, done. We handle it with you or your web person. Takes 5 minutes and breaks nothing. No technical skills needed. 🔧' },
 
     /* Monthly plan / care plan */
     { k: ['monthly', 'subscription', 'care plan', 'update', 'maintain', 'include', 'what is covered'],
-      a: 'The monthly fee covers platform hosting, AI usage, content updates, and answer-quality monitoring — bundled into one flat fee. No surprise bills. 💬' },
+      a: 'The monthly fee covers platform hosting, AI usage, content updates, and answer-quality monitoring, bundled into one flat fee. No surprise bills. 💬' },
 
     /* ROI / calculator */
     { k: ['calculator', 'roi', 'return', 'save', 'profit', 'revenue', 'earn', 'missed booking'],
-      a: 'Check our <a href="calculator.html" style="color:#3ef0a8">ROI Calculator</a> — enter your question volume, booking value, and season length to see what unanswered enquiries cost you per season. 📊' },
+      a: 'Check our <a href="calculator.html" style="color:#3ef0a8">ROI Calculator</a>. Enter your question volume, booking value, and season length to see what unanswered enquiries cost you per season. 📊' },
 
     /* Get started */
     { k: ['start', 'begin', 'contact', 'sign up', 'get started', 'next step', 'order', 'request'],
-      a: 'Go to our <a href="contact.html" style="color:#3ef0a8">Contact page</a>, paste your website URL, and within 48 hours you get a demo trained on your content — free, no card, no commitment. 👉' },
+      a: 'Go to our <a href="contact.html" style="color:#3ef0a8">Contact page</a>, paste your website URL, and within 48 hours you get a demo trained on your content. Free, no card, no commitment. 👉' },
   ];
 
-  var _FALLBACK = 'I\'m Helo\'s assistant. I can help with pricing, how setup works, GDPR, languages, or booking integrations. Or visit our <a href="how-it-works.html" style="color:#3ef0a8">How It Works</a> and <a href="pricing.html" style="color:#3ef0a8">Pricing</a> pages — or <a href="contact.html" style="color:#3ef0a8">send us a message</a> and we reply within a few hours. 💚';
+  var _FALLBACK = 'I\'m Helo\'s assistant. I can help with pricing, how setup works, GDPR, languages, or booking integrations. Visit our <a href="how-it-works.html" style="color:#3ef0a8">How It Works</a> and <a href="pricing.html" style="color:#3ef0a8">Pricing</a> pages, or <a href="contact.html" style="color:#3ef0a8">send us a message</a> and we reply within a few hours. 💚';
 
   function _answer(q) {
     var ql = q.toLowerCase().trim();
     /* standalone greetings */
     if (/^(hi|hello|hey|hei|moi|terve|hallo|bonjour|salut|hola|ciao)[!.,\s😊👋]*$/i.test(ql))
-      return 'Hi! 👋 Great to meet you. I\'m Helo\'s assistant. Ask me about pricing, how it works, GDPR, languages — or type <em>demo</em> to try Helo free on your own website.';
+      return 'Hi! 👋 Great to meet you. I\'m Helo\'s assistant. Ask me about pricing, how it works, GDPR, languages, or type <em>demo</em> to try Helo free on your own website.';
     /* conversational — MUST come before KB loop so broad keywords don\'t match */
     if (/how are you|how('re| are) you doing|you okay|you good|you alright/i.test(ql))
-      return 'Doing great, thanks for asking! 😊 I\'m Helo\'s AI assistant — always on and ready to help. What would you like to know? Pricing, how setup works, languages we support?';
+      return 'Doing great, thanks for asking! 😊 I\'m Helo\'s AI assistant, always on and ready to help. What would you like to know? Pricing, how setup works, languages we support?';
     if (/what('s| is) your name|who are you|introduce yourself/i.test(ql))
-      return 'I\'m Helo\'s assistant — built to answer questions about our AI guest assistant product for tourism businesses. Ask me about pricing, the free demo, GDPR, or anything Helo. 🌌';
+      return 'I\'m Helo\'s assistant, built to answer questions about our AI guest assistant product for tourism businesses. Ask me about pricing, the free demo, GDPR, or anything Helo. 🌌';
     if (/what can you (do|help|answer)|how can you help|what are you/i.test(ql))
-      return 'I can answer questions about Helo — pricing, how it works, languages supported, GDPR, setup time, booking integrations, and more. Type <em>demo</em> to get a free demo on your own website. 💚';
+      return 'I can answer questions about Helo: pricing, how it works, languages supported, GDPR, setup time, booking integrations, and more. Type <em>demo</em> to get a free demo on your own website. 💚';
     if (/(good morning|good afternoon|good evening|good night)/i.test(ql))
-      return 'Good to hear from you! 🌙 Ask me anything about Helo — pricing, setup, languages, GDPR — I\'m here to help.';
+      return 'Good to hear from you! 🌙 Ask me anything about Helo: pricing, setup, languages, GDPR. I\'m here to help.';
     if (/^(ok|okay|sure|cool|great|nice|awesome|perfect|got it|i see)[!.,\s]*$/i.test(ql))
       return 'Great! Is there anything else you\'d like to know about Helo? Pricing, the demo, how it handles bookings? 💚';
     /* thanks */
     if (/(thank|thanks|kiitos|danke|merci|gracias)/i.test(ql))
-      return 'Happy to help! Anything else about Helo — pricing, setup, GDPR — just ask. 💚';
+      return 'Happy to help! Anything else about Helo, pricing, setup, GDPR, just ask. 💚';
     /* demo shortcut */
     if (/\bdemo\b/i.test(ql))
-      return 'Love it! Head to our <a href="contact.html" style="color:#3ef0a8">Contact page</a>, paste your website URL, and within 48 hours you\'ll have a demo assistant trained on your own content — free, no card. 🌿';
+      return 'Love it! Head to our <a href="contact.html" style="color:#3ef0a8">Contact page</a>, paste your website URL, and within 48 hours you\'ll have a demo assistant trained on your own content. Free, no card. 🌿';
     /* KB product lookup */
     for (var _j = 0; _j < _KB.length; _j++) {
       if (_KB[_j].k.some(function (k) { return ql.indexOf(k) !== -1; }))

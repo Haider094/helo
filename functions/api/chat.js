@@ -125,7 +125,7 @@ async function callAI(env, systemPrompt, userMessages) {
 function buildSystemPrompt(config, kbChunks, offerings) {
   const offeringsText = offerings.length > 0
     ? '\n\nSERVICES / OFFERINGS:\n' + offerings.map(o =>
-        `• ${o.name}${o.price ? ` — ${o.price}` : ''}: ${o.description}` +
+        `• ${o.name}${o.price ? ` (${o.price})` : ''}: ${o.description}` +
         (o.contactToBook ? ' [Contact us to book]' : o.bookingUrl ? ` [Book: ${o.bookingUrl}]` : '')
       ).join('\n')
     : '';

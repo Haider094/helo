@@ -74,7 +74,7 @@ export async function onRequestPost({ request, env }) {
     const emailBody = {
       from:    `Helo Lead Alerts <${fromEmail}>`,
       to:      [config.contactEmail],
-      subject: `New lead from your chatbot — ${name}`,
+      subject: `New lead from your chatbot: ${name}`,
       html: `
         <p>Hi there,</p>
         <p>You have a new lead from your Helo chatbot on <strong>${config.businessName}</strong>.</p>

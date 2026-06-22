@@ -15,6 +15,14 @@ id      = "5e2144003b8543d1b86830bc89a1ff9f"
 [ai]
 binding = "AI"
 
+# Vectorize index for semantic KB search (384-dim cosine = bge-small-en-v1.5)
+# Setup (one-time):
+#   npx wrangler vectorize create helo-kb --dimensions=384 --metric=cosine
+#   npx wrangler vectorize create-metadata-index helo-kb --property-name=clientId --type=string
+[[vectorize]]
+binding    = "VECTORIZE"
+index_name = "helo-kb"
+
 # Secrets — set via Cloudflare dashboard or:
 #   npx wrangler pages secret put SECRET_NAME --project-name helo
 #

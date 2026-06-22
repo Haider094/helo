@@ -1,34 +1,37 @@
 /**
  * Helo — /api/scan
  *
- * Crawls a client's website, builds their text knowledge base (KB),
- * and AI-extracts their offerings list. All stored in Cloudflare KV.
+ * Crawls a client's website, builds a text KB, AI-extracts offerings,
+ * generates vector embeddings, and stores everything in KV + Vectorize.
  *
  * POST /api/scan
  * Body: { clientId, url, adminKey }
  *
  * Bindings required (wrangler.toml):
- *   - HELO_KV      → KV namespace
- *   - ADMIN_SECRET → env var (string)
- *   - AI           → Workers AI binding (free, no key needed)
+ *   HELO_KV      — KV namespace
+ *   ADMIN_SECRET — env var (protects this endpoint)
+ *   AI           — Workers AI (embeddings + offerings extraction, free)
+ *
  * Optional:
- *   - GROQ_API_KEY → Groq fallback for offerings extraction
+ *   VECTORIZE    — Vectorize index "helo-kb" (384-dim cosine)
+ *                  One-time setup:
+ *                    npx wrangler vectorize create helo-kb --dimensions=384 --metric=cosine
+ *                    npx wrangler vectorize create-metadata-index helo-kb --property-name=clientId --type=string
+ *   GROQ_API_KEY — Groq fallback for offerings extraction
  */
 
-// ─── Config ────────────────────────────────────────────────────────────────
+const MAX_PAGES     = 12;   // pages to crawl
+const CHUNK_WORDS   = 400;  // target words per KB chunk
+const MAX_OFFERINGS = 50;   // cap on offerings stored
+const EMBED_BATCH   = 8;    // chunks to embed per AI call
 
-const MAX_PAGES      = 12;    // crawl at most this many pages
-const CHUNK_SIZE     = 450;   // tokens (~words) per KB chunk
-const MAX_OFFERINGS  = 50;    // cap total offerings across all pages
-
-// Priority nav slugs — crawl these first if found in <a href>
 const PRIORITY_SLUGS = [
   'tours', 'tour', 'activities', 'services', 'packages', 'rooms',
   'menu', 'shop', 'products', 'faq', 'pricing', 'price', 'about',
   'contact', 'accommodation', 'safaris', 'safari', 'experiences',
 ];
 
-// ─── Main handler ──────────────────────────────────────────────────────────
+// ── Main handler ──────────────────────────────────────────────────────────────
 
 export async function onRequestPost(context) {
   const { request, env } = context;
@@ -37,52 +40,54 @@ export async function onRequestPost(context) {
     const body = await request.json();
     const { clientId, url, adminKey } = body;
 
-    // Auth check
     if (!adminKey || adminKey !== env.ADMIN_SECRET) {
       return json({ error: 'Unauthorized' }, 401);
     }
-
     if (!clientId || !url) {
       return json({ error: 'clientId and url are required' }, 400);
     }
 
-    // Validate client exists
     const config = await env.HELO_KV.get(`client:${clientId}:config`, 'json');
-    if (!config) {
-      return json({ error: `Client not found: ${clientId}` }, 404);
+    if (!config) return json({ error: `Client not found: ${clientId}` }, 404);
+
+    console.log(`[scan] Starting for ${clientId} → ${url}`);
+
+    // ── 1. Delete old vectors if re-scanning ─────────────────────────────────
+    if (env.VECTORIZE) {
+      const oldIndex = await env.HELO_KV.get(`client:${clientId}:kb:index`, 'json') ?? [];
+      if (oldIndex.length > 0) {
+        try {
+          await env.VECTORIZE.deleteByIds(oldIndex.map(e => e.key));
+          console.log(`[scan] Deleted ${oldIndex.length} old vectors`);
+        } catch (err) {
+          console.warn('[scan] Vector delete failed (non-fatal):', err.message);
+        }
+      }
     }
 
-    console.log(`[scan] Starting scan for ${clientId} → ${url}`);
-
-    // ── Crawl ──
+    // ── 2. Crawl website ──────────────────────────────────────────────────────
     const pages = await crawlSite(url, MAX_PAGES);
     console.log(`[scan] Crawled ${pages.length} pages`);
 
-    // ── Process each page ──
+    // ── 3. Chunk text + extract offerings from each page ─────────────────────
     let allChunks    = [];
     let allOfferings = [];
 
     for (const page of pages) {
-      const chunks    = chunkText(page.text, page.url);
-      const offerings = await extractOfferings(page.text, page.url, env);
-
-      allChunks    = allChunks.concat(chunks);
-      allOfferings = allOfferings.concat(offerings);
+      allChunks    = allChunks.concat(chunkText(page.text, page.url));
+      allOfferings = allOfferings.concat(await extractOfferings(page.text, page.url, env));
     }
 
-    // Deduplicate offerings by name (case-insensitive)
-    const seen        = new Set();
-    const dedupedOffs = [];
+    // Deduplicate offerings by name
+    const seen  = new Set();
+    const dedup = [];
     for (const o of allOfferings) {
-      const key = o.name.toLowerCase().trim();
-      if (!seen.has(key)) {
-        seen.add(key);
-        dedupedOffs.push(o);
-      }
+      const k = o.name.toLowerCase().trim();
+      if (!seen.has(k)) { seen.add(k); dedup.push(o); }
     }
-    const finalOfferings = dedupedOffs.slice(0, MAX_OFFERINGS);
+    const finalOfferings = dedup.slice(0, MAX_OFFERINGS);
 
-    // ── Store KB chunks in KV ──
+    // ── 4. Store chunks in KV ─────────────────────────────────────────────────
     const chunkIndex = [];
     for (let i = 0; i < allChunks.length; i++) {
       const chunkKey = `client:${clientId}:kb:chunk:${i}`;
@@ -90,36 +95,63 @@ export async function onRequestPost(context) {
         metadata: { url: allChunks[i].url, index: i },
       });
       chunkIndex.push({
-        key: chunkKey,
-        preview: allChunks[i].text.slice(0, 100) + '...',
-        url: allChunks[i].url,
+        key:     chunkKey,
+        preview: allChunks[i].text.slice(0, 150),
+        url:     allChunks[i].url,
       });
     }
 
-    // Store KB index
-    await env.HELO_KV.put(`client:${clientId}:kb:index`, JSON.stringify(chunkIndex));
+    // ── 5. Generate embeddings + upsert into Vectorize ────────────────────────
+    let vectorsInserted = 0;
+    if (env.VECTORIZE && env.AI && allChunks.length > 0) {
+      try {
+        const vectors = [];
+        for (let i = 0; i < allChunks.length; i += EMBED_BATCH) {
+          const batch = allChunks.slice(i, i + EMBED_BATCH);
+          const texts = batch.map(c => c.text.slice(0, 1500));
+          const res   = await env.AI.run('@cf/baai/bge-small-en-v1.5', { text: texts });
+          const embeddings = res?.data ?? [];
+          for (let j = 0; j < embeddings.length; j++) {
+            if (embeddings[j]?.length) {
+              vectors.push({
+                id:       `client:${clientId}:kb:chunk:${i + j}`, // == KV key
+                values:   embeddings[j],
+                metadata: { clientId },
+              });
+            }
+          }
+        }
+        if (vectors.length > 0) {
+          await env.VECTORIZE.upsert(vectors);
+          vectorsInserted = vectors.length;
+          console.log(`[scan] Inserted ${vectorsInserted} vectors into Vectorize`);
+        }
+      } catch (err) {
+        console.warn('[scan] Vectorize upsert failed (non-fatal, keyword fallback will work):', err.message);
+      }
+    }
 
-    // Store offerings
+    // ── 6. Persist index, offerings, updated config ───────────────────────────
+    await env.HELO_KV.put(`client:${clientId}:kb:index`,  JSON.stringify(chunkIndex));
     await env.HELO_KV.put(`client:${clientId}:offerings`, JSON.stringify(finalOfferings));
-
-    // Update config with scan timestamp
-    const updatedConfig = {
+    await env.HELO_KV.put(`client:${clientId}:config`, JSON.stringify({
       ...config,
       kbLastUpdated: new Date().toISOString(),
-      kbChunkCount: allChunks.length,
-      kbPageCount: pages.length,
-    };
-    await env.HELO_KV.put(`client:${clientId}:config`, JSON.stringify(updatedConfig));
+      kbChunkCount:  allChunks.length,
+      kbPageCount:   pages.length,
+      vectorized:    vectorsInserted > 0,
+    }));
 
-    console.log(`[scan] Done: ${allChunks.length} chunks, ${finalOfferings.length} offerings`);
+    console.log(`[scan] Done: ${pages.length} pages, ${allChunks.length} chunks, ${finalOfferings.length} offerings, ${vectorsInserted} vectors`);
 
     return json({
-      success: true,
+      success:        true,
       clientId,
-      pagesScanned:  pages.length,
-      chunksCreated: allChunks.length,
+      pagesScanned:   pages.length,
+      chunksCreated:  allChunks.length,
       offeringsFound: finalOfferings.length,
-      offerings: finalOfferings,   // return for manual review
+      vectorsInserted,
+      offerings:      finalOfferings,
     });
 
   } catch (err) {
@@ -128,7 +160,7 @@ export async function onRequestPost(context) {
   }
 }
 
-// ─── Crawler ───────────────────────────────────────────────────────────────
+// ── Crawler ───────────────────────────────────────────────────────────────────
 
 async function crawlSite(startUrl, maxPages) {
   const base    = new URL(startUrl);
@@ -137,22 +169,18 @@ async function crawlSite(startUrl, maxPages) {
   const queue   = [startUrl];
 
   while (queue.length > 0 && pages.length < maxPages) {
-    const url = queue.shift();
+    const url        = queue.shift();
     const normalized = normalizeUrl(url, base);
-
     if (!normalized || visited.has(normalized)) continue;
     visited.add(normalized);
 
     try {
       const result = await fetchPage(normalized);
       if (!result) continue;
-
       pages.push({ url: normalized, text: result.text });
 
-      // Collect internal links and prioritize
-      const links = extractLinks(result.html, base, normalized);
+      const links      = extractLinks(result.html, base, normalized);
       const prioritized = sortByPriority(links, PRIORITY_SLUGS);
-
       for (const link of prioritized) {
         if (!visited.has(link) && pages.length + queue.length < maxPages * 2) {
           queue.push(link);
@@ -162,178 +190,150 @@ async function crawlSite(startUrl, maxPages) {
       console.warn(`[scan] Failed to fetch ${normalized}:`, err.message);
     }
   }
-
   return pages;
 }
 
 async function fetchPage(url) {
   const res = await fetch(url, {
     headers: {
-      'User-Agent': 'HeloBot/1.0 (AI chatbot setup; heloo.online)',
+      'User-Agent': 'HeloBot/1.0 (AI guest assistant setup; heloo.online)',
       'Accept': 'text/html',
     },
     cf: { timeout: 8000 },
   });
-
   if (!res.ok) return null;
-
-  const contentType = res.headers.get('content-type') || '';
-  if (!contentType.includes('text/html')) return null;
-
+  const ct = res.headers.get('content-type') || '';
+  if (!ct.includes('text/html')) return null;
   const html = await res.text();
   const text = stripHtml(html);
-
-  // Skip pages with very little content
-  if (text.length < 100) return null;
-
+  if (text.length < 80) return null;
   return { html, text };
 }
 
 function extractLinks(html, base, currentUrl) {
   const links = [];
-  const regex = /href=["']([^"']+)["']/gi;
+  const regex = /href=["']([^"'#?]+)["']/gi;
   let match;
-
   while ((match = regex.exec(html)) !== null) {
-    const href = match[1];
     try {
-      const resolved = new URL(href, currentUrl).href;
+      const resolved = new URL(match[1], currentUrl).href;
       const norm     = normalizeUrl(resolved, base);
       if (norm) links.push(norm);
     } catch {}
   }
-
   return [...new Set(links)];
 }
 
 function normalizeUrl(url, base) {
   try {
     const u = new URL(url);
-    // Only same-origin
     if (u.hostname !== base.hostname) return null;
-    // Skip non-HTML resources
     if (/\.(pdf|jpg|jpeg|png|gif|svg|ico|css|js|woff|ttf|zip|xml|json)$/i.test(u.pathname)) return null;
-    // Skip fragment-only and common utility pages
-    if (/\/(wp-admin|wp-login|cart|checkout|login|register|account|auth)/i.test(u.pathname)) return null;
-    // Remove fragment and trailing slash normalize
-    u.hash   = '';
-    u.search = '';
-    const href = u.href.replace(/\/$/, '');
-    return href;
-  } catch {
-    return null;
-  }
+    if (/\/(wp-admin|wp-login|cart|checkout|login|register|account|auth)\b/i.test(u.pathname)) return null;
+    u.hash = ''; u.search = '';
+    return u.href.replace(/\/$/, '');
+  } catch { return null; }
 }
 
-function sortByPriority(links, prioritySlugs) {
+function sortByPriority(links, slugs) {
   return links.sort((a, b) => {
-    const aScore = prioritySlugs.findIndex(s => a.toLowerCase().includes(s));
-    const bScore = prioritySlugs.findIndex(s => b.toLowerCase().includes(s));
-    const aRank  = aScore === -1 ? 999 : aScore;
-    const bRank  = bScore === -1 ? 999 : bScore;
-    return aRank - bRank;
+    const aR = slugs.findIndex(s => a.toLowerCase().includes(s));
+    const bR = slugs.findIndex(s => b.toLowerCase().includes(s));
+    return (aR === -1 ? 999 : aR) - (bR === -1 ? 999 : bR);
   });
 }
 
-// ─── HTML → Text ───────────────────────────────────────────────────────────
+// ── HTML → clean text ─────────────────────────────────────────────────────────
 
 function stripHtml(html) {
-  let text = html;
-
-  // Remove script, style, nav, footer, head blocks entirely
-  text = text.replace(/<script[\s\S]*?<\/script>/gi, ' ');
-  text = text.replace(/<style[\s\S]*?<\/style>/gi, ' ');
-  text = text.replace(/<nav[\s\S]*?<\/nav>/gi, ' ');
-  text = text.replace(/<footer[\s\S]*?<\/footer>/gi, ' ');
-  text = text.replace(/<head[\s\S]*?<\/head>/gi, ' ');
-  text = text.replace(/<header[\s\S]*?<\/header>/gi, ' ');
-
-  // Replace block elements with newlines for readability
-  text = text.replace(/<(br|p|div|h[1-6]|li|tr|section|article)[^>]*>/gi, '\n');
-
+  let t = html;
+  // Remove entire blocks that add noise
+  t = t.replace(/<script[\s\S]*?<\/script>/gi, ' ');
+  t = t.replace(/<style[\s\S]*?<\/style>/gi, ' ');
+  t = t.replace(/<nav[\s\S]*?<\/nav>/gi, ' ');
+  t = t.replace(/<footer[\s\S]*?<\/footer>/gi, ' ');
+  t = t.replace(/<head[\s\S]*?<\/head>/gi, ' ');
+  t = t.replace(/<header[\s\S]*?<\/header>/gi, ' ');
+  // Block elements → newlines (preserves sentence boundaries)
+  t = t.replace(/<\/(p|div|h[1-6]|li|td|section|article)>/gi, '\n');
+  t = t.replace(/<br\s*\/?>/gi, '\n');
   // Strip remaining tags
-  text = text.replace(/<[^>]+>/g, ' ');
-
-  // Decode common HTML entities
-  text = text
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/&nbsp;/g, ' ')
-    .replace(/&euro;/g, '€')
-    .replace(/&copy;/g, '©');
-
-  // Collapse whitespace
-  text = text.replace(/\s+/g, ' ').trim();
-
-  return text;
+  t = t.replace(/<[^>]+>/g, ' ');
+  // Decode common entities
+  t = t.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+  t = t.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&nbsp;/g, ' ');
+  t = t.replace(/&euro;/g, '€').replace(/&copy;/g, '©').replace(/&mdash;/g, ' ');
+  // Collapse whitespace but preserve paragraph breaks
+  t = t.replace(/[ \t]+/g, ' ');
+  t = t.replace(/\n{3,}/g, '\n\n');
+  return t.trim();
 }
 
-// ─── Text chunker ──────────────────────────────────────────────────────────
+// ── Sentence-aware text chunker ───────────────────────────────────────────────
 
 function chunkText(text, url) {
-  // Split on sentence boundaries approximately
-  const words  = text.split(/\s+/);
-  const chunks = [];
-  let current  = [];
+  // Split on sentence-ending punctuation followed by whitespace/newline
+  const rawSentences = text
+    .split(/(?<=[.!?])\s+|\n\n+/)
+    .map(s => s.trim())
+    .filter(s => s.length > 10);
 
-  for (const word of words) {
-    current.push(word);
-    if (current.length >= CHUNK_SIZE) {
+  const chunks   = [];
+  let current    = [];
+  let wordCount  = 0;
+
+  for (const sentence of rawSentences) {
+    const words = sentence.split(/\s+/).length;
+    if (wordCount + words > CHUNK_WORDS && current.length > 0) {
       chunks.push({ text: current.join(' '), url });
-      current = [];
+      // Overlap: keep last sentence for context continuity
+      current   = [current[current.length - 1]].filter(Boolean);
+      wordCount = current.join(' ').split(/\s+/).length;
     }
+    current.push(sentence);
+    wordCount += words;
   }
-
-  // Don't lose the tail
-  if (current.length > 20) {
+  if (wordCount > 15 && current.length > 0) {
     chunks.push({ text: current.join(' '), url });
   }
-
   return chunks;
 }
 
-// ─── Offerings extractor (AI) ──────────────────────────────────────────────
+// ── AI-powered offerings extractor ────────────────────────────────────────────
 
-const OFFERINGS_PROMPT = `Extract all bookable or purchasable items/services from this page content.
-For each item return:
-- name: string (the service or product name)
-- price: string|null (exact price text, e.g. "€69 per person", or null)
-- description: string (1-2 sentence summary)
-- bookingUrl: string|null (direct booking/reservation link URL, or null)
-- contactToBook: boolean (true only if page explicitly says "contact us to book" or similar)
+const OFFERINGS_PROMPT = `Extract all bookable or purchasable services/products from this page content.
+Return a JSON array. Each object must have:
+- name: string (service or product name)
+- price: string|null (exact price as written, e.g. "€89/person", or null if not shown)
+- description: string (1–2 sentence summary of what it is)
+- bookingUrl: string|null (direct booking/reservation URL if one is visible on the page, else null)
+- contactToBook: boolean (true only when the page explicitly says to contact to book)
 
-Return ONLY a valid JSON array. If no bookable items exist, return [].
-Do not wrap in markdown code fences. Do not add explanations.`;
+Rules:
+- Return ONLY valid JSON array. Empty array [] if nothing bookable exists.
+- No markdown code fences. No explanation. Just the JSON array.`;
 
 async function extractOfferings(text, pageUrl, env) {
-  // Trim to ~3000 words to keep prompt manageable
   const trimmed = text.split(/\s+/).slice(0, 3000).join(' ');
+  const userMsg = `URL: ${pageUrl}\n\nPage content:\n${trimmed}`;
+  let rawText   = null;
 
-  const prompt = `${OFFERINGS_PROMPT}\n\nPage URL: ${pageUrl}\n\nPage content:\n${trimmed}`;
-
-  let rawText = null;
-
-  // ── Primary: Cloudflare Workers AI ──
   if (env.AI) {
     try {
       const res = await env.AI.run('@cf/meta/llama-3.1-8b-instruct-fast', {
         messages: [
-          { role: 'system', content: 'You are a data extraction assistant. Return only valid JSON arrays, no markdown.' },
-          { role: 'user',   content: prompt },
+          { role: 'system', content: OFFERINGS_PROMPT },
+          { role: 'user',   content: userMsg },
         ],
         max_tokens: 1500,
         temperature: 0.1,
       });
       rawText = res?.response ?? null;
     } catch (err) {
-      console.warn(`[scan] Workers AI failed for ${pageUrl}, trying Groq:`, err.message);
+      console.warn(`[scan] Workers AI offerings failed for ${pageUrl}:`, err.message);
     }
   }
 
-  // ── Fallback: Groq ──
   if (!rawText && env.GROQ_API_KEY) {
     try {
       const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
@@ -345,8 +345,8 @@ async function extractOfferings(text, pageUrl, env) {
         body: JSON.stringify({
           model: 'llama-3.1-8b-instant',
           messages: [
-            { role: 'system', content: 'You are a data extraction assistant. Return only valid JSON arrays, no markdown.' },
-            { role: 'user',   content: prompt },
+            { role: 'system', content: OFFERINGS_PROMPT },
+            { role: 'user',   content: userMsg },
           ],
           max_tokens: 1500,
           temperature: 0.1,
@@ -357,37 +357,34 @@ async function extractOfferings(text, pageUrl, env) {
         rawText = data?.choices?.[0]?.message?.content ?? null;
       }
     } catch (err) {
-      console.warn(`[scan] Groq failed for ${pageUrl}:`, err.message);
+      console.warn(`[scan] Groq offerings failed for ${pageUrl}:`, err.message);
     }
   }
 
-  if (!rawText) {
-    console.warn(`[scan] No AI provider available for ${pageUrl} — skipping offerings`);
-    return [];
-  }
+  if (!rawText) return [];
 
   try {
-    // Strip any accidental markdown fences
-    const cleaned = rawText.replace(/```json\s*/i, '').replace(/```\s*/g, '').trim();
-    const offerings = JSON.parse(cleaned);
-    if (!Array.isArray(offerings)) return [];
-
-    return offerings.map(o => ({
+    const cleaned = rawText.replace(/```json\s*/gi, '').replace(/```\s*/g, '').trim();
+    // Find the first [ to handle any preamble the model snuck in
+    const start   = cleaned.indexOf('[');
+    if (start === -1) return [];
+    const parsed  = JSON.parse(cleaned.slice(start));
+    if (!Array.isArray(parsed)) return [];
+    return parsed.map(o => ({
       name:          String(o.name || '').trim(),
-      price:         o.price ? String(o.price).trim() : null,
+      price:         o.price  ? String(o.price).trim()  : null,
       description:   String(o.description || '').trim(),
       bookingUrl:    o.bookingUrl ? String(o.bookingUrl).trim() : null,
       contactToBook: Boolean(o.contactToBook),
       _sourcePage:   pageUrl,
-    })).filter(o => o.name.length > 0);
-
+    })).filter(o => o.name.length > 1);
   } catch (err) {
     console.warn(`[scan] Offerings JSON parse failed for ${pageUrl}:`, err.message);
     return [];
   }
 }
 
-// ─── Utils ─────────────────────────────────────────────────────────────────
+// ── Util ──────────────────────────────────────────────────────────────────────
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -395,6 +392,16 @@ function json(data, status = 200) {
     headers: {
       'Content-Type': 'application/json',
       'Access-Control-Allow-Origin': '*',
+    },
+  });
+}
+
+export async function onRequestOptions() {
+  return new Response(null, {
+    headers: {
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Methods': 'POST, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type',
     },
   });
 }

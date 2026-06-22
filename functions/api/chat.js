@@ -173,23 +173,70 @@ YOUR RULES:
 NEVER say "Powered by Helo" or mention the platform. You are ${config.botName} for ${config.businessName}.`;
 }
 
-// ─── Keyword-based KB retrieval ───────────────────────────────────────────
+// ─── KB retrieval: vector search primary, keyword fallback ────────────────────
 
-function retrieveRelevantChunks(query, chunks, topN = 3) {
-  const words = query.toLowerCase().split(/\s+/).filter(w => w.length > 3);
-  if (words.length === 0 || chunks.length === 0) return chunks.slice(0, topN);
+async function retrieveChunks(query, clientId, kbIndex, env) {
 
-  const scored = chunks.map(chunk => {
-    const lower = chunk.toLowerCase();
-    const score = words.reduce((acc, word) => acc + (lower.includes(word) ? 1 : 0), 0);
-    return { chunk, score };
+  // ── Vector search (Vectorize + Workers AI embeddings) ──────────────────────
+  if (env.VECTORIZE && env.AI && kbIndex.length > 0) {
+    try {
+      const embedRes = await env.AI.run('@cf/baai/bge-small-en-v1.5', {
+        text: [query.slice(0, 500)],
+      });
+      const vec = embedRes?.data?.[0];
+      if (vec?.length) {
+        const results = await env.VECTORIZE.query(vec, {
+          topK:           5,
+          filter:         { clientId: { $eq: clientId } },
+          returnMetadata: 'all',
+        });
+        // Vector ID == KV chunk key (set in scan.js)
+        const keys = (results.matches ?? [])
+          .filter(m => m.score > 0.25)              // minimum semantic relevance
+          .sort((a, b) => b.score - a.score)
+          .map(m => m.id);
+
+        if (keys.length > 0) {
+          const chunks = await Promise.all(keys.map(k => env.HELO_KV.get(k, 'text')));
+          const valid  = chunks.filter(Boolean);
+          if (valid.length > 0) {
+            console.log(`[chat] Vector retrieval: ${valid.length} chunks (top score: ${(results.matches[0]?.score ?? 0).toFixed(3)})`);
+            return valid;
+          }
+        }
+      }
+    } catch (err) {
+      console.warn('[chat] Vector search failed, using keyword fallback:', err.message);
+    }
+  }
+
+  // ── Keyword fallback (always works, no extra bindings needed) ─────────────
+  if (kbIndex.length === 0) return [];
+
+  const words = query.toLowerCase().split(/\s+/).filter(w => w.length > 2);
+  if (words.length === 0) {
+    // No usable words — return first few chunks as context
+    const chunks = await Promise.all(kbIndex.slice(0, 3).map(e => env.HELO_KV.get(e.key, 'text')));
+    return chunks.filter(Boolean);
+  }
+
+  const scored = kbIndex.map(entry => {
+    const lower = (entry.preview || '').toLowerCase();
+    const score = words.reduce((n, w) => n + (lower.includes(w) ? 1 : 0), 0);
+    return { key: entry.key, score };
   });
 
-  return scored
+  const topKeys = scored
     .sort((a, b) => b.score - a.score)
-    .slice(0, topN)
-    .filter(s => s.score > 0)
-    .map(s => s.chunk);
+    .slice(0, 4)
+    .filter(e => e.score > 0)
+    .map(e => e.key);
+
+  // If nothing scored, return first chunk as a last resort
+  const keysToLoad = topKeys.length > 0 ? topKeys : [kbIndex[0].key];
+  const chunks     = await Promise.all(keysToLoad.map(k => env.HELO_KV.get(k, 'text')));
+  console.log(`[chat] Keyword retrieval: ${chunks.filter(Boolean).length} chunks`);
+  return chunks.filter(Boolean);
 }
 
 // ─── Main handler ─────────────────────────────────────────────────────────
@@ -236,8 +283,7 @@ export async function onRequestPost({ request, env }) {
   if (clientId === 'demo') {
     config    = DEMO_CONFIG;
     offerings = DEMO_OFFERINGS;
-    const lastMsg = messages[messages.length - 1]?.content || '';
-    kbChunks  = retrieveRelevantChunks(lastMsg, [DEMO_KB_TEXT]);
+    kbChunks  = [DEMO_KB_TEXT]; // demo KB is small — use it in full
   } else {
     if (!env.HELO_KV) return jsonResp({ error: 'KV not configured' }, 503);
 
@@ -246,25 +292,12 @@ export async function onRequestPost({ request, env }) {
 
     offerings = await env.HELO_KV.get(`client:${clientId}:offerings`, 'json') ?? [];
 
-    // Load KB index and retrieve relevant chunks
+    // Load KB index and retrieve relevant chunks via vector or keyword search
     const kbIndex = await env.HELO_KV.get(`client:${clientId}:kb:index`, 'json') ?? [];
     const lastMsg = messages[messages.length - 1]?.content || '';
-
-    if (kbIndex.length > 0) {
-      const topKeys = retrieveRelevantChunks(
-        lastMsg,
-        kbIndex.map(e => e.preview),
-        5
-      );
-      const chunkPromises = kbIndex
-        .filter(e => topKeys.some(t => e.preview.startsWith(t.slice(0, 50))))
-        .slice(0, 4)
-        .map(e => env.HELO_KV.get(e.key, 'text'));
-      const loadedChunks = await Promise.all(chunkPromises);
-      kbChunks = loadedChunks.filter(Boolean);
-    } else {
-      kbChunks = [];
-    }
+    kbChunks = kbIndex.length > 0
+      ? await retrieveChunks(lastMsg, clientId, kbIndex, env)
+      : [];
 
     // Track usage (non-blocking)
     const monthKey = `client:${clientId}:usage:${new Date().toISOString().slice(0, 7)}`;

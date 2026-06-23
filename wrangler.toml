@@ -62,4 +62,5 @@ FROM_EMAIL                    = "team@heloo.online"
 #
 # Always required:
 #   RESEND_API_KEY         = re_...
-#   ADMIN_SECRET           = any random st
+#   ADMIN_SECRET           = any random string
+#   FROM_EMAIL             = team@heloo.online

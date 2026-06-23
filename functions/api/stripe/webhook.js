@@ -120,6 +120,73 @@ async function sendAdminNotification(env, { clientId, plan, businessName, email,
   }
 }
 
+// ── Notify client (renewal reminder / payment failed / restored) ─────────
+
+async function sendClientEmail(env, toEmail, businessName, type, data = {}) {
+  if (!env.RESEND_API_KEY || !toEmail) return;
+  const fromEmail = env.FROM_EMAIL || 'team@heloo.online';
+
+  const configs = {
+    renewal_reminder: {
+      subject: `📅 Your Helo chatbot renews on ${data.renewalDate}`,
+      html: `
+        <div style="font-family:sans-serif;max-width:600px">
+          <h2>Your subscription renews soon</h2>
+          <p>Hi ${businessName},</p>
+          <p>Just a heads-up — your Helo chatbot subscription will automatically renew on
+          <strong>${data.renewalDate}</strong> for <strong>${data.amount}</strong>.</p>
+          <p>No action needed. Your chatbot will keep running without interruption.</p>
+          <p>Questions? Reply to this email and we'll help.</p>
+          <p style="color:#888;font-size:12px">
+            You're on the ${data.plan ? data.plan.charAt(0).toUpperCase() + data.plan.slice(1) : ''} plan.
+          </p>
+        </div>`,
+    },
+    payment_failed: {
+      subject: `⚠️ Action required: payment failed for your Helo chatbot`,
+      html: `
+        <div style="font-family:sans-serif;max-width:600px">
+          <h2 style="color:#e53e3e">⚠️ Payment failed</h2>
+          <p>Hi ${businessName},</p>
+          <p>We were unable to process your Helo subscription payment.
+          <strong>Your chatbot has been temporarily suspended.</strong></p>
+          <p>Stripe will automatically retry the payment${data.nextAttemptDate ? ` on <strong>${data.nextAttemptDate}</strong>` : ' shortly'}.
+          If payment succeeds, your chatbot will resume automatically — no action needed on your end.</p>
+          <p>To update your payment method or for any help, just reply to this email.</p>
+        </div>`,
+    },
+    payment_restored: {
+      subject: `✅ Payment confirmed — your Helo chatbot is back online`,
+      html: `
+        <div style="font-family:sans-serif;max-width:600px">
+          <h2 style="color:#38a169">✅ You're back online</h2>
+          <p>Hi ${businessName},</p>
+          <p>Your payment was processed successfully and your Helo chatbot is now active again.</p>
+          <p>Thanks for staying with us!</p>
+        </div>`,
+    },
+  };
+
+  const cfg = configs[type];
+  if (!cfg) return;
+
+  try {
+    const res = await fetch('https://api.resend.com/emails', {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${env.RESEND_API_KEY}` },
+      body:    JSON.stringify({ from: `Helo <${fromEmail}>`, to: [toEmail], subject: cfg.subject, html: cfg.html }),
+    });
+    if (!res.ok) {
+      const err = await res.text();
+      console.error(`[webhook] sendClientEmail(${type}) error:`, res.status, err);
+    } else {
+      console.log(`[webhook] Client email (${type}) sent to ${toEmail}`);
+    }
+  } catch (err) {
+    console.error(`[webhook] sendClientEmail(${type}) failed:`, err?.message);
+  }
+}
+
 // ── Main handler ─────────────────────────────────────────────────────────
 
 export async function onRequestPost({ request, env }) {
@@ -156,89 +223,4 @@ export async function onRequestPost({ request, env }) {
   }
 
   // ── checkout.session.completed ─────────────────────────────────────────
-  if (event.type === 'checkout.session.completed') {
-    const session  = event.data.object;
-    const metadata = session.metadata || {};
-
-    const clientId    = metadata.clientId;
-    const plan        = metadata.plan        || 'explorer';
-    const businessName = metadata.businessName || '';
-    const email       = metadata.contactEmail  || session.customer_email || '';
-    const websiteUrl  = metadata.websiteUrl    || '';
-    const billingCycle = metadata.billingCycle || 'monthly';
-
-    if (!clientId) {
-      console.error('[webhook] checkout.session.completed missing clientId in metadata');
-      return ok();
-    }
-
-    // Build or update client config in KV
-    // Preserve existing config if client was already set up manually in admin
-    const existing = await env.HELO_KV.get(`client:${clientId}:config`, 'json') ?? {};
-
-    const config = {
-      ...existing,
-      clientId,
-      businessName:      existing.businessName || businessName,
-      contactEmail:      existing.contactEmail  || email,
-      websiteUrl:        existing.websiteUrl     || websiteUrl,
-      // Payment & plan data
-      plan,
-      billingCycle,
-      status:            'paid_pending_setup', // Haider activates manually after setup
-      stripeCustomerId:  session.customer,
-      stripeSubscriptionId: session.subscription,
-      planLimits: {
-        messagesPerMonth: PLAN_LIMITS[plan] ?? 150,
-      },
-      paidAt: new Date().toISOString(),
-      // Defaults for chatbot (Haider fills these in admin)
-      botName:      existing.botName      || 'Assistant',
-      greeting:     existing.greeting     || '',
-      primaryColor: existing.primaryColor || '#3ef0a8',
-      language:     existing.language     || 'en',
-    };
-
-    await env.HELO_KV.put(`client:${clientId}:config`, JSON.stringify(config));
-
-    // Keep global index in sync so admin panel can list all clients
-    const index = await env.HELO_KV.get('clients:index', 'json') ?? [];
-    if (!index.includes(clientId)) {
-      index.push(clientId);
-      await env.HELO_KV.put('clients:index', JSON.stringify(index));
-    }
-
-    console.log(`[webhook] Client created/updated: ${clientId} (${plan})`);
-
-    // Notify Haider
-    await sendAdminNotification(env, { clientId, plan, businessName, email, websiteUrl });
-  }
-
-  // ── customer.subscription.deleted ─────────────────────────────────────
-  else if (event.type === 'customer.subscription.deleted') {
-    const sub      = event.data.object;
-    const metadata = sub.metadata || {};
-    const clientId = metadata.clientId;
-
-    if (clientId) {
-      const config = await env.HELO_KV.get(`client:${clientId}:config`, 'json');
-      if (config) {
-        config.status = 'cancelled';
-        config.cancelledAt = new Date().toISOString();
-        await env.HELO_KV.put(`client:${clientId}:config`, JSON.stringify(config));
-        console.log(`[webhook] Client suspended (subscription cancelled): ${clientId}`);
-      }
-    }
-  }
-
-  // ── invoice.payment_failed ─────────────────────────────────────────────
-  else if (event.type === 'invoice.payment_failed') {
-    const invoice  = event.data.object;
-    const subId    = invoice.subscription;
-    console.warn(`[webhook] Payment failed for subscription ${subId}. Stripe handles retries automatically.`);
-    // Stripe will retry and eventually cancel the subscription if payment keeps failing.
-    // That triggers customer.subscription.deleted above, which suspends the account.
-  }
-
-  return ok();
-}
+  if (event.type === 'checkout.session.comp

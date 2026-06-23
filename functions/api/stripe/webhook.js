@@ -231,4 +231,14 @@ export async function onRequestPost({ request, env }) {
     }
   }
 
-  // ── invoice.payment_failed ──────
+  // ── invoice.payment_failed ─────────────────────────────────────────────
+  else if (event.type === 'invoice.payment_failed') {
+    const invoice  = event.data.object;
+    const subId    = invoice.subscription;
+    console.warn(`[webhook] Payment failed for subscription ${subId}. Stripe handles retries automatically.`);
+    // Stripe will retry and eventually cancel the subscription if payment keeps failing.
+    // That triggers customer.subscription.deleted above, which suspends the account.
+  }
+
+  return ok();
+}

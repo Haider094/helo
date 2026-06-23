@@ -223,4 +223,165 @@ export async function onRequestPost({ request, env }) {
   }
 
   // ── checkout.session.completed ─────────────────────────────────────────
-  if (event.type === 'checkout.session.comp
+  if (event.type === 'checkout.session.completed') {
+    const session  = event.data.object;
+    const metadata = session.metadata || {};
+
+    const clientId    = metadata.clientId;
+    const plan        = metadata.plan        || 'explorer';
+    const businessName = metadata.businessName || '';
+    const email       = metadata.contactEmail  || session.customer_email || '';
+    const websiteUrl  = metadata.websiteUrl    || '';
+    const billingCycle = metadata.billingCycle || 'monthly';
+
+    if (!clientId) {
+      console.error('[webhook] checkout.session.completed missing clientId in metadata');
+      return ok();
+    }
+
+    // Build or update client config in KV
+    // Preserve existing config if client was already set up manually in admin
+    const existing = await env.HELO_KV.get(`client:${clientId}:config`, 'json') ?? {};
+
+    const config = {
+      ...existing,
+      clientId,
+      businessName:      existing.businessName || businessName,
+      contactEmail:      existing.contactEmail  || email,
+      websiteUrl:        existing.websiteUrl     || websiteUrl,
+      // Payment & plan data
+      plan,
+      billingCycle,
+      status:            'paid_pending_setup', // Haider activates manually after setup
+      stripeCustomerId:  session.customer,
+      stripeSubscriptionId: session.subscription,
+      planLimits: {
+        messagesPerMonth: PLAN_LIMITS[plan] ?? 150,
+      },
+      paidAt: new Date().toISOString(),
+      // Defaults for chatbot (Haider fills these in admin)
+      botName:      existing.botName      || 'Assistant',
+      greeting:     existing.greeting     || '',
+      primaryColor: existing.primaryColor || '#3ef0a8',
+      language:     existing.language     || 'en',
+    };
+
+    await env.HELO_KV.put(`client:${clientId}:config`, JSON.stringify(config));
+
+    // Keep global index in sync so admin panel can list all clients
+    const index = await env.HELO_KV.get('clients:index', 'json') ?? [];
+    if (!index.includes(clientId)) {
+      index.push(clientId);
+      await env.HELO_KV.put('clients:index', JSON.stringify(index));
+    }
+
+    // Reverse index: subscriptionId → clientId (needed for all invoice events)
+    if (session.subscription) {
+      await env.HELO_KV.put(`stripe:sub:${session.subscription}`, clientId);
+    }
+
+    console.log(`[webhook] Client created/updated: ${clientId} (${plan})`);
+
+    // Notify Haider
+    await sendAdminNotification(env, { clientId, plan, businessName, email, websiteUrl });
+  }
+
+  // ── customer.subscription.deleted ─────────────────────────────────────
+  else if (event.type === 'customer.subscription.deleted') {
+    const sub      = event.data.object;
+    const metadata = sub.metadata || {};
+    const clientId = metadata.clientId;
+
+    if (clientId) {
+      const config = await env.HELO_KV.get(`client:${clientId}:config`, 'json');
+      if (config) {
+        config.status = 'cancelled';
+        config.cancelledAt = new Date().toISOString();
+        await env.HELO_KV.put(`client:${clientId}:config`, JSON.stringify(config));
+        console.log(`[webhook] Client suspended (subscription cancelled): ${clientId}`);
+      }
+    }
+  }
+
+  // ── invoice.payment_failed ─────────────────────────────────────────────
+  // Suspends the widget immediately. Stripe retries automatically.
+  // If retries all fail, Stripe fires customer.subscription.deleted → status='cancelled'.
+  else if (event.type === 'invoice.payment_failed') {
+    const invoice  = event.data.object;
+    const subId    = invoice.subscription;
+    if (!subId) return ok();
+
+    const clientId = await env.HELO_KV.get(`stripe:sub:${subId}`, 'text');
+    if (!clientId) { console.warn('[webhook] payment_failed: no clientId for sub', subId); return ok(); }
+
+    const config = await env.HELO_KV.get(`client:${clientId}:config`, 'json');
+    if (config) {
+      config.status          = 'payment_failed';
+      config.paymentFailedAt = new Date().toISOString();
+      await env.HELO_KV.put(`client:${clientId}:config`, JSON.stringify(config));
+      console.log(`[webhook] Suspended ${clientId} — payment failure`);
+
+      const nextTs   = invoice.next_payment_attempt;
+      const nextDate = nextTs
+        ? new Date(nextTs * 1000).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
+        : null;
+
+      await sendClientEmail(env, config.contactEmail, config.businessName, 'payment_failed', {
+        nextAttemptDate: nextDate,
+      });
+    }
+  }
+
+  // ── invoice.payment_succeeded ──────────────────────────────────────────
+  // Restores widget if it was suspended due to a previous failed payment.
+  else if (event.type === 'invoice.payment_succeeded') {
+    const invoice  = event.data.object;
+    const subId    = invoice.subscription;
+    if (!subId) return ok();
+
+    const clientId = await env.HELO_KV.get(`stripe:sub:${subId}`, 'text');
+    if (!clientId) return ok();
+
+    const config = await env.HELO_KV.get(`client:${clientId}:config`, 'json');
+    if (config && config.status === 'payment_failed') {
+      config.status            = 'active';
+      config.paymentRestoredAt = new Date().toISOString();
+      await env.HELO_KV.put(`client:${clientId}:config`, JSON.stringify(config));
+      console.log(`[webhook] Restored ${clientId} after successful payment`);
+
+      await sendClientEmail(env, config.contactEmail, config.businessName, 'payment_restored', {});
+    }
+  }
+
+  // ── invoice.upcoming ───────────────────────────────────────────────────
+  // Stripe fires this ~3 days before the next billing date.
+  // We use it to send the client a renewal reminder.
+  else if (event.type === 'invoice.upcoming') {
+    const invoice  = event.data.object;
+    const subId    = invoice.subscription;
+    if (!subId) return ok();
+
+    const clientId = await env.HELO_KV.get(`stripe:sub:${subId}`, 'text');
+    if (!clientId) return ok();
+
+    const config = await env.HELO_KV.get(`client:${clientId}:config`, 'json');
+    if (config && config.status === 'active') {
+      const periodEnd   = invoice.lines?.data?.[0]?.period?.end;
+      const renewalDate = periodEnd
+        ? new Date(periodEnd * 1000).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
+        : 'soon';
+      const amount = invoice.amount_due
+        ? `$${(invoice.amount_due / 100).toFixed(2)}`
+        : 'your subscription fee';
+
+      await sendClientEmail(env, config.contactEmail, config.businessName, 'renewal_reminder', {
+        renewalDate,
+        amount,
+        plan: config.plan,
+      });
+      console.log(`[webhook] Renewal reminder sent for ${clientId} — renews ${renewalDate}`);
+    }
+  }
+
+  return ok();
+}

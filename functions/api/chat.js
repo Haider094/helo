@@ -288,3 +288,88 @@ export async function onRequestPost({ request, env }) {
     if (!env.HELO_KV) return jsonResp({ error: 'KV not configured' }, 503);
 
     config = await env.HELO_KV.get(`client:${clientId}:config`, 'json');
+    if (!config) return jsonResp({ error: `Unknown client: ${clientId}` }, 404);
+
+    // ── Status gate — block widget for non-active paid clients ────────────
+    if (config.plan) {
+      if (config.status === 'cancelled') {
+        console.log(`[chat] Blocked: ${clientId} cancelled`);
+        return jsonResp({ error: 'This chatbot service has been cancelled.', suspended: true }, 403);
+      }
+      if (config.status === 'payment_failed' || config.status === 'suspended') {
+        console.log(`[chat] Blocked: ${clientId} payment_failed`);
+        return jsonResp({ error: 'This chatbot is temporarily suspended due to a payment issue.', suspended: true }, 402);
+      }
+      if (config.status !== 'active') {
+        console.log(`[chat] Blocked: ${clientId} status=${config.status}`);
+        return jsonResp({ error: 'This chatbot is not yet active.', pending: true }, 503);
+      }
+    }
+    // ──────────────────────────────────────────────────────────────────────
+
+    // ── Conversation-based usage enforcement ──────────────────────────────
+    // A "conversation" = a unique visitor session (one sessionId = one conversation).
+    // 10 messages in one chat session still counts as 1 conversation, not 10.
+    if (config.plan && config.status === 'active') {
+      const LIMITS    = { explorer: 150, season: 500, lodge: 2000 };
+      const limit     = config.planLimits?.messagesPerMonth ?? LIMITS[config.plan] ?? 150;
+      const monthKey  = `client:${clientId}:usage:${new Date().toISOString().slice(0, 7)}`;
+      const usage     = await env.HELO_KV.get(monthKey, 'json') ?? { conversations: 0, leads: 0 };
+
+      if (usage.conversations >= limit) {
+        console.log(`[chat] Conversation limit reached for ${clientId}: ${usage.conversations}/${limit}`);
+        return jsonResp({
+          error:        'Monthly conversation limit reached.',
+          limitReached: true,
+          limit,
+          used:         usage.conversations,
+        }, 429);
+      }
+
+      // Count this sessionId as a conversation only once per month.
+      // The sessionId key expires after 45 days so KV doesn't accumulate stale keys.
+      if (sessionId) {
+        const sessKey = `client:${clientId}:sess:${sessionId}`;
+        const already = await env.HELO_KV.get(sessKey, 'text');
+        if (!already) {
+          await env.HELO_KV.put(sessKey, '1', { expirationTtl: 60 * 60 * 24 * 45 }); // 45d TTL
+          const updated = { conversations: (usage.conversations ?? 0) + 1, leads: usage.leads ?? 0 };
+          await env.HELO_KV.put(monthKey, JSON.stringify(updated));
+          console.log(`[chat] New conversation counted for ${clientId}: ${updated.conversations}/${limit}`);
+        }
+      }
+    }
+    // ──────────────────────────────────────────────────────────────────────
+
+    offerings = await env.HELO_KV.get(`client:${clientId}:offerings`, 'json') ?? [];
+
+    // Load KB index and retrieve relevant chunks via vector or keyword search
+    const kbIndex = await env.HELO_KV.get(`client:${clientId}:kb:index`, 'json') ?? [];
+    const lastMsg = messages[messages.length - 1]?.content || '';
+    kbChunks = kbIndex.length > 0
+      ? await retrieveChunks(lastMsg, clientId, kbIndex, env)
+      : [];
+  }
+
+  // ── Build prompt + call AI ──
+  const systemPrompt = buildSystemPrompt(config, kbChunks, offerings);
+
+  try {
+    const text = await callAI(env, systemPrompt, messages);
+    return jsonResp({ text, sessionId });
+  } catch (err) {
+    console.error('[chat] AI error:', err.message);
+    return jsonResp({ error: 'AI service unavailable. Please try again.' }, 502);
+  }
+}
+
+// CORS preflight for OPTIONS
+export async function onRequestOptions() {
+  return new Response(null, {
+    headers: {
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Methods': 'POST, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type',
+    },
+  });
+}

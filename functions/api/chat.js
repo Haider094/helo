@@ -290,6 +290,26 @@ export async function onRequestPost({ request, env }) {
     config = await env.HELO_KV.get(`client:${clientId}:config`, 'json');
     if (!config) return jsonResp({ error: `Unknown client: ${clientId}` }, 404);
 
+    // ── Usage enforcement ──────────────────────────────────────────────────
+    // Only enforce for paid clients — free/internal clients (no plan) are unlimited
+    if (config.plan && config.status === 'active') {
+      const LIMITS = { explorer: 150, season: 500, lodge: 2000 };
+      const limit  = config.planLimits?.messagesPerMonth ?? LIMITS[config.plan] ?? 150;
+      const monthKey = `client:${clientId}:usage:${new Date().toISOString().slice(0, 7)}`;
+      const usage  = await env.HELO_KV.get(monthKey, 'json') ?? { messages: 0, leads: 0 };
+
+      if (usage.messages >= limit) {
+        console.log(`[chat] Limit reached for ${clientId}: ${usage.messages}/${limit}`);
+        return jsonResp({
+          error:        'Monthly conversation limit reached.',
+          limitReached: true,
+          limit,
+          used:         usage.messages,
+        }, 429);
+      }
+    }
+    // ──────────────────────────────────────────────────────────────────────
+
     offerings = await env.HELO_KV.get(`client:${clientId}:offerings`, 'json') ?? [];
 
     // Load KB index and retrieve relevant chunks via vector or keyword search

@@ -121,7 +121,7 @@
           <li data-i18n="prc.f.install">Installed &amp; tested on your site</li>
           <li data-i18n="prc.f.leads">Lead capture: name &amp; email</li>
         </ul>
-        <a class="pill" href="contact.html" data-i18n="prc.plan.cta">Start with a free demo</a>
+        <a class="pill" href="checkout.html?plan=explorer" data-i18n="prc.plan.cta">Get started →</a>
       </div>
       <div class="plan featured">
         <div class="fbadge" data-i18n="prc.most">Most chosen</div>
@@ -136,7 +136,7 @@
           <li data-i18n="prc.f.wa">WhatsApp contact handoff</li>
           <li data-i18n="prc.f.prio.setup">Priority setup in 48 hours</li>
         </ul>
-        <a class="pill solid" href="contact.html" data-i18n="prc.plan.cta">Start with a free demo</a>
+        <a class="pill solid" href="checkout.html?plan=season" data-i18n="prc.plan.cta">Get started →</a>
       </div>
       <div class="plan">
         <h3>Lodge</h3>
@@ -150,7 +150,7 @@
           <li data-i18n="prc.f.domain">Custom widget branding</li>
           <li data-i18n="prc.f.prio.sup">Dedicated WhatsApp support line</li>
         </ul>
-        <a class="pill" href="contact.html" data-i18n="prc.plan.cta">Start with a free demo</a>
+        <a class="pill" href="checkout.html?plan=lodge" data-i18n="prc.plan.cta">Get started →</a>
       </div>
     </div>
     <div class="ent-row reveal d3">
@@ -223,7 +223,9 @@
 </footer>
 
 <script>
+var _pricingBilling = 'monthly';
 function setPricing(type) {
+  _pricingBilling = type;
   document.querySelectorAll('.plan-price').forEach(function(el) {
     el.textContent = el.dataset[type];
   });
@@ -236,6 +238,12 @@ function setPricing(type) {
   });
   document.getElementById('togMonthly').classList.toggle('active', type === 'monthly');
   document.getElementById('togAnnual').classList.toggle('active', type === 'annual');
+  // Update all checkout links to carry billing cycle
+  document.querySelectorAll('a[href^="checkout.html"]').forEach(function(a) {
+    var url = new URL(a.href, location.href);
+    url.searchParams.set('billing', type);
+    a.href = url.pathname + url.search;
+  });
 }
 </script>
 <script src="assets/site.js"></script>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Payment Successful — Helo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Fraunces:ital,opsz,wght@1,9..144,300..600&family=Inter:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2304060d'/%3E%3Cpath d='M8 40 Q20 12 32 26 T56 22' stroke='%233ef0a8' stroke-width='6' fill='none' stroke-linecap='round' opacity='.9'/%3E%3Cpath d='M8 50 Q22 26 34 38 T56 34' stroke='%234fd6ff' stroke-width='4' fill='none' stroke-linecap='round' opacity='.7'/%3E%3C/svg%3E">
+<style>
+.success-wrap {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 80px 24px;
+  text-align: center;
+}
+.success-icon {
+  width: 80px; height: 80px;
+  background: rgba(62,240,168,.12);
+  border: 2px solid var(--aurora);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 32px;
+}
+.success-icon svg { width: 36px; height: 36px; stroke: var(--aurora); stroke-width: 2.5; fill: none; }
+.success-wrap h1 {
+  font-family: var(--display);
+  font-size: 2.4rem;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  margin: 0 0 16px;
+}
+.success-wrap .subtitle { font-size: 1rem; color: var(--muted); line-height: 1.7; margin-bottom: 40px; }
+.steps-list {
+  list-style: none; padding: 0; margin: 0 0 40px;
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow: hidden;
+}
+.steps-list li {
+  padding: 16px 20px;
+  display: flex; gap: 14px; align-items: flex-start;
+  font-size: .88rem; line-height: 1.6;
+  border-bottom: 1px solid var(--line);
+}
+.steps-list li:last-child { border-bottom: none; }
+.step-num {
+  width: 24px; height: 24px; flex-shrink: 0;
+  background: rgba(62,240,168,.15); border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: .72rem; font-weight: 700; color: var(--aurora);
+  margin-top: 1px;
+}
+.steps-list li strong { display: block; color: var(--text); margin-bottom: 2px; }
+.steps-list li span { color: var(--muted); }
+</style>
+</head>
+<body>
+
+<nav id="nav" aria-label="Main navigation">
+  <div class="nav-inner">
+    <a href="index.html" class="brand">
+      <svg width="26" height="26" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <rect width="64" height="64" rx="14" fill="#04060d"/>
+        <path d="M8 40 Q20 12 32 26 T56 22" stroke="#3ef0a8" stroke-width="6" fill="none" stroke-linecap="round" opacity=".9"/>
+        <path d="M8 50 Q22 26 34 38 T56 34" stroke="#4fd6ff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/>
+      </svg>
+      HELO
+    </a>
+  </div>
+</nav>
+
+<main>
+  <div class="success-wrap">
+    <div class="success-icon">
+      <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="20 6 9 17 4 12"/>
+      </svg>
+    </div>
+
+    <h1>You're in.</h1>
+    <p class="subtitle">Payment confirmed. We'll build your AI assistant from your website and send you a private demo link within <strong>48 hours</strong>.</p>
+
+    <ul class="steps-list">
+      <li>
+        <div class="step-num">1</div>
+        <div><strong>Check your inbox</strong><span>You'll receive a payment confirmation from Stripe and an intro email from us shortly.</span></div>
+      </li>
+      <li>
+        <div class="step-num">2</div>
+        <div><strong>We scan your website</strong><span>Our system reads your pages, pricing, and services — no action needed from you.</span></div>
+      </li>
+      <li>
+        <div class="step-num">3</div>
+        <div><strong>Private demo link in 48h</strong><span>You'll get a link to test your assistant with your actual content. Two rounds of revisions included.</span></div>
+      </li>
+      <li>
+        <div class="step-num">4</div>
+        <div><strong>One code snippet to go live</strong><span>Copy, paste, done. We walk you through it — takes about 5 minutes.</span></div>
+      </li>
+    </ul>
+
+    <a href="index.html" class="pill solid magnetic">Back to Helo →</a>
+  </div>
+</main>
+
+<script src="assets/site.js"></script>
+</body>
+</html>

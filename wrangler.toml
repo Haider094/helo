@@ -23,16 +23,29 @@ binding = "AI"
 binding    = "VECTORIZE"
 index_name = "helo-kb"
 
-# Secrets — set via Cloudflare dashboard or:
-#   npx wrangler pages secret put SECRET_NAME --project-name helo
+# ── Stripe Price IDs (non-secret, safe to commit) ────────────────────────
+# Created via Stripe MCP on 2026-06-23. Live mode prices for heloo.online.
+[vars]
+STRIPE_PRICE_EXPLORER_SETUP   = "price_1TlRatGlIfKs2KFGoEjFJMDv"
+STRIPE_PRICE_EXPLORER_MONTHLY = "price_1TlRauGlIfKs2KFGOD6vqqJ2"
+STRIPE_PRICE_EXPLORER_ANNUAL  = "price_1TlRavGlIfKs2KFGEhDEwbeZ"
+STRIPE_PRICE_SEASON_SETUP     = "price_1TlRaxGlIfKs2KFGmlklchkh"
+STRIPE_PRICE_SEASON_MONTHLY   = "price_1TlRayGlIfKs2KFGN7yWaqiQ"
+STRIPE_PRICE_SEASON_ANNUAL    = "price_1TlRazGlIfKs2KFGnAFV79OG"
+STRIPE_PRICE_LODGE_SETUP      = "price_1TlRb0GlIfKs2KFGbOtsjTHn"
+STRIPE_PRICE_LODGE_MONTHLY    = "price_1TlRb1GlIfKs2KFGTjmS35CU"
+STRIPE_PRICE_LODGE_ANNUAL     = "price_1TlRb2GlIfKs2KFGTfR4m7iE"
+ADMIN_EMAIL                   = "wajahathaider0@gmail.com"
+
+# ── Secrets — set via Cloudflare dashboard (NOT in this file) ────────────
+# Go to: Cloudflare Pages → helo project → Settings → Environment Variables
 #
-# Required:
-#   RESEND_API_KEY = your Resend API key (resend.com) — for lead email alerts
-#   ADMIN_SECRET   = any random string — protects /api/scan endpoint
-#   FROM_EMAIL     = team@heloo.online
+# Required secrets:
+#   STRIPE_SECRET_KEY      = sk_live_...   (Stripe Dashboard → Developers → API Keys)
+#   STRIPE_WEBHOOK_SECRET  = whsec_...     (Stripe Dashboard → Developers → Webhooks)
+#   RESEND_API_KEY         = re_...        (resend.com)
+#   ADMIN_SECRET           = any random string — protects /api/admin & /api/scan
+#   FROM_EMAIL             = team@heloo.online
 #
-# Optional (AI fallback):
-#   GROQ_API_KEY   = free key from console.groq.com — Groq fallback if Workers AI fails
-#
-# NOT needed anymore:
-#   GEMINI_API_KEY — removed, we use Workers AI binding (env.AI) instead
+# Optional:
+#   GROQ_API_KEY           = free key from console.groq.com (AI fallback)

@@ -50,8 +50,10 @@ export async function onRequestPost({ request, env }) {
   const json = (obj, status = 200) =>
     new Response(JSON.stringify(obj), { status, headers: cors });
 
+  try {
+
   if (!env.STRIPE_SECRET_KEY) {
-    return json({ error: 'Stripe not configured' }, 503);
+    return json({ error: 'Stripe not configured — add STRIPE_SECRET_KEY to Cloudflare env vars' }, 503);
   }
 
   let body;
@@ -134,14 +136,11 @@ export async function onRequestPost({ request, env }) {
   }
 
   return json({ url: session.url, clientId });
+
+  } catch (err) {
+    console.error('[create-checkout] Uncaught error:', err?.message, err?.stack);
+    return json({ error: 'Internal error: ' + (err?.message || String(err)) }, 500);
+  }
 }
 
-export async function onRequestOptions() {
-  return new Response(null, {
-    headers: {
-      'Access-Control-Allow-Origin':  '*',
-      'Access-Control-Allow-Methods': 'POST, OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type',
-    },
-  });
-}
+export 

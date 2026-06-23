@@ -144,6 +144,7 @@
   .badge-green  { background: rgba(62,240,168,.12); color: var(--green); }
   .badge-cyan   { background: rgba(79,214,255,.12); color: var(--cyan); }
   .badge-yellow { background: rgba(240,201,62,.12); color: var(--yellow); }
+  .badge-red    { background: rgba(255,92,92,.12);  color: var(--red); }
   .badge-dim    { background: rgba(91,101,132,.15); color: var(--dim2); }
 
   /* ── Forms ── */
@@ -337,15 +338,16 @@
             <tr>
               <th>Business</th>
               <th>ID</th>
-              <th>Type</th>
+              <th>Status</th>
+              <th>Plan</th>
               <th>Last scan</th>
               <th>Chunks</th>
-              <th>Msgs / mo</th>
+              <th>Conv / mo</th>
               <th>Actions</th>
             </tr>
           </thead>
           <tbody id="clientRows">
-            <tr><td colspan="7" class="empty"><span class="loader"></span></td></tr>
+            <tr><td colspan="8" class="empty"><span class="loader"></span></td></tr>
           </tbody>
         </table>
       </div>
@@ -496,6 +498,10 @@
 <div class="modal-bg" id="editModal">
   <div class="modal">
     <h3>Edit Client</h3>
+
+    <!-- Payment & subscription info (populated by openEditModal) -->
+    <div id="e-pay-info" style="background:rgba(62,240,168,.05);border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:20px"></div>
+
     <form id="editForm" onsubmit="submitEditClient(event)">
       <input type="hidden" id="e-clientId">
       <div class="form-grid">
@@ -650,7 +656,7 @@ function switchTab(name) {
 
 async function loadClients() {
   document.getElementById('clientRows').innerHTML =
-    '<tr><td colspan="7" class="empty"><span class="loader"></span></td></tr>';
+    '<tr><td colspan="8" class="empty"><span class="loader"></span></td></tr>';
   const data = await api('GET', { action: 'list-clients' });
   if (data.error) { toast(data.error, 'err'); return; }
   clients = data.clients;
@@ -658,29 +664,58 @@ async function loadClients() {
   populateScanClientSelect(clients);
 }
 
+function statusBadge(s) {
+  const map = {
+    active:             '<span class="badge badge-green">active</span>',
+    paid_pending_setup: '<span class="badge badge-yellow">pending setup</span>',
+    payment_failed:     '<span class="badge badge-red">payment failed</span>',
+    suspended:          '<span class="badge badge-red">suspended</span>',
+    cancelled:          '<span class="badge badge-dim">cancelled</span>',
+  };
+  return map[s] || `<span class="badge badge-dim">${s || 'unknown'}</span>`;
+}
+
+function planBadge(plan, billingCycle) {
+  if (!plan) return '<span class="badge badge-dim">manual</span>';
+  const colors = { explorer: 'badge-cyan', season: 'badge-green', lodge: 'badge-yellow' };
+  const cycle  = billingCycle === 'annual' ? '/yr' : '/mo';
+  return `<span class="badge ${colors[plan] || 'badge-dim'}">${plan}${cycle}</span>`;
+}
+
+function toggleBtn(c) {
+  if (c.status === 'active') {
+    return `<button class="btn btn-danger btn-sm" onclick="setStatus('${c.clientId}','suspended','${c.businessName}')">Suspend</button>`;
+  }
+  if (c.status === 'cancelled') return '';
+  return `<button class="btn btn-primary btn-sm" onclick="setStatus('${c.clientId}','active','${c.businessName}')">Activate</button>`;
+}
+
 function renderClients(list) {
   const tbody = document.getElementById('clientRows');
   if (!list.length) {
-    tbody.innerHTML = '<tr><td colspan="7" class="empty"><div class="empty-icon">🏕</div>No clients yet. Add one to get started.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="8" class="empty"><div class="empty-icon">🏕</div>No clients yet. Add one to get started.</td></tr>';
     return;
   }
   tbody.innerHTML = list.map(c => {
     const lastScan = c.kbLastUpdated
       ? new Date(c.kbLastUpdated).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: '2-digit' })
       : '<span style="color:var(--dim)">Never</span>';
-    const vecBadge = c.vectorized
+    const vecBadge  = c.vectorized
       ? '<span class="badge badge-green">vectorized</span>'
       : '<span class="badge badge-dim">keyword only</span>';
-    const typeBadge = `<span class="badge badge-cyan">${c.businessType}</span>`;
+    const limit      = c.planLimits?.messagesPerMonth;
+    const convDisp   = limit ? `${c.conversationsThisMonth} / ${limit}` : `${c.conversationsThisMonth}`;
     return `<tr>
       <td><strong>${c.businessName}</strong><br><small style="color:var(--dim)">${c.websiteUrl || ''}</small></td>
       <td><code style="font-size:11px;color:var(--dim2)">${c.clientId}</code></td>
-      <td>${typeBadge}</td>
+      <td>${statusBadge(c.status)}</td>
+      <td>${planBadge(c.plan, c.billingCycle)}</td>
       <td>${lastScan}<br>${vecBadge}</td>
       <td style="color:var(--green)">${c.kbChunkCount}</td>
-      <td>${c.messagesThisMonth}</td>
+      <td>${convDisp}</td>
       <td>
-        <div style="display:flex;gap:6px">
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          ${toggleBtn(c)}
           <button class="btn btn-ghost btn-sm" onclick="openEditModal('${c.clientId}')">Edit</button>
           <button class="btn btn-ghost btn-sm" onclick="goToScan('${c.clientId}','${c.websiteUrl}')">Scan</button>
           <button class="btn btn-danger btn-sm" onclick="deleteClient('${c.clientId}','${c.businessName}')">Delete</button>
@@ -688,6 +723,15 @@ function renderClients(list) {
       </td>
     </tr>`;
   }).join('');
+}
+
+async function setStatus(clientId, status, name) {
+  const label = status === 'active' ? 'Activate' : 'Suspend';
+  if (!confirm(`${label} widget for "${name}"?`)) return;
+  const data = await api('POST', {}, { action: 'set-status', clientId, status });
+  if (data.error) { toast(data.error, 'err'); return; }
+  toast(`${name} — widget ${status === 'active' ? 'activated ✓' : 'suspended'}.`, status === 'active' ? 'ok' : 'warn');
+  loadClients();
 }
 
 // ── Edit Modal ─────────────────────────────────────────────────────────────
@@ -708,7 +752,44 @@ async function openEditModal(clientId) {
   setSelect('e-businessType', c.businessType ?? 'tourism');
   setSelect('e-language',     c.language     ?? 'en');
   setSelect('e-contactPref',  c.contactPreference ?? 'email');
+
+  // ── Payment / subscription info (read-only) ──────────────────────────────
+  const fmtDate = iso => iso ? new Date(iso).toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' }) : '—';
+  const LIMITS  = { explorer: 150, season: 500, lodge: 2000 };
+  const limit   = c.planLimits?.messagesPerMonth ?? (c.plan ? LIMITS[c.plan] : null);
+  const billing = c.billingCycle === 'annual' ? 'Annual' : c.billingCycle === 'monthly' ? 'Monthly' : '—';
+  document.getElementById('e-pay-info').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 20px;font-size:13px">
+      <div><span style="color:var(--dim)">Status</span><br>${statusBadge(c.status)}</div>
+      <div><span style="color:var(--dim)">Plan</span><br>${c.plan ? planBadge(c.plan, c.billingCycle) : '<span style="color:var(--dim)">—</span>'}</div>
+      <div><span style="color:var(--dim)">Billing</span><br><strong>${billing}</strong></div>
+      <div><span style="color:var(--dim)">Conv. limit</span><br><strong>${limit ?? '—'} / month</strong></div>
+      <div><span style="color:var(--dim)">Paid at</span><br><strong>${fmtDate(c.paidAt)}</strong></div>
+      <div><span style="color:var(--dim)">Status changed</span><br><strong>${fmtDate(c.statusUpdatedAt)}</strong></div>
+      ${c.stripeCustomerId ? `<div style="grid-column:span 2"><span style="color:var(--dim)">Stripe customer</span><br><code style="font-size:11px">${c.stripeCustomerId}</code></div>` : ''}
+      ${c.stripeSubscriptionId ? `<div style="grid-column:span 2"><span style="color:var(--dim)">Stripe subscription</span><br><code style="font-size:11px">${c.stripeSubscriptionId}</code></div>` : ''}
+    </div>
+    ${c.status !== 'active' && c.status !== 'cancelled' ? `
+    <div style="margin-top:12px">
+      <button class="btn btn-primary btn-sm" onclick="setStatusFromModal('${c.clientId}','active')">Activate widget</button>
+    </div>` : ''}
+    ${c.status === 'active' ? `
+    <div style="margin-top:12px">
+      <button class="btn btn-danger btn-sm" onclick="setStatusFromModal('${c.clientId}','suspended')">Suspend widget</button>
+    </div>` : ''}
+  `;
+
   document.getElementById('editModal').classList.add('open');
+}
+
+async function setStatusFromModal(clientId, status) {
+  const label = status === 'active' ? 'activate' : 'suspend';
+  if (!confirm(`${label.charAt(0).toUpperCase() + label.slice(1)} widget for this client?`)) return;
+  const data = await api('POST', {}, { action: 'set-status', clientId, status });
+  if (data.error) { toast(data.error, 'err'); return; }
+  toast(`Widget ${status === 'active' ? 'activated ✓' : 'suspended'}.`, status === 'active' ? 'ok' : 'warn');
+  closeEditModal();
+  loadClients();
 }
 
 function closeEditModal() {

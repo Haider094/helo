@@ -63,19 +63,28 @@ export async function onRequestGet({ request, env }) {
     const clients = (await Promise.all(index.map(async id => {
       const config = await env.HELO_KV.get(`client:${id}:config`, 'json');
       if (!config) return null;
-      const usage = await env.HELO_KV.get(`client:${id}:usage:${month}`, 'json') ?? { messages: 0, leads: 0 };
+      const usage = await env.HELO_KV.get(`client:${id}:usage:${month}`, 'json') ?? { conversations: 0, leads: 0 };
       return {
-        clientId:          id,
-        businessName:      config.businessName,
-        businessType:      config.businessType ?? 'tourism',
-        websiteUrl:        config.websiteUrl ?? '',
-        kbLastUpdated:     config.kbLastUpdated ?? null,
-        kbChunkCount:      config.kbChunkCount  ?? 0,
-        kbPageCount:       config.kbPageCount   ?? 0,
-        vectorized:        config.vectorized     ?? false,
-        messagesThisMonth: usage.messages,
-        leadsThisMonth:    usage.leads,
-        createdAt:         config.createdAt ?? null,
+        clientId:                 id,
+        businessName:             config.businessName,
+        businessType:             config.businessType ?? 'tourism',
+        contactEmail:             config.contactEmail  ?? '',
+        websiteUrl:               config.websiteUrl    ?? '',
+        kbLastUpdated:            config.kbLastUpdated ?? null,
+        kbChunkCount:             config.kbChunkCount  ?? 0,
+        kbPageCount:              config.kbPageCount   ?? 0,
+        vectorized:               config.vectorized    ?? false,
+        conversationsThisMonth:   usage.conversations ?? usage.messages ?? 0,
+        leadsThisMonth:           usage.leads ?? 0,
+        createdAt:                config.createdAt ?? null,
+        // Status & billing
+        status:                   config.status        ?? 'active',
+        plan:                     config.plan          ?? null,
+        billingCycle:             config.billingCycle  ?? null,
+        paidAt:                   config.paidAt        ?? null,
+        planLimits:               config.planLimits    ?? null,
+        stripeCustomerId:         config.stripeCustomerId      ?? null,
+        stripeSubscriptionId:     config.stripeSubscriptionId  ?? null,
       };
     }))).filter(Boolean);
 
@@ -180,6 +189,26 @@ export async function onRequestPost({ request, env }) {
     const merged = { ...existing, ...updates, clientId, updatedAt: new Date().toISOString() };
     await env.HELO_KV.put(`client:${clientId}:config`, JSON.stringify(merged));
     return json({ success: true, config: merged });
+  }
+
+  // ── set-status ─────────────────────────────────────────────────────────────
+  // Activate, suspend, or manually override a client's widget status.
+  if (action === 'set-status') {
+    const { clientId, status } = body;
+    if (!clientId) return json({ error: 'clientId required' }, 400);
+    const allowed = ['active', 'suspended', 'paid_pending_setup', 'cancelled'];
+    if (!allowed.includes(status)) {
+      return json({ error: `status must be one of: ${allowed.join(', ')}` }, 400);
+    }
+
+    const existing = await env.HELO_KV.get(`client:${clientId}:config`, 'json');
+    if (!existing) return json({ error: `Client not found: ${clientId}` }, 404);
+
+    existing.status          = status;
+    existing.statusUpdatedAt = new Date().toISOString();
+    await env.HELO_KV.put(`client:${clientId}:config`, JSON.stringify(existing));
+    console.log(`[admin] Status for ${clientId} set to ${status}`);
+    return json({ success: true, clientId, status });
   }
 
   // ── update-offerings ───────────────────────────────────────────────────────

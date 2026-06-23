@@ -100,14 +100,24 @@ async function sendAdminNotification(env, { clientId, plan, businessName, email,
     `,
   };
 
-  fetch('https://api.resend.com/emails', {
-    method:  'POST',
-    headers: {
-      'Content-Type':  'application/json',
-      'Authorization': `Bearer ${env.RESEND_API_KEY}`,
-    },
-    body: JSON.stringify(emailBody),
-  }).catch(err => console.error('[webhook] Resend error:', err));
+  try {
+    const res = await fetch('https://api.resend.com/emails', {
+      method:  'POST',
+      headers: {
+        'Content-Type':  'application/json',
+        'Authorization': `Bearer ${env.RESEND_API_KEY}`,
+      },
+      body: JSON.stringify(emailBody),
+    });
+    if (!res.ok) {
+      const err = await res.text();
+      console.error('[webhook] Resend error:', res.status, err);
+    } else {
+      console.log('[webhook] Admin notification sent to', adminEmail);
+    }
+  } catch (err) {
+    console.error('[webhook] Resend fetch failed:', err?.message);
+  }
 }
 
 // ── Main handler ─────────────────────────────────────────────────────────
@@ -217,10 +227,4 @@ export async function onRequestPost({ request, env }) {
   else if (event.type === 'invoice.payment_failed') {
     const invoice  = event.data.object;
     const subId    = invoice.subscription;
-    console.warn(`[webhook] Payment failed for subscription ${subId}. Stripe handles retries automatically.`);
-    // Stripe will retry and eventually cancel the subscription if payment keeps failing.
-    // That triggers customer.subscription.deleted above, which suspends the account.
-  }
-
-  return ok();
-}
+    console.warn(`[webhook] 

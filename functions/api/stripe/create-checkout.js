@@ -43,7 +43,8 @@ export async function onRequestPost({ request, env }) {
   let body;
   try { body = await request.json(); } catch { return json({ error: 'Invalid JSON' }, 400); }
 
-  const { plan, businessName, websiteUrl, email, billingCycle = 'monthly' } = body;
+  const { plan, businessName, websiteUrl, email, billingCycle = 'monthly',
+          businessType = 'tourism', whatsappNumber = '', bookingUrl = '' } = body;
 
   if (!plan || !businessName || !email) {
     return json({ error: 'plan, businessName, and email are required' }, 400);
@@ -87,19 +88,25 @@ export async function onRequestPost({ request, env }) {
     'line_items[1][price]':    setupPriceId,
     'line_items[1][quantity]': '1',
     // Metadata on the checkout session
-    'metadata[clientId]':     clientId,
-    'metadata[plan]':         plan,
-    'metadata[billingCycle]': billingCycle,
-    'metadata[businessName]': businessName,
-    'metadata[contactEmail]': email,
-    'metadata[websiteUrl]':   websiteUrl || '',
+    'metadata[clientId]':       clientId,
+    'metadata[plan]':           plan,
+    'metadata[billingCycle]':   billingCycle,
+    'metadata[businessName]':   businessName,
+    'metadata[contactEmail]':   email,
+    'metadata[websiteUrl]':     websiteUrl      || '',
+    'metadata[businessType]':   businessType    || 'tourism',
+    'metadata[whatsappNumber]': whatsappNumber  || '',
+    'metadata[bookingUrl]':     bookingUrl      || '',
     // Metadata on the subscription itself (accessible on invoice/payment events)
-    'subscription_data[metadata][clientId]':     clientId,
-    'subscription_data[metadata][plan]':         plan,
-    'subscription_data[metadata][billingCycle]': billingCycle,
-    'subscription_data[metadata][businessName]': businessName,
-    'subscription_data[metadata][contactEmail]': email,
-    'subscription_data[metadata][websiteUrl]':   websiteUrl || '',
+    'subscription_data[metadata][clientId]':       clientId,
+    'subscription_data[metadata][plan]':           plan,
+    'subscription_data[metadata][billingCycle]':   billingCycle,
+    'subscription_data[metadata][businessName]':   businessName,
+    'subscription_data[metadata][contactEmail]':   email,
+    'subscription_data[metadata][websiteUrl]':     websiteUrl      || '',
+    'subscription_data[metadata][businessType]':   businessType    || 'tourism',
+    'subscription_data[metadata][whatsappNumber]': whatsappNumber  || '',
+    'subscription_data[metadata][bookingUrl]':     bookingUrl      || '',
   });
 
   const stripeRes = await fetch('https://api.stripe.com/v1/checkout/sessions', {

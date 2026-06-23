@@ -68,33 +68,38 @@ async function verifyStripeSignature(rawBody, sigHeader, secret) {
 
 // ── Notify Haider of new signup ───────────────────────────────────────────
 
-async function sendAdminNotification(env, { clientId, plan, businessName, email, websiteUrl }) {
+async function sendAdminNotification(env, { clientId, plan, businessName, email, websiteUrl, businessType, whatsappNumber, bookingUrl }) {
   if (!env.RESEND_API_KEY || !env.ADMIN_EMAIL) return;
 
   const fromEmail  = env.FROM_EMAIL  || 'team@heloo.online';
   const adminEmail = env.ADMIN_EMAIL || 'wajahathaider0@gmail.com';
 
+  const embedCode = `&lt;script src="https://heloo.online/assets/widget.js" data-client-id="${clientId}"&gt;&lt;/script&gt;`;
+
   const emailBody = {
     from:    `Helo Payments <${fromEmail}>`,
     to:      [adminEmail],
-    subject: `💰 New Helo client paid: ${businessName} (${plan})`,
+    subject: `💰 New client: ${businessName} (${plan})`,
     html: `
       <div style="font-family:sans-serif;max-width:600px">
-        <h2 style="color:#3ef0a8">New client payment received!</h2>
+        <h2 style="color:#3ef0a8">New client payment — website scan started automatically</h2>
         <table style="border-collapse:collapse;width:100%">
           <tr><td style="padding:8px;background:#f5f5f5;font-weight:600;width:160px">Client ID</td><td style="padding:8px"><code>${clientId}</code></td></tr>
           <tr><td style="padding:8px;background:#f5f5f5;font-weight:600">Plan</td><td style="padding:8px">${plan.charAt(0).toUpperCase() + plan.slice(1)}</td></tr>
           <tr><td style="padding:8px;background:#f5f5f5;font-weight:600">Business</td><td style="padding:8px">${businessName}</td></tr>
+          <tr><td style="padding:8px;background:#f5f5f5;font-weight:600">Type</td><td style="padding:8px">${businessType || '—'}</td></tr>
           <tr><td style="padding:8px;background:#f5f5f5;font-weight:600">Email</td><td style="padding:8px"><a href="mailto:${email}">${email}</a></td></tr>
           <tr><td style="padding:8px;background:#f5f5f5;font-weight:600">Website</td><td style="padding:8px">${websiteUrl ? `<a href="${websiteUrl}">${websiteUrl}</a>` : '—'}</td></tr>
-          <tr><td style="padding:8px;background:#f5f5f5;font-weight:600">Msg limit</td><td style="padding:8px">${PLAN_LIMITS[plan] || '?'} / month</td></tr>
+          <tr><td style="padding:8px;background:#f5f5f5;font-weight:600">WhatsApp</td><td style="padding:8px">${whatsappNumber || '—'}</td></tr>
+          <tr><td style="padding:8px;background:#f5f5f5;font-weight:600">Booking URL</td><td style="padding:8px">${bookingUrl ? `<a href="${bookingUrl}">${bookingUrl}</a>` : '—'}</td></tr>
+          <tr><td style="padding:8px;background:#f5f5f5;font-weight:600">Conv limit</td><td style="padding:8px">${PLAN_LIMITS[plan] || '?'} / month</td></tr>
         </table>
         <div style="margin-top:24px;padding:16px;background:#f0fff8;border-left:4px solid #3ef0a8;border-radius:4px">
-          <strong>Next steps:</strong><br>
-          1. Go to admin → find client <code>${clientId}</code><br>
-          2. Scan their website: <code>${websiteUrl || '(ask client)'}</code><br>
-          3. Set status to <strong>active</strong> once chatbot is ready<br>
-          4. Send embed code to <a href="mailto:${email}">${email}</a>
+          <strong>✅ Automated:</strong> website scan triggered, client auto-activates on completion.<br><br>
+          <strong>Your only step:</strong> once scan is done, copy the embed code below and send to <a href="mailto:${email}">${email}</a>
+        </div>
+        <div style="margin-top:16px;padding:14px;background:#f8f8f8;border-radius:6px;font-family:monospace;font-size:13px;word-break:break-all">
+          ${embedCode}
         </div>
       </div>
     `,
@@ -187,9 +192,62 @@ async function sendClientEmail(env, toEmail, businessName, type, data = {}) {
   }
 }
 
+// ── Auto-scan a client's website in the background ───────────────────────
+// Called with ctx.waitUntil() so it runs after 200 is returned to Stripe.
+
+async function triggerAutoScan(env, clientId, websiteUrl) {
+  try {
+    // Mark scan as in progress
+    const cfg = await env.HELO_KV.get(`client:${clientId}:config`, 'json');
+    if (cfg) {
+      cfg.scanStatus    = 'scanning';
+      cfg.scanStartedAt = new Date().toISOString();
+      await env.HELO_KV.put(`client:${clientId}:config`, JSON.stringify(cfg));
+    }
+
+    const res = await fetch('https://heloo.online/api/scan', {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify({ adminKey: env.ADMIN_SECRET, clientId, url: websiteUrl }),
+    });
+
+    if (res.ok) {
+      console.log(`[webhook] Auto-scan done for ${clientId}`);
+      // scan.js already writes KB data — we just activate the client
+      const updated = await env.HELO_KV.get(`client:${clientId}:config`, 'json');
+      if (updated && updated.status === 'paid_pending_setup') {
+        updated.status      = 'active';
+        updated.scanStatus  = 'done';
+        updated.activatedAt = new Date().toISOString();
+        await env.HELO_KV.put(`client:${clientId}:config`, JSON.stringify(updated));
+        console.log(`[webhook] Auto-activated ${clientId}`);
+      }
+    } else {
+      const errText = await res.text().catch(() => '');
+      console.error(`[webhook] Auto-scan failed for ${clientId}: HTTP ${res.status}`, errText);
+      const failed = await env.HELO_KV.get(`client:${clientId}:config`, 'json');
+      if (failed) {
+        failed.scanStatus = 'failed';
+        failed.scanError  = `HTTP ${res.status}`;
+        await env.HELO_KV.put(`client:${clientId}:config`, JSON.stringify(failed));
+      }
+    }
+  } catch (err) {
+    console.error(`[webhook] Auto-scan error for ${clientId}:`, err?.message);
+    try {
+      const failing = await env.HELO_KV.get(`client:${clientId}:config`, 'json');
+      if (failing) {
+        failing.scanStatus = 'failed';
+        failing.scanError  = err?.message ?? 'unknown';
+        await env.HELO_KV.put(`client:${clientId}:config`, JSON.stringify(failing));
+      }
+    } catch {}
+  }
+}
+
 // ── Main handler ─────────────────────────────────────────────────────────
 
-export async function onRequestPost({ request, env }) {
+export async function onRequestPost({ request, env, ctx }) {
   const rawBody = await request.text();
   const sigHeader = request.headers.get('stripe-signature');
 
@@ -227,12 +285,15 @@ export async function onRequestPost({ request, env }) {
     const session  = event.data.object;
     const metadata = session.metadata || {};
 
-    const clientId    = metadata.clientId;
-    const plan        = metadata.plan        || 'explorer';
-    const businessName = metadata.businessName || '';
-    const email       = metadata.contactEmail  || session.customer_email || '';
-    const websiteUrl  = metadata.websiteUrl    || '';
-    const billingCycle = metadata.billingCycle || 'monthly';
+    const clientId      = metadata.clientId;
+    const plan          = metadata.plan          || 'explorer';
+    const businessName  = metadata.businessName  || '';
+    const email         = metadata.contactEmail  || session.customer_email || '';
+    const websiteUrl    = metadata.websiteUrl    || '';
+    const billingCycle  = metadata.billingCycle  || 'monthly';
+    const businessType  = metadata.businessType  || 'tourism';
+    const whatsappNumber = metadata.whatsappNumber || '';
+    const bookingUrl    = metadata.bookingUrl    || '';
 
     if (!clientId) {
       console.error('[webhook] checkout.session.completed missing clientId in metadata');
@@ -246,22 +307,27 @@ export async function onRequestPost({ request, env }) {
     const config = {
       ...existing,
       clientId,
-      businessName:      existing.businessName || businessName,
-      contactEmail:      existing.contactEmail  || email,
-      websiteUrl:        existing.websiteUrl     || websiteUrl,
+      businessName:    existing.businessName  || businessName,
+      contactEmail:    existing.contactEmail   || email,
+      websiteUrl:      existing.websiteUrl     || websiteUrl,
+      businessType:    existing.businessType   || businessType,
+      whatsappNumber:  existing.whatsappNumber || whatsappNumber,
+      bookingUrl:         existing.bookingUrl         || bookingUrl,
+      generalBookingUrl:  existing.generalBookingUrl  || bookingUrl, // alias used by chat.js
       // Payment & plan data
       plan,
       billingCycle,
-      status:            'paid_pending_setup', // Haider activates manually after setup
-      stripeCustomerId:  session.customer,
+      status:               'paid_pending_setup', // auto-updated to 'active' after scan completes
+      scanStatus:           websiteUrl ? 'pending' : 'skipped',
+      stripeCustomerId:     session.customer,
       stripeSubscriptionId: session.subscription,
       planLimits: {
         messagesPerMonth: PLAN_LIMITS[plan] ?? 150,
       },
       paidAt: new Date().toISOString(),
-      // Defaults for chatbot (Haider fills these in admin)
-      botName:      existing.botName      || 'Assistant',
-      greeting:     existing.greeting     || '',
+      // Chatbot defaults (admin can override in panel)
+      botName:      existing.botName      || businessName.split(' ')[0] || 'Assistant',
+      greeting:     existing.greeting     || `Hi! I'm the ${businessName} assistant. How can I help?`,
       primaryColor: existing.primaryColor || '#3ef0a8',
       language:     existing.language     || 'en',
     };
@@ -282,8 +348,14 @@ export async function onRequestPost({ request, env }) {
 
     console.log(`[webhook] Client created/updated: ${clientId} (${plan})`);
 
+    // Auto-scan the client's website in the background (non-blocking)
+    // Returns 200 to Stripe immediately; scan runs after response is sent
+    if (websiteUrl && env.ADMIN_SECRET) {
+      ctx.waitUntil(triggerAutoScan(env, clientId, websiteUrl));
+    }
+
     // Notify Haider
-    await sendAdminNotification(env, { clientId, plan, businessName, email, websiteUrl });
+    await sendAdminNotification(env, { clientId, plan, businessName, email, websiteUrl, businessType, whatsappNumber, bookingUrl });
   }
 
   // ── customer.subscription.deleted ─────────────────────────────────────

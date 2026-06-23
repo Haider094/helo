@@ -500,7 +500,17 @@
     <h3>Edit Client</h3>
 
     <!-- Payment & subscription info (populated by openEditModal) -->
-    <div id="e-pay-info" style="background:rgba(62,240,168,.05);border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:20px"></div>
+    <div id="e-pay-info" style="background:rgba(62,240,168,.05);border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:16px"></div>
+
+    <!-- Widget embed code (shown once client exists) -->
+    <div id="e-embed-section" style="margin-bottom:20px;display:none">
+      <div style="font-size:.75rem;font-weight:600;color:var(--dim);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">Widget Embed Code</div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <code id="e-embed-code" style="flex:1;background:rgba(62,240,168,.06);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:11px;color:var(--green);display:block;word-break:break-all;white-space:normal;line-height:1.6"></code>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="copyEmbedCode()" style="flex-shrink:0;white-space:nowrap">Copy</button>
+      </div>
+      <div style="font-size:.72rem;color:var(--dim);margin-top:6px">Paste this before &lt;/body&gt; on the client's website</div>
+    </div>
 
     <form id="editForm" onsubmit="submitEditClient(event)">
       <input type="hidden" id="e-clientId">
@@ -758,6 +768,14 @@ async function openEditModal(clientId) {
   const LIMITS  = { explorer: 150, season: 500, lodge: 2000 };
   const limit   = c.planLimits?.messagesPerMonth ?? (c.plan ? LIMITS[c.plan] : null);
   const billing = c.billingCycle === 'annual' ? 'Annual' : c.billingCycle === 'monthly' ? 'Monthly' : '—';
+  const scanBadgeMap = {
+    pending:  '<span style="background:rgba(240,201,62,.12);color:#f0c93e;padding:2px 8px;border-radius:4px;font-size:11px">⏳ Pending</span>',
+    scanning: '<span style="background:rgba(79,214,255,.12);color:#4fd6ff;padding:2px 8px;border-radius:4px;font-size:11px">🔄 Scanning…</span>',
+    done:     '<span style="background:rgba(62,240,168,.12);color:#3ef0a8;padding:2px 8px;border-radius:4px;font-size:11px">✓ Done</span>',
+    failed:   '<span style="background:rgba(255,92,92,.12);color:#ff5c5c;padding:2px 8px;border-radius:4px;font-size:11px">✗ Failed</span>',
+    skipped:  '<span style="color:var(--dim);font-size:11px">No URL</span>',
+  };
+  const scanBadge = scanBadgeMap[c.scanStatus] ?? '<span style="color:var(--dim);font-size:11px">—</span>';
   document.getElementById('e-pay-info').innerHTML = `
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 20px;font-size:13px">
       <div><span style="color:var(--dim)">Status</span><br>${statusBadge(c.status)}</div>
@@ -765,7 +783,7 @@ async function openEditModal(clientId) {
       <div><span style="color:var(--dim)">Billing</span><br><strong>${billing}</strong></div>
       <div><span style="color:var(--dim)">Conv. limit</span><br><strong>${limit ?? '—'} / month</strong></div>
       <div><span style="color:var(--dim)">Paid at</span><br><strong>${fmtDate(c.paidAt)}</strong></div>
-      <div><span style="color:var(--dim)">Status changed</span><br><strong>${fmtDate(c.statusUpdatedAt)}</strong></div>
+      <div><span style="color:var(--dim)">Website scan</span><br>${scanBadge}</div>
       ${c.stripeCustomerId ? `<div style="grid-column:span 2"><span style="color:var(--dim)">Stripe customer</span><br><code style="font-size:11px">${c.stripeCustomerId}</code></div>` : ''}
       ${c.stripeSubscriptionId ? `<div style="grid-column:span 2"><span style="color:var(--dim)">Stripe subscription</span><br><code style="font-size:11px">${c.stripeSubscriptionId}</code></div>` : ''}
     </div>
@@ -778,6 +796,12 @@ async function openEditModal(clientId) {
       <button class="btn btn-danger btn-sm" onclick="setStatusFromModal('${c.clientId}','suspended')">Suspend widget</button>
     </div>` : ''}
   `;
+
+  // ── Embed code ─────────────────────────────────────────────────────────────
+  const embedSection = document.getElementById('e-embed-section');
+  const embedCode    = `<script src="https://heloo.online/assets/widget.js" data-client-id="${c.clientId}"><\/script>`;
+  document.getElementById('e-embed-code').textContent = embedCode;
+  embedSection.style.display = 'block';
 
   document.getElementById('editModal').classList.add('open');
 }
@@ -794,6 +818,28 @@ async function setStatusFromModal(clientId, status) {
 
 function closeEditModal() {
   document.getElementById('editModal').classList.remove('open');
+}
+
+function copyEmbedCode() {
+  const code = document.getElementById('e-embed-code').textContent;
+  if (navigator.clipboard?.writeText) {
+    navigator.clipboard.writeText(code)
+      .then(() => toast('Embed code copied!', 'ok'))
+      .catch(() => fallbackCopy(code));
+  } else {
+    fallbackCopy(code);
+  }
+}
+function fallbackCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity  = '0';
+  document.body.appendChild(ta);
+  ta.focus(); ta.select();
+  try { document.execCommand('copy'); toast('Embed code copied!', 'ok'); }
+  catch { toast('Copy failed — select the code manually', 'err'); }
+  document.body.removeChild(ta);
 }
 
 async function submitEditClient(e) {

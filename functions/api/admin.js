@@ -77,12 +77,16 @@ export async function onRequestGet({ request, env }) {
         conversationsThisMonth:   usage.conversations ?? usage.messages ?? 0,
         leadsThisMonth:           usage.leads ?? 0,
         createdAt:                config.createdAt ?? null,
+        // Contact extras
+        whatsappNumber:           config.whatsappNumber    ?? '',
+        bookingUrl:               config.bookingUrl        ?? config.generalBookingUrl ?? '',
         // Status & billing
-        status:                   config.status        ?? 'active',
-        plan:                     config.plan          ?? null,
-        billingCycle:             config.billingCycle  ?? null,
-        paidAt:                   config.paidAt        ?? null,
-        planLimits:               config.planLimits    ?? null,
+        status:                   config.status            ?? 'active',
+        scanStatus:               config.scanStatus        ?? null,
+        plan:                     config.plan              ?? null,
+        billingCycle:             config.billingCycle      ?? null,
+        paidAt:                   config.paidAt            ?? null,
+        planLimits:               config.planLimits        ?? null,
         stripeCustomerId:         config.stripeCustomerId      ?? null,
         stripeSubscriptionId:     config.stripeSubscriptionId  ?? null,
       };

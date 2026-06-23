@@ -200,6 +200,14 @@ export async function onRequestPost({ request, env }) {
     };
 
     await env.HELO_KV.put(`client:${clientId}:config`, JSON.stringify(config));
+
+    // Keep global index in sync so admin panel can list all clients
+    const index = await env.HELO_KV.get('clients:index', 'json') ?? [];
+    if (!index.includes(clientId)) {
+      index.push(clientId);
+      await env.HELO_KV.put('clients:index', JSON.stringify(index));
+    }
+
     console.log(`[webhook] Client created/updated: ${clientId} (${plan})`);
 
     // Notify Haider
@@ -223,14 +231,4 @@ export async function onRequestPost({ request, env }) {
     }
   }
 
-  // ── invoice.payment_failed ─────────────────────────────────────────────
-  else if (event.type === 'invoice.payment_failed') {
-    const invoice  = event.data.object;
-    const subId    = invoice.subscription;
-    console.warn(`[webhook] Payment failed for subscription ${subId}. Stripe handles retries automatically.`);
-    // Stripe will retry and eventually cancel the subscription if payment keeps failing.
-    // That triggers customer.subscription.deleted above, which suspends the account.
-  }
-
-  return ok();
-}
+  // ── invoice.payment_failed ──────

@@ -42,11 +42,33 @@
 
   // ── State ─────────────────────────────────────────────────────────────
   let config       = null;
-  let messages     = [];       // [{role, content}]
   let isOpen       = false;
   let isTyping     = false;
   let leadCaptured = false;
-  let sessionId    = Math.random().toString(36).slice(2);
+
+  // Session persistence via sessionStorage:
+  //   - Survives accidental page refresh (same tab = same session = 1 conversation counted)
+  //   - Cleared when the tab is closed (next visit = new session = new conversation)
+  //   - Separate per tab (two open tabs = two independent sessions)
+  const SESSION_KEY  = `helo_sid_${clientId}`;
+  const MESSAGES_KEY = `helo_msgs_${clientId}`;
+
+  let sessionId = sessionStorage.getItem(SESSION_KEY);
+  if (!sessionId) {
+    sessionId = Math.random().toString(36).slice(2);
+    sessionStorage.setItem(SESSION_KEY, sessionId);
+  }
+
+  // Restore conversation history from previous page load (if any)
+  let messages = (() => {
+    try { return JSON.parse(sessionStorage.getItem(MESSAGES_KEY) || '[]'); }
+    catch { return []; }
+  })();
+
+  function saveMessages() {
+    try { sessionStorage.setItem(MESSAGES_KEY, JSON.stringify(messages)); }
+    catch {} // sessionStorage full or unavailable — silent fail
+  }
 
   // ── Inject widget CSS ─────────────────────────────────────────────────
   function injectStyles(primaryColor) {
@@ -268,8 +290,16 @@
     });
     send.addEventListener('click', sendMessage);
 
-    // Show greeting
-    addBotMessage(cfg.greeting || `Hi! I'm ${cfg.botName || 'here'} to help. What can I answer for you?`);
+    // If conversation history exists (e.g. after a page refresh), restore it.
+    // Otherwise show the greeting as normal.
+    if (messages.length > 0) {
+      messages.forEach(m => {
+        if (m.role === 'user')      addUserMessage(m.content);
+        else if (m.role === 'assistant') addBotMessage(m.content);
+      });
+    } else {
+      addBotMessage(cfg.greeting || `Hi! I'm ${cfg.botName || 'here'} to help. What can I answer for you?`);
+    }
   }
 
   // ── Panel control ─────────────────────────────────────────────────────
@@ -398,6 +428,7 @@
 
     // Add to history + render
     messages.push({ role: 'user', content: text });
+    saveMessages();
     addUserMessage(text);
 
     // Show typing
@@ -423,6 +454,7 @@
       const reply = data.text || data.reply || '';
 
       messages.push({ role: 'assistant', content: reply });
+      saveMessages();
       addBotMessage(reply);
 
       // Check if we should show lead form

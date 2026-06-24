@@ -19,7 +19,7 @@ if (_nav) addEventListener('scroll', () => _nav.classList.toggle('scrolled', scr
 /* active nav link */
 (function () {
   const here = location.pathname.split('/').pop() || 'index.html';
-  document.querySelectorAll('.nav-links a:not(.pill), .mobile-menu a:not(.pill)').forEach(a => {
+  document.querySelectorAll('.nav-links a:not(.pill):not([data-i18n="nav.contact"]), .mobile-menu a:not(.pill):not([data-i18n="nav.contact"])').forEach(a => {
     if (a.getAttribute('href') === here) a.classList.add('active');
   });
 })();

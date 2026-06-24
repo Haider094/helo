@@ -248,14 +248,18 @@ export async function onRequestPost({ request, env, ctx }) {
 
       console.log('[webhook] Client saved:', clientId, '(' + plan + ')');
 
+      // Emails first — scan failure must never block them
+      await sendAdminNotification(env, { clientId, plan, businessName, email, websiteUrl, businessType, whatsappNumber, bookingUrl });
+      await sendClientEmail(env, email, businessName, 'payment_confirmed', { plan, billingCycle, websiteUrl });
+
+      // Fire auto-scan in background (Pages Functions have no ctx.waitUntil)
       if (websiteUrl && env.ADMIN_SECRET) {
-        ctx.waitUntil(triggerAutoScan(env, clientId, websiteUrl));
+        triggerAutoScan(env, clientId, websiteUrl).catch(e =>
+          console.error('[webhook] Auto-scan fire failed:', e && e.message)
+        );
       } else if (websiteUrl) {
         console.warn('[webhook] ADMIN_SECRET not set - auto-scan skipped');
       }
-
-      await sendAdminNotification(env, { clientId, plan, businessName, email, websiteUrl, businessType, whatsappNumber, bookingUrl });
-      await sendClientEmail(env, email, businessName, 'payment_confirmed', { plan, billingCycle, websiteUrl });
 
     } else if (event.type === 'customer.subscription.deleted') {
       const meta = (event.data.object.metadata || {});

@@ -843,12 +843,24 @@ async function openEditModal(clientId, openTab = 'settings') {
   document.getElementById('modalClientTitle').textContent = c.businessName || 'Client Details';
 
   // ── KB tab: pre-fill URL, load existing offerings ─────────────────────────
-  document.getElementById('m-scan-url').value = c.websiteUrl || c.websiteUrl || '';
-  document.getElementById('m-scanStatus').textContent = '';
-  document.getElementById('m-scanStats').style.display = 'none';
+  document.getElementById('m-scan-url').value = c.websiteUrl || '';
   currentScanClientId = c.clientId;
   currentOfferings    = offsData.offerings ?? [];
   renderModalOfferings(currentOfferings);
+
+  // Show scan stats from stored config (so reopening shows previous scan data)
+  const hasKb = c.kbChunkCount > 0;
+  document.getElementById('m-scanStats').style.display = hasKb ? 'block' : 'none';
+  if (hasKb) {
+    document.getElementById('m-r-pages').textContent  = c.kbPageCount   ?? '?';
+    document.getElementById('m-r-chunks').textContent = c.kbChunkCount  ?? '?';
+    document.getElementById('m-r-vecs').textContent   = c.vectorized ? (c.kbChunkCount ?? '?') : 0;
+    document.getElementById('m-r-offs').textContent   = currentOfferings.length;
+  }
+  const fmtKbDate = c.kbLastUpdated
+    ? `Last scanned ${new Date(c.kbLastUpdated).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}`
+    : (c.scanStatus === 'scanning' ? '🔄 Scan in progress…' : '');
+  document.getElementById('m-scanStatus').textContent = fmtKbDate;
 
   // ── Open requested tab ─────────────────────────────────────────────────────
   switchModalTab(openTab);

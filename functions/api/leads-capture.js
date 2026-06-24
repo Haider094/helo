@@ -68,7 +68,8 @@ export async function onRequestPost({ request, env }) {
   usage.leads    = (usage.leads ?? 0) + 1;
   await env.HELO_KV.put(monthKey, JSON.stringify(usage));
 
-  // Send email alert to business owner via Resend (non-blocking)
+  // Send email alert to business owner via Resend
+  // Must be awaited — Cloudflare terminates the Worker on return, killing fire-and-forget fetches
   if (env.RESEND_API_KEY && config.contactEmail) {
     const fromEmail = env.FROM_EMAIL || 'team@heloo.online';
     const emailBody = {
@@ -93,15 +94,24 @@ export async function onRequestPost({ request, env }) {
       `,
     };
 
-    // Fire-and-forget
-    fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${env.RESEND_API_KEY}`,
-      },
-      body: JSON.stringify(emailBody),
-    }).catch((err) => console.error('[leads-capture] Resend error:', err));
+    try {
+      const r = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${env.RESEND_API_KEY}`,
+        },
+        body: JSON.stringify(emailBody),
+      });
+      if (!r.ok) {
+        const errText = await r.text().catch(() => '');
+        console.error('[leads-capture] Resend error:', r.status, errText);
+      } else {
+        console.log(`[leads-capture] Lead email sent to ${config.contactEmail}`);
+      }
+    } catch (err) {
+      console.error('[leads-capture] Resend fetch failed:', err.message);
+    }
   }
 
   return json({ success: true });

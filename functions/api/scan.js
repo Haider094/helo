@@ -375,7 +375,10 @@ async function extractOfferings(text, pageUrl, env) {
         max_tokens: 1500,
         temperature: 0.1,
       });
-      rawText = res?.response ?? null;
+      // Workers AI sometimes returns a non-string (object/array) for JSON-mode prompts.
+      // Only accept it if it's actually a string; otherwise fall through to Groq.
+      const resp = res?.response;
+      rawText = typeof resp === 'string' && resp.length > 0 ? resp : null;
     } catch (err) {
       console.warn(`[scan] Workers AI offerings failed for ${pageUrl}:`, err.message);
     }

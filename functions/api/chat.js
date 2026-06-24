@@ -290,13 +290,18 @@ export async function onRequestPost({ request, env }) {
     config = await env.HELO_KV.get(`client:${clientId}:config`, 'json');
     if (!config) return jsonResp({ error: `Unknown client: ${clientId}` }, 404);
 
-    // ── Status gate — block widget for non-active paid clients ────────────
+    // ── Status gate — always block suspended/cancelled, regardless of plan ──
+    if (config.status === 'cancelled') {
+      console.log(`[chat] Blocked: ${clientId} cancelled`);
+      return jsonResp({ error: 'This chatbot service has been cancelled.', suspended: true }, 403);
+    }
+    if (config.status === 'suspended') {
+      console.log(`[chat] Blocked: ${clientId} suspended`);
+      return jsonResp({ error: 'This chatbot is temporarily suspended.', suspended: true }, 402);
+    }
+    // For paid clients also enforce payment_failed and non-active states
     if (config.plan) {
-      if (config.status === 'cancelled') {
-        console.log(`[chat] Blocked: ${clientId} cancelled`);
-        return jsonResp({ error: 'This chatbot service has been cancelled.', suspended: true }, 403);
-      }
-      if (config.status === 'payment_failed' || config.status === 'suspended') {
+      if (config.status === 'payment_failed') {
         console.log(`[chat] Blocked: ${clientId} payment_failed`);
         return jsonResp({ error: 'This chatbot is temporarily suspended due to a payment issue.', suspended: true }, 402);
       }

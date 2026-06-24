@@ -569,6 +569,13 @@
             `Thanks for your interest! To continue chatting, please contact us directly at the details below.`,
             false
           );
+        } else if (data.suspended) {
+          addBotBubble(
+            `This assistant is currently unavailable. Please contact us directly by email or phone.`,
+            false
+          );
+          inp.disabled = true;
+          send.disabled = true;
         } else if (data.text) {
           addBotBubble(data.text);
         } else {

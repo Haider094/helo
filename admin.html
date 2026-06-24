@@ -566,12 +566,16 @@
     <div class="modal-pane" id="modal-pane-kb">
 
       <!-- Scan controls -->
-      <div style="display:flex;gap:10px;align-items:flex-end;margin-bottom:12px">
+      <div style="display:flex;gap:10px;align-items:flex-end;margin-bottom:8px">
         <div class="form-group" style="flex:1;margin:0">
           <label style="font-size:.75rem;font-weight:600;color:var(--dim);text-transform:uppercase;letter-spacing:.06em;display:block;margin-bottom:6px">Website URL</label>
           <input id="m-scan-url" type="url" placeholder="https://yourbusiness.com" style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text);font-family:inherit;font-size:13px;width:100%;outline:none">
         </div>
-        <button class="btn btn-primary" onclick="runScanFromModal()" id="m-scanBtn" style="flex-shrink:0">Scan site</button>
+        <button class="btn btn-primary" onclick="runScanFromModal(false)" id="m-scanBtn" style="flex-shrink:0">Scan site</button>
+        <button class="btn btn-ghost" onclick="runScanFromModal(true)" id="m-appendBtn" title="Scan a different URL and add its content to the existing knowledge base without deleting it" style="flex-shrink:0">+ Append</button>
+      </div>
+      <div id="m-bookingUrlNote" style="font-size:11px;color:var(--dim);margin-bottom:10px;display:none">
+        📅 Booking URL saved — it will be scanned first automatically.
       </div>
       <div id="m-scanStatus" style="font-size:12px;color:var(--dim);margin-bottom:14px;min-height:16px"></div>
 
@@ -637,11 +641,11 @@ async function api(method, params = {}, body = null) {
   return res.json();
 }
 
-async function scanApi(clientId, url) {
+async function scanApi(clientId, url, append = false, resume = false) {
   const res = await fetch('/api/scan', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ adminKey: ADMIN_KEY, clientId, url }),
+    body: JSON.stringify({ adminKey: ADMIN_KEY, clientId, url, append, resume }),
   });
   return res.json();
 }
@@ -856,6 +860,14 @@ async function openEditModal(clientId, openTab = 'settings') {
   currentOfferings    = offsData.offerings ?? [];
   renderModalOfferings(currentOfferings);
 
+  // Show note if a booking URL is saved (it will be auto-scanned)
+  const bookingNote = document.getElementById('m-bookingUrlNote');
+  if (c.bookingUrl) {
+    bookingNote.style.display = 'block';
+  } else {
+    bookingNote.style.display = 'none';
+  }
+
   // Show scan stats from stored config (so reopening shows previous scan data)
   const hasKb = c.kbChunkCount > 0;
   document.getElementById('m-scanStats').style.display = hasKb ? 'block' : 'none';
@@ -1036,39 +1048,69 @@ function goToScan(clientId, url) {
   openEditModal(clientId, 'kb');
 }
 
-async function runScanFromModal() {
+async function runScanFromModal(append = false) {
   const clientId = currentScanClientId;
   const url      = document.getElementById('m-scan-url').value.trim();
   if (!clientId) { toast('No client selected.', 'err'); return; }
   if (!url)      { toast('Enter a website URL.', 'err'); return; }
 
-  const btn    = document.getElementById('m-scanBtn');
-  const status = document.getElementById('m-scanStatus');
-  btn.disabled = true;
-  btn.innerHTML = '<span class="loader"></span> Scanning…';
-  status.textContent = 'Crawling pages and generating embeddings — this takes up to 30 seconds…';
+  const btn       = document.getElementById('m-scanBtn');
+  const appendBtn = document.getElementById('m-appendBtn');
+  const status    = document.getElementById('m-scanStatus');
+  btn.disabled       = true;
+  appendBtn.disabled = true;
   document.getElementById('m-scanStats').style.display = 'none';
 
-  const data = await scanApi(clientId, url).catch(err => ({ error: err.message }));
-  btn.disabled  = false;
-  btn.innerHTML = 'Scan site';
+  let isAppend  = append;
+  let isResume  = false;
+  let round     = 0;
+  let totalPages = 0;
+  const MAX_ROUNDS = 15; // safety cap: up to ~300 pages total
 
-  if (data.error) {
-    status.textContent = `Error: ${data.error}`;
-    toast(data.error, 'err');
-    return;
+  while (round < MAX_ROUNDS) {
+    round++;
+    btn.innerHTML = round === 1
+      ? `<span class="loader"></span> ${append ? 'Appending…' : 'Scanning…'}`
+      : `<span class="loader"></span> Scanning…`;
+    status.textContent = round === 1
+      ? `Crawling pages and generating embeddings — this takes up to 30 seconds…`
+      : `Round ${round}: ${totalPages} pages indexed so far, continuing…`;
+
+    const data = await scanApi(clientId, url, isAppend, isResume).catch(err => ({ error: err.message }));
+
+    if (data.error) {
+      btn.disabled = false; appendBtn.disabled = false;
+      btn.innerHTML = 'Scan site'; appendBtn.innerHTML = '+ Append';
+      status.textContent = `Error: ${data.error}`;
+      toast(data.error, 'err');
+      return;
+    }
+
+    totalPages += data.pagesScanned ?? 0;
+
+    // Update stats panel after each round
+    document.getElementById('m-r-pages').textContent  = totalPages;
+    document.getElementById('m-r-chunks').textContent = data.totalChunks ?? data.chunksCreated;
+    document.getElementById('m-r-vecs').textContent   = data.vectorsInserted ?? 0;
+    document.getElementById('m-r-offs').textContent   = data.offeringsFound;
+    document.getElementById('m-scanStats').style.display = 'block';
+
+    currentOfferings = data.offerings ?? [];
+
+    if (!data.canResume) break; // site fully indexed — done
+
+    // There are more pages queued — loop and continue automatically
+    isAppend = true;
+    isResume = true;
   }
 
-  status.textContent = `Done — ${data.pagesScanned} pages, ${data.offeringsFound} offerings extracted.`;
-  document.getElementById('m-r-pages').textContent  = data.pagesScanned;
-  document.getElementById('m-r-chunks').textContent = data.chunksCreated;
-  document.getElementById('m-r-vecs').textContent   = data.vectorsInserted ?? 0;
-  document.getElementById('m-r-offs').textContent   = data.offeringsFound;
-  document.getElementById('m-scanStats').style.display = 'block';
+  btn.disabled = false; appendBtn.disabled = false;
+  btn.innerHTML = 'Scan site'; appendBtn.innerHTML = '+ Append';
 
-  currentOfferings = data.offerings ?? [];
+  const roundLabel = round > 1 ? ` (${round} rounds)` : '';
+  status.textContent = `Done — ${totalPages} pages indexed${roundLabel}.`;
   renderModalOfferings(currentOfferings);
-  toast(`Scan done. ${data.offeringsFound} offerings extracted.`, 'ok');
+  toast(`Scan complete. ${totalPages} pages indexed.`, 'ok');
   loadClients();
 }
 

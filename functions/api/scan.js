@@ -7,8 +7,14 @@
  *      → Free at r.jina.ai — no paid plan needed
  *      → Optional: set JINA_API_KEY env var for higher rate limits
  *
+ * Auto-resume: scan pauses at TIME_BUDGET_MS and saves the remaining URL queue
+ * to KV. The admin UI automatically calls again with { resume: true } until
+ * the full site is indexed — no manual intervention needed.
+ *
  * POST /api/scan
- * Body: { clientId, url, adminKey }
+ * Body: { clientId, url, adminKey, append?, resume?, extraSeeds? }
+ *   append  — if true, add to existing KB instead of replacing
+ *   resume  — if true, restore saved queue from KV and continue (implies append)
  *
  * Bindings required:
  *   HELO_KV      — KV namespace
@@ -21,11 +27,12 @@
  *   GROQ_API_KEY — Groq fallback for offerings extraction
  */
 
-const MAX_PAGES       = 12;
+const MAX_PAGES       = 20;   // max pages per round (auto-resume handles the rest)
+const TIME_BUDGET_MS  = 22000; // stop crawl at 22s — leaves ~8s for embeddings + KV writes
 const CHUNK_WORDS     = 400;
 const MAX_OFFERINGS   = 50;
 const EMBED_BATCH     = 8;
-const MIN_WORDS_PLAIN = 150; // below this, use Jina for full JS-rendered content
+const MIN_WORDS_PLAIN = 150;  // below this, use Jina for full JS-rendered content
 
 const PRIORITY_SLUGS = [
   'tours', 'tour', 'activities', 'services', 'packages', 'rooms',
@@ -41,6 +48,8 @@ export async function onRequestPost(context) {
   try {
     const body = await request.json();
     const { clientId, url, adminKey } = body;
+    const resume = body.resume === true;
+    const append = body.append === true || resume; // resume always implies append
 
     if (!adminKey || adminKey !== env.ADMIN_SECRET) {
       return json({ error: 'Unauthorized' }, 401);
@@ -52,26 +61,51 @@ export async function onRequestPost(context) {
     const config = await env.HELO_KV.get(`client:${clientId}:config`, 'json');
     if (!config) return json({ error: `Client not found: ${clientId}` }, 404);
 
-    console.log(`[scan] Starting for ${clientId} → ${url}`);
+    console.log(`[scan] Starting for ${clientId} → ${url} (append=${append}, resume=${resume})`);
 
-    // ── 1. Delete old vectors if re-scanning ─────────────────────────────────
-    if (env.VECTORIZE) {
-      const oldIndex = await env.HELO_KV.get(`client:${clientId}:kb:index`, 'json') ?? [];
-      if (oldIndex.length > 0) {
-        try {
-          await env.VECTORIZE.deleteByIds(oldIndex.map(e => e.key));
-          console.log(`[scan] Deleted ${oldIndex.length} old vectors`);
-        } catch (err) {
-          console.warn('[scan] Vector delete failed (non-fatal):', err.message);
-        }
+    // ── 1. Load existing KB — needed for both append mode and re-scan ─────────
+    const existingIndex     = await env.HELO_KV.get(`client:${clientId}:kb:index`, 'json') ?? [];
+    const existingOfferings = await env.HELO_KV.get(`client:${clientId}:offerings`, 'json') ?? [];
+    const chunkOffset       = append ? existingIndex.length : 0;
+
+    if (!append && env.VECTORIZE && existingIndex.length > 0) {
+      try {
+        await env.VECTORIZE.deleteByIds(existingIndex.map(e => e.key));
+        console.log(`[scan] Deleted ${existingIndex.length} old vectors`);
+      } catch (err) {
+        console.warn('[scan] Vector delete failed (non-fatal):', err.message);
       }
     }
 
-    // ── 2. Crawl website ──────────────────────────────────────────────────────
-    const pages = await crawlSite(url, MAX_PAGES, env);
-    console.log(`[scan] Crawled ${pages.length} pages`);
+    // ── 2. Collect extra seed URLs (booking URL auto-added from config) ───────
+    // On resume, skip extra seeds — they were already fetched in round 1
+    const extraSeeds = Array.isArray(body.extraSeeds) ? [...body.extraSeeds] : [];
+    if (!resume) {
+      const bookingUrl = (config.generalBookingUrl || config.bookingUrl || '').trim();
+      if (bookingUrl && bookingUrl !== url && !extraSeeds.includes(bookingUrl)) {
+        extraSeeds.unshift(bookingUrl);
+        console.log(`[scan] Auto-adding booking URL as extra seed: ${bookingUrl}`);
+      }
+    }
 
-    // ── 3. Chunk text + extract offerings from each page ─────────────────────
+    // ── 3. Load resume state from KV (if continuing a paused scan) ───────────
+    const resumeKey = `client:${clientId}:scan:resume`;
+    let resumeState = null;
+    if (resume) {
+      resumeState = await env.HELO_KV.get(resumeKey, 'json');
+      if (resumeState) {
+        console.log(`[scan] Resuming: ${resumeState.queue?.length ?? 0} URLs in queue`);
+      } else {
+        console.warn('[scan] Resume requested but no state found — starting fresh');
+      }
+    }
+
+    // ── 4. Crawl website + force-fetch extra seeds ────────────────────────────
+    const crawlResult = await crawlSite(url, MAX_PAGES, env, extraSeeds, resumeState);
+    const { pages, remainingQueue, paused } = crawlResult;
+    console.log(`[scan] Crawled ${pages.length} pages${paused ? ` — paused, ${remainingQueue.length} URLs still queued` : ' — complete'}`);
+
+    // ── 5. Chunk text + extract offerings from each page ──────────────────────
     let allChunks    = [];
     let allOfferings = [];
 
@@ -80,21 +114,22 @@ export async function onRequestPost(context) {
       allOfferings = allOfferings.concat(await extractOfferings(page.text, page.url, env));
     }
 
-    // Deduplicate offerings by name
+    // Deduplicate offerings by name — merge with existing if appending
+    const baseOfferings = append ? existingOfferings : [];
     const seen  = new Set();
     const dedup = [];
-    for (const o of allOfferings) {
+    for (const o of [...baseOfferings, ...allOfferings]) {
       const k = o.name.toLowerCase().trim();
       if (!seen.has(k)) { seen.add(k); dedup.push(o); }
     }
     const finalOfferings = dedup.slice(0, MAX_OFFERINGS);
 
-    // ── 4. Store chunks in KV ─────────────────────────────────────────────────
-    const chunkIndex = [];
+    // ── 6. Store chunks in KV (append mode starts numbering from chunkOffset) ──
+    const chunkIndex = append ? [...existingIndex] : [];
     for (let i = 0; i < allChunks.length; i++) {
-      const chunkKey = `client:${clientId}:kb:chunk:${i}`;
+      const chunkKey = `client:${clientId}:kb:chunk:${chunkOffset + i}`;
       await env.HELO_KV.put(chunkKey, allChunks[i].text, {
-        metadata: { url: allChunks[i].url, index: i },
+        metadata: { url: allChunks[i].url, index: chunkOffset + i },
       });
       chunkIndex.push({
         key:     chunkKey,
@@ -103,7 +138,7 @@ export async function onRequestPost(context) {
       });
     }
 
-    // ── 5. Generate embeddings + upsert into Vectorize ────────────────────────
+    // ── 7. Generate embeddings + upsert into Vectorize ────────────────────────
     let vectorsInserted = 0;
     if (env.VECTORIZE && env.AI && allChunks.length > 0) {
       try {
@@ -116,7 +151,7 @@ export async function onRequestPost(context) {
           for (let j = 0; j < embeddings.length; j++) {
             if (embeddings[j]?.length) {
               vectors.push({
-                id:       `client:${clientId}:kb:chunk:${i + j}`,
+                id:       `client:${clientId}:kb:chunk:${chunkOffset + i + j}`,
                 values:   embeddings[j],
                 metadata: { clientId },
               });
@@ -133,24 +168,43 @@ export async function onRequestPost(context) {
       }
     }
 
-    // ── 6. Persist index, offerings, updated config ───────────────────────────
+    // ── 8. Persist index, offerings, updated config ───────────────────────────
     await env.HELO_KV.put(`client:${clientId}:kb:index`,  JSON.stringify(chunkIndex));
     await env.HELO_KV.put(`client:${clientId}:offerings`, JSON.stringify(finalOfferings));
     await env.HELO_KV.put(`client:${clientId}:config`, JSON.stringify({
       ...config,
       kbLastUpdated: new Date().toISOString(),
-      kbChunkCount:  allChunks.length,
-      kbPageCount:   pages.length,
-      vectorized:    vectorsInserted > 0,
+      kbChunkCount:  chunkIndex.length,
+      kbPageCount:   append ? (config.kbPageCount ?? 0) + pages.length : pages.length,
+      vectorized:    vectorsInserted > 0 || (append && config.vectorized === true),
     }));
 
-    console.log(`[scan] Done: ${pages.length} pages, ${allChunks.length} chunks, ${finalOfferings.length} offerings, ${vectorsInserted} vectors`);
+    // ── 9. Save or clear resume state ────────────────────────────────────────
+    const canResume = paused && remainingQueue.length > 0;
+    if (canResume) {
+      // Save queue for next round — expires in 10 minutes if not continued
+      await env.HELO_KV.put(resumeKey, JSON.stringify({
+        queue:   remainingQueue,
+        visited: crawlResult.visited,
+      }), { expirationTtl: 600 });
+      console.log(`[scan] Saved resume state: ${remainingQueue.length} URLs queued for next round`);
+    } else {
+      // Scan complete — remove any leftover resume state
+      await env.HELO_KV.delete(resumeKey).catch(() => {});
+    }
+
+    console.log(`[scan] Done: ${pages.length} pages this round, ${allChunks.length} new chunks (${chunkIndex.length} total), ${finalOfferings.length} offerings, ${vectorsInserted} vectors`);
 
     return json({
       success:        true,
       clientId,
+      append,
+      paused,
+      canResume,
+      remainingUrls:  remainingQueue.length,
       pagesScanned:   pages.length,
       chunksCreated:  allChunks.length,
+      totalChunks:    chunkIndex.length,
       offeringsFound: finalOfferings.length,
       vectorsInserted,
       offerings:      finalOfferings,
@@ -163,16 +217,63 @@ export async function onRequestPost(context) {
 }
 
 // ── Crawler ───────────────────────────────────────────────────────────────────
+//
+// Returns { pages, remainingQueue, visited, paused }
+//   pages         — pages fetched this round
+//   remainingQueue — URLs still to crawl (non-empty only when paused=true)
+//   visited        — serializable array of visited URLs (for resume state)
+//   paused         — true if stopped early due to time budget
 
-async function crawlSite(startUrl, maxPages, env) {
-  const base    = new URL(startUrl);
-  const visited = new Set();
-  const pages   = [];
-  const queue   = [startUrl];
+async function crawlSite(startUrl, maxPages, env, extraSeeds = [], resumeState = null) {
+  const startTime = Date.now();
+  const base      = new URL(startUrl);
+  const visited   = new Set(resumeState?.visited ?? []);
+  const pages     = [];
+
+  // ── Force-fetch cross-domain extra seeds (e.g. Bókun, TrekkSoft booking URLs) ─
+  // Skip on resume — already done in round 1.
+  // We grab their content but do NOT follow outbound links from them.
+  if (!resumeState) {
+    for (const seed of extraSeeds) {
+      if (!seed) continue;
+      try {
+        const seedHost = new URL(seed).hostname;
+        if (seedHost === base.hostname) continue; // same domain → handled in queue below
+        const cleanSeed = seed.replace(/\/$/, '');
+        const result    = await fetchPage(cleanSeed, env);
+        if (result) {
+          visited.add(cleanSeed);
+          pages.push({ url: cleanSeed, text: result.text });
+          console.log(`[scan] Force-fetched external seed: ${cleanSeed} (${result.text.split(/\s+/).length} words)`);
+        }
+      } catch (err) {
+        console.warn(`[scan] External seed fetch failed for ${seed}:`, err.message);
+      }
+    }
+  }
+
+  // ── Same-domain seeds go to the FRONT of the queue (crawled before main URL) ─
+  const sameDomainSeeds = resumeState
+    ? []  // on resume, queue is already restored from saved state
+    : extraSeeds
+        .filter(s => { try { return new URL(s).hostname === base.hostname; } catch { return false; } })
+        .map(s => s.replace(/\/$/, ''));
+
+  // Restore queue from resume state, or start fresh
+  const queue = resumeState?.queue
+    ? [...resumeState.queue]
+    : [...sameDomainSeeds, startUrl];
 
   while (queue.length > 0 && pages.length < maxPages) {
-    const url        = queue.shift();
-    const normalized = normalizeUrl(url, base);
+    // ── Time check — stop before hitting Cloudflare's 30-second wall clock limit ─
+    // We stop at TIME_BUDGET_MS to leave buffer for embeddings + KV writes.
+    if (Date.now() - startTime >= TIME_BUDGET_MS) {
+      console.log(`[scan] Time budget reached (${Date.now() - startTime}ms) — pausing with ${queue.length} URLs remaining`);
+      return { pages, remainingQueue: [...queue], visited: [...visited], paused: true };
+    }
+
+    const rawUrl     = queue.shift();
+    const normalized = normalizeUrl(rawUrl, base);
     if (!normalized || visited.has(normalized)) continue;
     visited.add(normalized);
 
@@ -196,7 +297,7 @@ async function crawlSite(startUrl, maxPages, env) {
     }
   }
 
-  return pages;
+  return { pages, remainingQueue: [], visited: [...visited], paused: false };
 }
 
 // Fetch one page — plain fetch first, Jina.ai fallback for JS-rendered pages

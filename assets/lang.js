@@ -14,8 +14,9 @@
       'nav.pricing': 'Pricing',
       'nav.demo':    'Demo',
       'nav.calc':    'Calculator',
-      'nav.cta':     'Get your demo',
-      'nav.cta.mob': 'Get your demo →',
+      'nav.contact': 'Talk to us',
+      'nav.cta':     'Get Helo',
+      'nav.cta.mob': 'Get Helo →',
 
       /* ── Footer ── */
       'footer.privacy': 'Privacy',
@@ -26,9 +27,9 @@
       'idx.h1a':      'Grow faster with',
       'idx.h1b':      'a chatbot built for your business.',
       'idx.sub':      'Helo learns your tours, prices, and policies. It handles every guest question while you focus on what matters.',
-      'idx.cta1':     'Get my free demo',
+      'idx.cta1':     'Get Helo',
       'idx.cta2':     'See it live →',
-      'idx.trust1':   'No card needed',
+      'idx.trust1':   'Cancel anytime',
       'idx.trust2':   'Live in 48 h',
       'idx.trust3':   'GDPR compliant',
       'idx.scroll':   'scroll',
@@ -83,9 +84,9 @@
 
       /* ── Finale ── */
       'idx.fin.label': 'Ready?',
-      'idx.fin.h2':    'Your demo.<br><span class="alt glow">Free. In 24 hours.</span>',
-      'idx.fin.body':  'We read your website, build you a working AI assistant, and send it over. No commitment. If you love it, we go live.',
-      'idx.fin.cta':   'Get my free demo',
+      'idx.fin.h2':    'Your bot.<br><span class="alt glow">Ready in 48 hours.</span>',
+      'idx.fin.body':  'We scan your website, train your AI assistant, and install it with you. Pick your plan and your bot is live within 48 hours.',
+      'idx.fin.cta':   'Get Helo',
       'idx.fin.micro': 'Setup, review, and live. All within 48 hours.',
 
       /* ── How It Works page ── */
@@ -201,8 +202,8 @@
 
       /* ── Contact page ── */
       'con.label':   'The beginning',
-      'con.h1':      'Send your website.<br><span class="glow">Get it answering.</span>',
-      'con.intro':   'Within two days you get a private link to your own assistant, trained on your tours and prices. Test it with your hardest guest questions, then decide.',
+      'con.h1':      'Have a question?<br><span class="glow">Let\'s talk.</span>',
+      'con.intro':   'Send us a message and we\'ll get back to you within a few hours. Ready to get started? Head to pricing and your bot will be live within 48 hours.',
       'con.f.name':  'Your name',
       'con.f.biz':   'Business name',
       'con.f.site':  'Website address',
@@ -262,8 +263,9 @@
       'nav.pricing': 'Hinnoittelu',
       'nav.demo':    'Demo',
       'nav.calc':    'Laskuri',
-      'nav.cta':     'Hanki demo',
-      'nav.cta.mob': 'Hanki demo →',
+      'nav.contact': 'Ota yhteyttä',
+      'nav.cta':     'Hanki Helo',
+      'nav.cta.mob': 'Hanki Helo →',
 
       /* ── Footer ── */
       'footer.privacy': 'Tietosuoja',
@@ -274,9 +276,9 @@
       'idx.h1a':      'Kasva nopeammin',
       'idx.h1b':      'yrityksellesi räätälöidyn chatbotin avulla.',
       'idx.sub':      'Helo oppii kierroksesi, hintasi ja käytäntösi. Se vastaa kaikkiin vieraskysymyksiin, jotta voit keskittyä olennaiseen.',
-      'idx.cta1':     'Hanki ilmainen demo',
+      'idx.cta1':     'Hanki Helo',
       'idx.cta2':     'Katso se livenä →',
-      'idx.trust1':   'Ei luottokorttia',
+      'idx.trust1':   'Peru milloin tahansa',
       'idx.trust2':   'Livenä 48 t',
       'idx.trust3':   'GDPR-yhteensopiva',
       'idx.scroll':   'vieritä',
@@ -331,9 +333,9 @@
 
       /* ── Finale ── */
       'idx.fin.label': 'Valmis?',
-      'idx.fin.h2':    'Sinun demosi.<br><span class="alt glow">Ilmainen. 24 tunnissa.</span>',
-      'idx.fin.body':  'Luemme sivustosi, rakennamme toimivan AI-assistentin ja lähetämme sen sinulle. Ei sitoumusta. Jos rakastat sitä, mennään livenä.',
-      'idx.fin.cta':   'Hanki ilmainen demo',
+      'idx.fin.h2':    'Sinun bottisi.<br><span class="alt glow">Valmis 48 tunnissa.</span>',
+      'idx.fin.body':  'Skannaamme sivustosi, koulutamme AI-assistenttisi ja asennамme sen kanssasi. Valitse pakettisi ja bottisi on livenä 48 tunnissa.',
+      'idx.fin.cta':   'Hanki Helo',
       'idx.fin.micro': 'Asennus, tarkistus ja livenä. Kaikki 48 tunnissa.',
 
       /* ── How It Works page ── */
@@ -449,8 +451,8 @@
 
       /* ── Contact page ── */
       'con.label':   'Alku',
-      'con.h1':      'Lähetä sivustosi.<br><span class="glow">Saa se vastaamaan.</span>',
-      'con.intro':   'Kahden päivän kuluessa saat yksityisen linkin omaan assistenttiisi, joka on koulutettu kierroksillasi ja hinnoillasi. Testaa sitä kovimmilla vieraskysymyksilläsi. Sitten päätä.',
+      'con.h1':      'Onko kysyttävää?<br><span class="glow">Puhutaan.</span>',
+      'con.intro':   'Lähetä meille viesti ja palaamme asiaan muutaman tunnin kuluessa. Valmis aloittamaan? Siirry hinnoitteluun ja bottisi on livenä 48 tunnissa.',
       'con.f.name':  'Nimesi',
       'con.f.biz':   'Yrityksen nimi',
       'con.f.site':  'Verkkosivuosoite',

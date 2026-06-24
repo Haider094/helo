@@ -518,15 +518,15 @@ async function sendContact(e) {
 
     /* Pricing — updated to Explorer / Season / Lodge */
     { k: ['price', 'cost', '€', 'euro', 'pricing', 'fee', 'how much', 'expensive', 'cheap', 'afford', 'pay', 'explorer', 'season plan', 'lodge plan'],
-      a: 'Three plans, all starting with a <strong>free demo</strong>:<br>🟢 <strong>Explorer</strong>: €290 setup + €39/mo (150 conversations)<br>🔵 <strong>Season</strong>: €490 setup + €69/mo (500 conversations, PDF uploads, WhatsApp)<br>🟣 <strong>Lodge</strong>: €790 setup + €119/mo (2,000 conversations, custom branding)<br>Annual billing saves ~25%. No card until you\'ve tested your demo. 💚' },
+      a: 'Three plans:<br>🟢 <strong>Explorer</strong>: €290 setup + €39/mo (150 conversations)<br>🔵 <strong>Season</strong>: €490 setup + €69/mo (500 conversations, PDF uploads, WhatsApp)<br>🟣 <strong>Lodge</strong>: €790 setup + €119/mo (2,000 conversations, custom branding)<br>Annual billing saves ~25%. Bot trained and ready within 48 hours of checkout. 💚' },
 
     /* How it works */
     { k: ['how does it work', 'how do i', 'how is it', 'process', 'steps', 'does it work', 'what happens', 'build', 'create it', 'how long'],
-      a: '4 steps, and you do almost none of them:<br>1️⃣ Send your URL. We scan your content automatically<br>2️⃣ <strong>48 hours</strong> later you get a private demo link<br>3️⃣ Two rounds of revisions included. Approve before anything goes live<br>4️⃣ One code snippet on your site. Takes 5 minutes ⚡' },
+      a: '4 steps, and you do almost none of them:<br>1️⃣ <a href="pricing.html" style="color:#3ef0a8">Choose your plan →</a> We scan your site automatically<br>2️⃣ <strong>48 hours</strong> later your bot is trained and ready to preview<br>3️⃣ Two rounds of revisions included<br>4️⃣ We install the embed script on your site together. Takes 5 minutes ⚡' },
 
     /* Demo / free trial */
     { k: ['free', 'trial', 'demo', 'test', 'try', 'sample', 'no commitment', 'no card'],
-      a: 'Every package starts with a <strong>free demo</strong> built from your own website. Test it with your hardest questions before paying anything. No card, no commitment. <a href="contact.html" style="color:#3ef0a8">Request yours here →</a> 🌿' },
+      a: 'Try the <a href="demo.html" style="color:#3ef0a8">live demo →</a> to see what Helo can do. When you\'re ready, <a href="pricing.html" style="color:#3ef0a8">choose your plan</a> and your own bot will be trained on your content within 48 hours. 🌿' },
 
     /* Languages */
     { k: ['language', 'multilingual', 'french', 'german', 'finnish', 'spanish', 'arabic', 'chinese', 'japanese', 'speak', 'translate', '90'],
@@ -542,7 +542,7 @@ async function sendContact(e) {
 
     /* AI accuracy / wrong answers */
     { k: ['wrong', 'mistake', 'invent', 'hallucin', 'bad answer', 'error', 'lie', 'promise', 'false', 'accurate'],
-      a: 'The assistant only answers from your <strong>approved content</strong>. No invented prices, no made-up promises. Unknown questions go to your email or WhatsApp. You approve the demo before it goes live. 🛡️' },
+      a: 'The assistant only answers from your <strong>approved content</strong>. No invented prices, no made-up promises. Unknown questions go to your email or WhatsApp. You review a preview before it goes live. 🛡️' },
 
     /* Booking integrations */
     { k: ['booking', 'system', 'bókun', 'johku', 'trekk', 'bokun', 'integration', 'calendar', 'reservation', 'fareharbor'],
@@ -550,7 +550,7 @@ async function sendContact(e) {
 
     /* Setup speed */
     { k: ['48 hour', '48h', 'fast', 'quick', 'ready', 'live', 'how fast', 'turnaround'],
-      a: '<strong>48 hours</strong> from your website URL to a live demo. That is the promise. Day 1 we scan your site. Day 2 you get your private link. After approval, installation takes about 5 minutes. ⚡' },
+      a: '<strong>48 hours</strong> from checkout to a trained bot ready to preview. Day 1 we scan your site. Day 2 your assistant is ready. After that, installation takes about 5 minutes — we do it with you. ⚡' },
 
     /* Lead capture */
     { k: ['lead', 'email', 'capture', 'inquiry', 'enquiry', 'follow up'],
@@ -570,7 +570,7 @@ async function sendContact(e) {
 
     /* Get started */
     { k: ['start', 'begin', 'contact', 'sign up', 'get started', 'next step', 'order', 'request'],
-      a: 'Go to our <a href="contact.html" style="color:#3ef0a8">Contact page</a>, paste your website URL, and within 48 hours you get a demo trained on your content. Free, no card, no commitment. 👉' },
+      a: 'Head to our <a href="pricing.html" style="color:#3ef0a8">Pricing page →</a>, pick your plan, and within 48 hours your bot is trained and ready to install on your site. 👉' },
   ];
 
   var _FALLBACK = 'I\'m Helo\'s assistant. I can help with pricing, how setup works, GDPR, languages, or booking integrations. Visit our <a href="how-it-works.html" style="color:#3ef0a8">How It Works</a> and <a href="pricing.html" style="color:#3ef0a8">Pricing</a> pages, or <a href="contact.html" style="color:#3ef0a8">send us a message</a> and we reply within a few hours. 💚';
@@ -596,7 +596,7 @@ async function sendContact(e) {
       return 'Happy to help! Anything else about Helo, pricing, setup, GDPR, just ask. 💚';
     /* demo shortcut */
     if (/\bdemo\b/i.test(ql))
-      return 'Love it! Head to our <a href="contact.html" style="color:#3ef0a8">Contact page</a>, paste your website URL, and within 48 hours you\'ll have a demo assistant trained on your own content. Free, no card. 🌿';
+      return 'Check out the <a href="demo.html" style="color:#3ef0a8">live demo →</a> to see Helo in action, then <a href="pricing.html" style="color:#3ef0a8">pick your plan</a> — your own bot is trained and ready within 48 hours. 🌿';
     /* KB product lookup */
     for (var _j = 0; _j < _KB.length; _j++) {
       if (_KB[_j].k.some(function (k) { return ql.indexOf(k) !== -1; }))

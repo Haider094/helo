@@ -1,29 +1,31 @@
 /**
  * Helo — /api/scan
  *
- * Crawls a client's website, builds a text KB, AI-extracts offerings,
- * generates vector embeddings, and stores everything in KV + Vectorize.
+ * Crawls a client's website using a hybrid approach:
+ *   1. Plain fetch (fast, covers SSR/SSG: WordPress, Webflow, Shopify, Next.js SSR)
+ *   2. Jina.ai Reader API fallback for JS-rendered SPAs (React, Vue, Angular)
+ *      → Free at r.jina.ai — no paid plan needed
+ *      → Optional: set JINA_API_KEY env var for higher rate limits
  *
  * POST /api/scan
  * Body: { clientId, url, adminKey }
  *
- * Bindings required (wrangler.toml):
+ * Bindings required:
  *   HELO_KV      — KV namespace
  *   ADMIN_SECRET — env var (protects this endpoint)
- *   AI           — Workers AI (embeddings + offerings extraction, free)
+ *   AI           — Workers AI (embeddings + offerings extraction)
  *
  * Optional:
+ *   JINA_API_KEY — Free API key from jina.ai (10M free tokens, higher rate limits)
  *   VECTORIZE    — Vectorize index "helo-kb" (384-dim cosine)
- *                  One-time setup:
- *                    npx wrangler vectorize create helo-kb --dimensions=384 --metric=cosine
- *                    npx wrangler vectorize create-metadata-index helo-kb --property-name=clientId --type=string
  *   GROQ_API_KEY — Groq fallback for offerings extraction
  */
 
-const MAX_PAGES     = 12;   // pages to crawl
-const CHUNK_WORDS   = 400;  // target words per KB chunk
-const MAX_OFFERINGS = 50;   // cap on offerings stored
-const EMBED_BATCH   = 8;    // chunks to embed per AI call
+const MAX_PAGES       = 12;
+const CHUNK_WORDS     = 400;
+const MAX_OFFERINGS   = 50;
+const EMBED_BATCH     = 8;
+const MIN_WORDS_PLAIN = 150; // below this, use Jina for full JS-rendered content
 
 const PRIORITY_SLUGS = [
   'tours', 'tour', 'activities', 'services', 'packages', 'rooms',
@@ -66,7 +68,7 @@ export async function onRequestPost(context) {
     }
 
     // ── 2. Crawl website ──────────────────────────────────────────────────────
-    const pages = await crawlSite(url, MAX_PAGES);
+    const pages = await crawlSite(url, MAX_PAGES, env);
     console.log(`[scan] Crawled ${pages.length} pages`);
 
     // ── 3. Chunk text + extract offerings from each page ─────────────────────
@@ -114,7 +116,7 @@ export async function onRequestPost(context) {
           for (let j = 0; j < embeddings.length; j++) {
             if (embeddings[j]?.length) {
               vectors.push({
-                id:       `client:${clientId}:kb:chunk:${i + j}`, // == KV key
+                id:       `client:${clientId}:kb:chunk:${i + j}`,
                 values:   embeddings[j],
                 metadata: { clientId },
               });
@@ -162,7 +164,7 @@ export async function onRequestPost(context) {
 
 // ── Crawler ───────────────────────────────────────────────────────────────────
 
-async function crawlSite(startUrl, maxPages) {
+async function crawlSite(startUrl, maxPages, env) {
   const base    = new URL(startUrl);
   const visited = new Set();
   const pages   = [];
@@ -175,39 +177,91 @@ async function crawlSite(startUrl, maxPages) {
     visited.add(normalized);
 
     try {
-      const result = await fetchPage(normalized);
+      const result = await fetchPage(normalized, env);
       if (!result) continue;
       pages.push({ url: normalized, text: result.text });
 
-      const links      = extractLinks(result.html, base, normalized);
-      const prioritized = sortByPriority(links, PRIORITY_SLUGS);
-      for (const link of prioritized) {
-        if (!visited.has(link) && pages.length + queue.length < maxPages * 2) {
-          queue.push(link);
+      // Extract links from raw HTML (always available from plain fetch)
+      if (result.html) {
+        const links       = extractLinks(result.html, base, normalized);
+        const prioritized = sortByPriority(links, PRIORITY_SLUGS);
+        for (const link of prioritized) {
+          if (!visited.has(link) && pages.length + queue.length < maxPages * 2) {
+            queue.push(link);
+          }
         }
       }
     } catch (err) {
       console.warn(`[scan] Failed to fetch ${normalized}:`, err.message);
     }
   }
+
   return pages;
 }
 
-async function fetchPage(url) {
-  const res = await fetch(url, {
-    headers: {
-      'User-Agent': 'HeloBot/1.0 (AI guest assistant setup; heloo.online)',
-      'Accept': 'text/html',
-    },
-    cf: { timeout: 8000 },
-  });
-  if (!res.ok) return null;
-  const ct = res.headers.get('content-type') || '';
-  if (!ct.includes('text/html')) return null;
-  const html = await res.text();
-  const text = stripHtml(html);
-  if (text.length < 80) return null;
-  return { html, text };
+// Fetch one page — plain fetch first, Jina.ai fallback for JS-rendered pages
+async function fetchPage(url, env) {
+  let html = null;
+  let text = null;
+
+  // ── Step 1: Plain fetch (fast, zero cost) ────────────────────────────────
+  try {
+    const res = await fetch(url, {
+      headers: {
+        'User-Agent': 'HeloBot/1.0 (AI guest assistant setup; heloo.online)',
+        'Accept': 'text/html',
+      },
+      cf: { timeout: 8000 },
+    });
+    if (res.ok) {
+      const ct = res.headers.get('content-type') || '';
+      if (ct.includes('text/html')) {
+        html = await res.text();
+        text = stripHtml(html);
+      }
+    }
+  } catch (err) {
+    console.warn(`[scan] Plain fetch failed for ${url}:`, err.message);
+  }
+
+  // If we got enough content, plain fetch is sufficient
+  const wordCount = text ? text.split(/\s+/).filter(Boolean).length : 0;
+  if (wordCount >= MIN_WORDS_PLAIN) {
+    return { html, text };
+  }
+
+  // ── Step 2: Jina.ai Reader API — handles JS-rendered pages, free ─────────
+  console.log(`[scan] ${url} → ${wordCount} words from plain fetch, trying Jina.ai reader`);
+  try {
+    const jinaHeaders = {
+      'Accept': 'text/plain',
+      'X-Return-Format': 'text',
+    };
+    if (env.JINA_API_KEY) {
+      jinaHeaders['Authorization'] = `Bearer ${env.JINA_API_KEY}`;
+    }
+
+    const jinaRes = await fetch(`https://r.jina.ai/${url}`, {
+      headers: jinaHeaders,
+      cf: { timeout: 20000 },
+    });
+
+    if (jinaRes.ok) {
+      const jinaText = await jinaRes.text();
+      const jinaWords = jinaText.split(/\s+/).filter(Boolean).length;
+      console.log(`[scan] Jina got ${jinaWords} words for ${url}`);
+
+      if (jinaText.length >= 80) {
+        // Use Jina text for content, keep plain fetch html for link extraction
+        return { html: html ?? '', text: jinaText };
+      }
+    }
+  } catch (err) {
+    console.warn(`[scan] Jina.ai failed for ${url}:`, err.message);
+  }
+
+  // Fall back to whatever plain fetch gave us
+  return (text && text.length >= 80) ? { html, text } : null;
 }
 
 function extractLinks(html, base, currentUrl) {
@@ -247,23 +301,18 @@ function sortByPriority(links, slugs) {
 
 function stripHtml(html) {
   let t = html;
-  // Remove entire blocks that add noise
   t = t.replace(/<script[\s\S]*?<\/script>/gi, ' ');
   t = t.replace(/<style[\s\S]*?<\/style>/gi, ' ');
   t = t.replace(/<nav[\s\S]*?<\/nav>/gi, ' ');
   t = t.replace(/<footer[\s\S]*?<\/footer>/gi, ' ');
   t = t.replace(/<head[\s\S]*?<\/head>/gi, ' ');
   t = t.replace(/<header[\s\S]*?<\/header>/gi, ' ');
-  // Block elements → newlines (preserves sentence boundaries)
   t = t.replace(/<\/(p|div|h[1-6]|li|td|section|article)>/gi, '\n');
   t = t.replace(/<br\s*\/?>/gi, '\n');
-  // Strip remaining tags
   t = t.replace(/<[^>]+>/g, ' ');
-  // Decode common entities
   t = t.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
   t = t.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&nbsp;/g, ' ');
   t = t.replace(/&euro;/g, '€').replace(/&copy;/g, '©').replace(/&mdash;/g, ' ');
-  // Collapse whitespace but preserve paragraph breaks
   t = t.replace(/[ \t]+/g, ' ');
   t = t.replace(/\n{3,}/g, '\n\n');
   return t.trim();
@@ -272,7 +321,6 @@ function stripHtml(html) {
 // ── Sentence-aware text chunker ───────────────────────────────────────────────
 
 function chunkText(text, url) {
-  // Split on sentence-ending punctuation followed by whitespace/newline
   const rawSentences = text
     .split(/(?<=[.!?])\s+|\n\n+/)
     .map(s => s.trim())
@@ -286,7 +334,6 @@ function chunkText(text, url) {
     const words = sentence.split(/\s+/).length;
     if (wordCount + words > CHUNK_WORDS && current.length > 0) {
       chunks.push({ text: current.join(' '), url });
-      // Overlap: keep last sentence for context continuity
       current   = [current[current.length - 1]].filter(Boolean);
       wordCount = current.join(' ').split(/\s+/).length;
     }
@@ -365,7 +412,6 @@ async function extractOfferings(text, pageUrl, env) {
 
   try {
     const cleaned = rawText.replace(/```json\s*/gi, '').replace(/```\s*/g, '').trim();
-    // Find the first [ to handle any preamble the model snuck in
     const start   = cleaned.indexOf('[');
     if (start === -1) return [];
     const parsed  = JSON.parse(cleaned.slice(start));

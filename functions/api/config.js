@@ -58,6 +58,14 @@ export async function onRequestGet({ request, env }) {
     });
   }
 
+  // Block suspended or cancelled clients — widget.js will catch the non-2xx and not render
+  if (config.status === 'suspended' || config.status === 'cancelled') {
+    return new Response(JSON.stringify({ error: 'Widget suspended' }), {
+      status: 403,
+      headers: { 'Content-Type': 'application/json', ...cors },
+    });
+  }
+
   // Return ONLY the fields safe to expose publicly
   const publicConfig = {
     clientId:          config.clientId,

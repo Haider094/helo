@@ -180,7 +180,7 @@ async function triggerAutoScan(env, clientId, websiteUrl) {
   }
 }
 
-export async function onRequestPost({ request, env, ctx }) {
+export async function onRequestPost({ request, env, waitUntil }) {
   let rawBody;
   try { rawBody = await request.text(); }
   catch (e) { return new Response(JSON.stringify({ error: 'Bad body' }), { status: 400, headers: { 'Content-Type': 'application/json' } }); }
@@ -252,11 +252,9 @@ export async function onRequestPost({ request, env, ctx }) {
       await sendAdminNotification(env, { clientId, plan, businessName, email, websiteUrl, businessType, whatsappNumber, bookingUrl });
       await sendClientEmail(env, email, businessName, 'payment_confirmed', { plan, billingCycle, websiteUrl });
 
-      // Fire auto-scan in background (Pages Functions have no ctx.waitUntil)
+      // Fire auto-scan in background — waitUntil keeps the function alive until scan completes
       if (websiteUrl && env.ADMIN_SECRET) {
-        triggerAutoScan(env, clientId, websiteUrl).catch(e =>
-          console.error('[webhook] Auto-scan fire failed:', e && e.message)
-        );
+        waitUntil(triggerAutoScan(env, clientId, websiteUrl));
       } else if (websiteUrl) {
         console.warn('[webhook] ADMIN_SECRET not set - auto-scan skipped');
       }

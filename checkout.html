@@ -132,7 +132,7 @@
       <div class="plan-name" id="planName">Explorer</div>
       <div class="plan-price-row">
         <span class="plan-setup-amt" id="setupAmt">€290</span>
-        <span class="plan-setup-label">one-time setup</span>
+        <span class="plan-setup-label" data-i18n="chk.setup.label">one-time setup</span>
       </div>
       <div class="plan-monthly-row">
         + <strong id="monthlyAmt">€39</strong> / <span id="monthlyLabel">month</span>
@@ -175,11 +175,11 @@
         <div class="form-group">
           <label for="businessType" data-i18n="chk.l.type">Business type</label>
           <select id="businessType" name="businessType">
-            <option value="tourism">Tourism / outdoor activities</option>
-            <option value="hotel">Hotel / accommodation</option>
-            <option value="restaurant">Restaurant / café</option>
-            <option value="retail">Retail / shop</option>
-            <option value="other">Other</option>
+            <option value="tourism" data-i18n="chk.bt.tourism">Tourism / outdoor activities</option>
+            <option value="hotel" data-i18n="chk.bt.hotel">Hotel / accommodation</option>
+            <option value="restaurant" data-i18n="chk.bt.restaurant">Restaurant / café</option>
+            <option value="retail" data-i18n="chk.bt.retail">Retail / shop</option>
+            <option value="other" data-i18n="chk.bt.other">Other</option>
           </select>
         </div>
         <div class="form-group">
@@ -209,47 +209,39 @@
 </main>
 
 <script>
+// Feature keys map to translation keys in lang.js (T['en']['prc.f.msgs1'], etc.)
 const PLANS = {
   explorer: {
     name: 'Explorer',
     setup: '€290',
-    monthly: { price: '€39', label: 'month' },
-    annual:  { price: '€29', label: 'month, billed annually' },
-    features: [
-      '150 guest conversations / month',
-      'Assistant trained on your website',
-      '90+ languages out of the box',
-      'Installed & tested on your site',
-      'Lead capture: name & email',
-    ],
+    monthly: { price: '€39', labelKey: 'chk.period.m' },
+    annual:  { price: '€29', labelKey: 'chk.period.a' },
+    featureKeys: ['prc.f.msgs1', 'prc.f.trained', 'prc.f.langs', 'prc.f.install', 'prc.f.leads'],
   },
   season: {
     name: 'Season',
     setup: '€490',
-    monthly: { price: '€69', label: 'month' },
-    annual:  { price: '€59', label: 'month, billed annually' },
-    features: [
-      '500 guest conversations / month',
-      'Everything in Explorer',
-      'PDF & document uploads',
-      'WhatsApp contact handoff',
-      'Priority setup in 48 hours',
-    ],
+    monthly: { price: '€69', labelKey: 'chk.period.m' },
+    annual:  { price: '€59', labelKey: 'chk.period.a' },
+    featureKeys: ['prc.f.msgs3', 'prc.f.starter', 'prc.f.pdf', 'prc.f.wa', 'prc.f.prio.setup'],
   },
   lodge: {
     name: 'Lodge',
     setup: '€790',
-    monthly: { price: '€119', label: 'month' },
-    annual:  { price: '€99',  label: 'month, billed annually' },
-    features: [
-      '2,000 guest conversations / month',
-      'Everything in Season',
-      'Seasonal welcome flows',
-      'Custom widget branding',
-      'Dedicated WhatsApp support line',
-    ],
+    monthly: { price: '€119', labelKey: 'chk.period.m' },
+    annual:  { price: '€99',  labelKey: 'chk.period.a' },
+    featureKeys: ['prc.f.msgs10', 'prc.f.growth', 'prc.f.seasonal', 'prc.f.domain', 'prc.f.prio.sup'],
   },
 };
+
+// Translation helper — reads from lang.js's window.heloT; falls back to English then key name
+function t(key) {
+  var lang = (localStorage.getItem('helo-lang') || 'en');
+  var TT = window.heloT;
+  if (TT && TT[lang] && TT[lang][key] !== undefined) return TT[lang][key];
+  if (TT && TT['en'] && TT['en'][key] !== undefined) return TT['en'][key];
+  return key;
+}
 
 // Read plan from URL param
 const params = new URLSearchParams(location.search);
@@ -263,11 +255,14 @@ function renderPlan() {
   document.getElementById('planName').textContent = p.name;
   document.getElementById('setupAmt').textContent = p.setup;
   document.getElementById('monthlyAmt').textContent = b.price;
-  document.getElementById('monthlyLabel').textContent = b.label;
+  document.getElementById('monthlyLabel').textContent = t(b.labelKey);
   const ul = document.getElementById('planFeatures');
-  ul.innerHTML = p.features.map(f => `<li>${f}</li>`).join('');
+  ul.innerHTML = p.featureKeys.map(k => `<li>${t(k)}</li>`).join('');
   document.title = `Get Started — ${p.name} — Helo`;
 }
+
+// Allow lang.js to re-render the plan card when language changes
+window.__heloRenderPlan = renderPlan;
 
 function setBilling(type) {
   currentBilling = type;

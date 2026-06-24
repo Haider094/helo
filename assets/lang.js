@@ -238,6 +238,14 @@
       'chk.l.book.hint': 'The chatbot will direct guests here when they ask to book',
       'chk.submit':      'Subscribe & pay →',
       'chk.secure':      'Secure payment via Stripe. We never store your card details.',
+      'chk.setup.label': 'one-time setup',
+      'chk.period.m':    'month',
+      'chk.period.a':    'month, billed annually',
+      'chk.bt.tourism':  'Tourism / outdoor activities',
+      'chk.bt.hotel':    'Hotel / accommodation',
+      'chk.bt.restaurant': 'Restaurant / café',
+      'chk.bt.retail':   'Retail / shop',
+      'chk.bt.other':    'Other',
 
       /* ── Privacy + Terms ── */
       'pri.label':   'Privacy policy',
@@ -478,6 +486,14 @@
       'chk.l.book.hint': 'Chatbotti ohjaa vieraat tänne kun he haluavat tehdä varauksen',
       'chk.submit':      'Tilaa & maksa →',
       'chk.secure':      'Suojattu maksu Stripen kautta. Emme koskaan tallenna korttitietojasi.',
+      'chk.setup.label': 'kertamaksu',
+      'chk.period.m':    'kuukausi',
+      'chk.period.a':    'kuukausi, laskutetaan vuosittain',
+      'chk.bt.tourism':  'Matkailu / ulkoilma-aktiviteetit',
+      'chk.bt.hotel':    'Hotelli / majoitus',
+      'chk.bt.restaurant': 'Ravintola / kahvila',
+      'chk.bt.retail':   'Vähittäiskauppa / liike',
+      'chk.bt.other':    'Muu',
 
       /* ── Privacy + Terms ── */
       'pri.label':   'Tietosuojakäytäntö',
@@ -486,6 +502,10 @@
       'trm.h1':      'Lyhyt. Reilu. <span class="glow">Rehellinen.</span>',
     }
   };
+
+  /* ── Expose globals for other scripts (e.g. checkout.html renderPlan) ── */
+  window.heloT       = T;
+  window.heloGetLang = function () { return getLang(); };
 
   /* ── Helpers ── */
 
@@ -520,6 +540,9 @@
       var v = t[el.dataset.i18nHtml];
       if (v !== undefined) el.innerHTML = v;
     });
+
+    /* Notify checkout page to re-render plan card with new language */
+    if (typeof window.__heloRenderPlan === 'function') window.__heloRenderPlan(code);
   }
 
   function setLang(code) {

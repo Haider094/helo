@@ -106,12 +106,37 @@ export async function onRequestPost(context) {
     console.log(`[scan] Crawled ${pages.length} pages${paused ? ` — paused, ${remainingQueue.length} URLs still queued` : ' — complete'}`);
 
     // ── 5. Chunk text + extract offerings from each page ──────────────────────
+    // Offerings extraction uses Workers AI + Groq (each an outbound fetch call).
+    // Cloudflare free plan caps at 50 subrequests per Worker invocation, so we
+    // only run it on pages that are likely to list bookable services / pricing.
+    // Extra seeds (e.g. booking/campaigns URL) always get offerings extraction.
+    const OFFERING_SLUGS = [
+      'services', 'service', 'pricing', 'price', 'prices', 'campaigns', 'campaign',
+      'packages', 'package', 'tours', 'tour', 'products', 'shop', 'booking',
+      'offers', 'offer', 'activities', 'rooms', 'menu', 'faq', 'safaris',
+      'safari', 'experiences', 'experience',
+    ];
+
     let allChunks    = [];
     let allOfferings = [];
 
     for (const page of pages) {
-      allChunks    = allChunks.concat(chunkText(page.text, page.url));
-      allOfferings = allOfferings.concat(await extractOfferings(page.text, page.url, env));
+      allChunks = allChunks.concat(chunkText(page.text, page.url));
+
+      // Determine if this page is worth running AI offerings extraction on
+      let pagePath = page.url.toLowerCase();
+      try { pagePath = new URL(page.url).pathname.toLowerCase(); } catch {}
+
+      const isExtraSeed = extraSeeds.some(seed => {
+        try {
+          return new URL(seed).href.replace(/\/$/, '') === new URL(page.url).href.replace(/\/$/, '');
+        } catch { return false; }
+      });
+
+      if (isExtraSeed || OFFERING_SLUGS.some(s => pagePath.includes(s))) {
+        console.log(`[scan] Extracting offerings from: ${page.url}`);
+        allOfferings = allOfferings.concat(await extractOfferings(page.text, page.url, env));
+      }
     }
 
     // Deduplicate offerings by name — merge with existing if appending
@@ -253,11 +278,17 @@ async function crawlSite(startUrl, maxPages, env, extraSeeds = [], resumeState =
   }
 
   // ── Same-domain seeds go to the FRONT of the queue (crawled before main URL) ─
+  // We also track them so the crawl loop can force Jina rendering on them —
+  // these are admin-configured priority pages (e.g. campaigns/pricing) where
+  // plain fetch returns JS placeholder values instead of real prices.
   const sameDomainSeeds = resumeState
     ? []  // on resume, queue is already restored from saved state
     : extraSeeds
         .filter(s => { try { return new URL(s).hostname === base.hostname; } catch { return false; } })
         .map(s => s.replace(/\/$/, ''));
+
+  // Normalized set of extra-seed URLs so we can force Jina on them in the loop
+  const forcedJinaUrls = new Set(sameDomainSeeds);
 
   // Restore queue from resume state, or start fresh
   const queue = resumeState?.queue
@@ -277,8 +308,12 @@ async function crawlSite(startUrl, maxPages, env, extraSeeds = [], resumeState =
     if (!normalized || visited.has(normalized)) continue;
     visited.add(normalized);
 
+    // Force Jina for admin-configured priority URLs so we get JS-rendered prices,
+    // not the placeholder values that plain fetch returns
+    const forceJina = forcedJinaUrls.has(normalized);
+
     try {
-      const result = await fetchPage(normalized, env);
+      const result = await fetchPage(normalized, env, forceJina);
       if (!result) continue;
       pages.push({ url: normalized, text: result.text });
 
@@ -301,7 +336,17 @@ async function crawlSite(startUrl, maxPages, env, extraSeeds = [], resumeState =
 }
 
 // Fetch one page — plain fetch first, Jina.ai fallback for JS-rendered pages
-async function fetchPage(url, env) {
+async function fetchPage(url, env, forceJina = false) {
+  // Hard-stop for document files — they consume subrequests for zero value.
+  // normalizeUrl already blocks them from link extraction, but this is the
+  // final safety net in case they slip through via some other path.
+  try {
+    if (/\.(docx?|xlsx?|pptx?|pdf|csv)$/i.test(new URL(url).pathname)) {
+      console.log(`[scan] Skipping document file: ${url}`);
+      return null;
+    }
+  } catch {}
+
   let html = null;
   let text = null;
 
@@ -325,9 +370,11 @@ async function fetchPage(url, env) {
     console.warn(`[scan] Plain fetch failed for ${url}:`, err.message);
   }
 
-  // If we got enough content, plain fetch is sufficient
+  // If we got enough content AND Jina is not forced, plain fetch is sufficient.
+  // forceJina=true is used for admin-configured priority URLs (booking/campaigns page)
+  // where prices are JS-rendered and the HTML has only placeholder values.
   const wordCount = text ? text.split(/\s+/).filter(Boolean).length : 0;
-  if (wordCount >= MIN_WORDS_PLAIN) {
+  if (wordCount >= MIN_WORDS_PLAIN && !forceJina) {
     return { html, text };
   }
 
@@ -383,7 +430,7 @@ function normalizeUrl(url, base) {
   try {
     const u = new URL(url);
     if (u.hostname !== base.hostname) return null;
-    if (/\.(pdf|jpg|jpeg|png|gif|svg|ico|css|js|woff|ttf|zip|xml|json)$/i.test(u.pathname)) return null;
+    if (/\.(pdf|docx|doc|xlsx|pptx|jpg|jpeg|png|gif|svg|ico|css|js|woff|ttf|zip|xml|json)$/i.test(u.pathname)) return null;
     if (/\/(wp-admin|wp-login|cart|checkout|login|register|account|auth)\b/i.test(u.pathname)) return null;
     u.hash = ''; u.search = '';
     return u.href.replace(/\/$/, '');

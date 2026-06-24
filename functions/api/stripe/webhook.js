@@ -69,8 +69,7 @@ async function verifyStripeSignature(rawBody, sigHeader, secret) {
 // ── Notify Haider of new signup ───────────────────────────────────────────
 
 async function sendAdminNotification(env, { clientId, plan, businessName, email, websiteUrl, businessType, whatsappNumber, bookingUrl }) {
-  if (!env.RESEND_API_KEY || !env.ADMIN_EMAIL) return;
-
+  if (!env.RESEND_API_KEY) return;
   const fromEmail  = env.FROM_EMAIL  || 'team@heloo.online';
   const adminEmail = env.ADMIN_EMAIL || 'wajahathaider0@gmail.com';
 
@@ -387,6 +386,8 @@ export async function onRequestPost({ request, env, ctx }) {
     // Returns 200 to Stripe immediately; scan runs after response is sent
     if (websiteUrl && env.ADMIN_SECRET) {
       ctx.waitUntil(triggerAutoScan(env, clientId, websiteUrl));
+    } else if (websiteUrl) {
+      console.warn('[webhook] ADMIN_SECRET not set — auto-scan skipped. Add ADMIN_SECRET to Cloudflare Pages env vars → Settings → Environment variables.');
     }
 
     // Notify Haider

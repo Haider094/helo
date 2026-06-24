@@ -244,6 +244,8 @@
     vertical-align: middle;
   }
   @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes scanPulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+  .scan-pulse { animation: scanPulse 1.4s ease-in-out infinite; display:inline-block; }
 
   /* ── Toast ── */
   #toast {
@@ -737,6 +739,12 @@ function renderClients(list) {
     const vecBadge  = c.vectorized
       ? '<span class="badge badge-green">vectorized</span>'
       : '<span class="badge badge-dim">keyword only</span>';
+    const scanStatBadge = {
+      scanning: '<br><span class="scan-pulse" style="color:#4fd6ff;font-size:11px">⟳ scanning now</span>',
+      pending:  '<br><span style="color:#f0c93e;font-size:11px">⏳ queued</span>',
+      failed:   '<br><span style="color:#ff5c5c;font-size:11px">✗ scan failed</span>',
+      skipped:  '', done: '',
+    }[c.scanStatus] ?? '';
     const limit      = c.planLimits?.messagesPerMonth;
     const convDisp   = limit ? `${c.conversationsThisMonth} / ${limit}` : `${c.conversationsThisMonth}`;
     return `<tr>
@@ -744,7 +752,7 @@ function renderClients(list) {
       <td><code style="font-size:11px;color:var(--dim2)">${c.clientId}</code></td>
       <td>${statusBadge(c.status)}</td>
       <td>${planBadge(c.plan, c.billingCycle)}</td>
-      <td>${lastScan}<br>${vecBadge}</td>
+      <td>${lastScan}<br>${vecBadge}${scanStatBadge}</td>
       <td style="color:var(--green)">${c.kbChunkCount}</td>
       <td>${convDisp}</td>
       <td>
@@ -857,10 +865,8 @@ async function openEditModal(clientId, openTab = 'settings') {
     document.getElementById('m-r-vecs').textContent   = c.vectorized ? (c.kbChunkCount ?? '?') : 0;
     document.getElementById('m-r-offs').textContent   = currentOfferings.length;
   }
-  const fmtKbDate = c.kbLastUpdated
-    ? `Last scanned ${new Date(c.kbLastUpdated).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}`
-    : (c.scanStatus === 'scanning' ? '🔄 Scan in progress…' : '');
-  document.getElementById('m-scanStatus').textContent = fmtKbDate;
+  updateKbStatusDisplay(c);
+  if (c.scanStatus === 'scanning') startScanPoll(c.clientId);
 
   // ── Open requested tab ─────────────────────────────────────────────────────
   switchModalTab(openTab);
@@ -877,7 +883,53 @@ async function setStatusFromModal(clientId, status) {
   loadClients();
 }
 
+// ── Scan status helpers ────────────────────────────────────────────────────
+
+function updateKbStatusDisplay(c) {
+  const el = document.getElementById('m-scanStatus');
+  if (!el) return;
+  if (c.scanStatus === 'scanning') {
+    el.innerHTML = '<span class="scan-pulse" style="color:#4fd6ff">⟳ Auto-scan in progress — will refresh automatically…</span>';
+  } else if (c.scanStatus === 'failed') {
+    el.innerHTML = `<span style="color:#ff5c5c">✗ Scan failed${c.scanError ? ': ' + c.scanError : ''}.</span> <span style="color:var(--dim)">Try running manually above.</span>`;
+  } else if (c.scanStatus === 'pending') {
+    el.innerHTML = '<span style="color:#f0c93e">⏳ Queued for auto-scan — check back in a minute.</span>';
+  } else if (c.kbLastUpdated) {
+    el.textContent = `Last scanned ${new Date(c.kbLastUpdated).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}`;
+  } else {
+    el.textContent = '';
+  }
+}
+
+let _scanPoll = null;
+function startScanPoll(clientId) {
+  clearScanPoll();
+  _scanPoll = setInterval(async () => {
+    const d = await api('GET', { action: 'get-client', clientId });
+    if (d.error || !d.config) return;
+    const c = d.config;
+    updateKbStatusDisplay(c);
+    if (c.scanStatus !== 'scanning') {
+      clearScanPoll();
+      const hasKb = c.kbChunkCount > 0;
+      document.getElementById('m-scanStats').style.display = hasKb ? 'block' : 'none';
+      if (hasKb) {
+        document.getElementById('m-r-pages').textContent  = c.kbPageCount  ?? '?';
+        document.getElementById('m-r-chunks').textContent = c.kbChunkCount ?? '?';
+        document.getElementById('m-r-vecs').textContent   = c.vectorized ? (c.kbChunkCount ?? '?') : 0;
+        const offsData = await api('GET', { action: 'get-offerings', clientId });
+        currentOfferings = offsData.offerings ?? [];
+        document.getElementById('m-r-offs').textContent = currentOfferings.length;
+        renderModalOfferings(currentOfferings);
+      }
+      loadClients();
+    }
+  }, 5000);
+}
+function clearScanPoll() { if (_scanPoll) { clearInterval(_scanPoll); _scanPoll = null; } }
+
 function closeEditModal() {
+  clearScanPoll();
   document.getElementById('editModal').classList.remove('open');
 }
 

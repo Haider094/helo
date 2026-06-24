@@ -20,7 +20,15 @@
   gap: 48px;
   align-items: start;
 }
-@media(max-width:700px){ .checkout-wrap{grid-template-columns:1fr;gap:32px;padding:40px 20px 60px} }
+@media(max-width:700px){
+  .checkout-wrap{grid-template-columns:1fr;gap:20px;padding:24px 20px 60px}
+  .checkout-form-wrap{order:1}
+  .plan-summary{order:2;position:static;padding:20px 16px}
+  .plan-name{font-size:1.5rem;margin-bottom:10px}
+  .plan-setup-amt{font-size:1.5rem}
+  .plan-features{display:none}
+  .plan-change{margin-top:0}
+}
 
 /* Plan summary card */
 .plan-summary {

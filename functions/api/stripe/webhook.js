@@ -170,6 +170,41 @@ async function sendClientEmail(env, toEmail, businessName, type, data = {}) {
           <p>Thanks for staying with us!</p>
         </div>`,
     },
+    payment_confirmed: {
+      subject: `✅ Welcome to Helo — your AI chatbot is being set up`,
+      html: `
+        <div style="font-family:sans-serif;max-width:580px;color:#1a1a1a">
+          <div style="background:#04060d;padding:22px 32px;border-radius:12px 12px 0 0;text-align:center">
+            <span style="font-family:monospace;font-size:1.3rem;font-weight:700;color:#3ef0a8;letter-spacing:.08em">HELO</span>
+          </div>
+          <div style="background:#f9fafb;padding:32px;border-radius:0 0 12px 12px;border:1px solid #e5e7eb;border-top:none">
+            <h2 style="margin:0 0 6px;color:#04060d;font-size:1.3rem">✅ Payment confirmed</h2>
+            <p style="color:#6b7280;margin:0 0 28px;font-size:.95rem">Hi ${businessName}, you're all set!</p>
+
+            <div style="background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:18px 20px;margin-bottom:28px">
+              <div style="font-size:.75rem;color:#9ca3af;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">Your plan</div>
+              <div style="font-size:1.05rem;font-weight:600;color:#04060d">
+                ${data.plan ? data.plan.charAt(0).toUpperCase() + data.plan.slice(1) : 'Explorer'} &mdash;
+                ${data.billingCycle === 'annual' ? 'annual billing' : 'monthly billing'}
+              </div>
+            </div>
+
+            <p style="font-weight:600;color:#111;margin:0 0 10px;font-size:.95rem">What happens next:</p>
+            <ol style="margin:0 0 28px;padding-left:22px;color:#4b5563;line-height:2;font-size:.92rem">
+              <li>${data.websiteUrl ? `We're scanning <strong>${data.websiteUrl}</strong> and training your chatbot right now.` : `We're starting your chatbot setup right now.`}</li>
+              <li>Within <strong>24 hours</strong> you'll receive your embed code and step-by-step install guide.</li>
+              <li>Paste one line of HTML into your site — your Helo assistant goes live instantly.</li>
+            </ol>
+
+            <p style="color:#6b7280;font-size:.88rem;margin:0 0 28px">Questions? Just reply to this email — we read everything.</p>
+
+            <div style="border-top:1px solid #e5e7eb;padding-top:18px;font-size:.8rem;color:#9ca3af">
+              <strong style="color:#6b7280">Helo</strong> · AI guest assistant for tourism &amp; hospitality<br>
+              <a href="https://heloo.online" style="color:#3ef0a8;text-decoration:none">heloo.online</a>
+            </div>
+          </div>
+        </div>`,
+    },
   };
 
   const cfg = configs[type];
@@ -356,6 +391,13 @@ export async function onRequestPost({ request, env, ctx }) {
 
     // Notify Haider
     await sendAdminNotification(env, { clientId, plan, businessName, email, websiteUrl, businessType, whatsappNumber, bookingUrl });
+
+    // Confirm payment to client
+    await sendClientEmail(env, email, businessName, 'payment_confirmed', {
+      plan,
+      billingCycle,
+      websiteUrl,
+    });
   }
 
   // ── customer.subscription.deleted ─────────────────────────────────────

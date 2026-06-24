@@ -109,6 +109,17 @@
       </svg>
       HELO
     </a>
+    <div class="lang-sw" id="heloLangSw">
+      <button class="lang-btn" id="heloLangBtn" aria-label="Change language" aria-expanded="false">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        <span id="heloLangCode">EN</span>
+        <svg class="lang-chev" width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="lang-drop" id="heloLangDrop" role="listbox" aria-label="Language">
+        <div class="lang-opt active" data-lang="en" role="option">English</div>
+        <div class="lang-opt" data-lang="fi" role="option">Suomi</div>
+      </div>
+    </div>
   </div>
 </nav>
 
@@ -117,7 +128,7 @@
 
     <!-- Left: Plan Summary -->
     <div class="plan-summary" id="planSummary">
-      <h2>Your plan</h2>
+      <h2 data-i18n="chk.plan.h2">Your plan</h2>
       <div class="plan-name" id="planName">Explorer</div>
       <div class="plan-price-row">
         <span class="plan-setup-amt" id="setupAmt">€290</span>
@@ -133,36 +144,36 @@
         <li>Installed &amp; tested on your site</li>
         <li>Lead capture: name &amp; email</li>
       </ul>
-      <div class="plan-change"><a href="pricing.html">← Change plan</a></div>
+      <div class="plan-change"><a href="pricing.html" data-i18n="chk.plan.change">← Change plan</a></div>
     </div>
 
     <!-- Right: Form -->
     <div class="checkout-form-wrap">
-      <h1>Get started</h1>
-      <p class="subtitle">Your demo is free. We'll build it from your website and let you test it before anything goes live. Payment reserves your setup slot.</p>
+      <h1 data-i18n="chk.h1">Get started</h1>
+      <p class="subtitle" data-i18n="chk.sub">Your demo is free. We'll build it from your website and let you test it before anything goes live. Payment reserves your setup slot.</p>
 
       <div class="billing-toggle">
-        <button class="bt-btn active" id="btMonthly" onclick="setBilling('monthly')">Monthly</button>
-        <button class="bt-btn" id="btAnnual" onclick="setBilling('annual')">Annual <span class="save-tag">save ~25%</span></button>
+        <button class="bt-btn active" id="btMonthly" onclick="setBilling('monthly')" data-i18n="chk.billing.m">Monthly</button>
+        <button class="bt-btn" id="btAnnual" onclick="setBilling('annual')" data-i18n-html="chk.billing.a">Annual <span class="save-tag">save ~25%</span></button>
       </div>
 
       <div class="error-msg" id="errorMsg"></div>
 
       <form id="checkoutForm" onsubmit="handleSubmit(event)">
         <div class="form-group">
-          <label for="businessName">Business name *</label>
+          <label for="businessName" data-i18n="chk.l.biz">Business name *</label>
           <input type="text" id="businessName" name="businessName" placeholder="Aurora Safaris" required autocomplete="organization">
         </div>
         <div class="form-group">
-          <label for="websiteUrl">Your website URL</label>
+          <label for="websiteUrl" data-i18n="chk.l.url">Your website URL</label>
           <input type="url" id="websiteUrl" name="websiteUrl" placeholder="https://yourbusiness.com" autocomplete="url">
         </div>
         <div class="form-group">
-          <label for="email">Your email address *</label>
+          <label for="email" data-i18n="chk.l.email">Your email address *</label>
           <input type="email" id="email" name="email" placeholder="you@yourbusiness.com" required autocomplete="email">
         </div>
         <div class="form-group">
-          <label for="businessType">Business type</label>
+          <label for="businessType" data-i18n="chk.l.type">Business type</label>
           <select id="businessType" name="businessType">
             <option value="tourism">Tourism / outdoor activities</option>
             <option value="hotel">Hotel / accommodation</option>
@@ -172,25 +183,25 @@
           </select>
         </div>
         <div class="form-group">
-          <label for="whatsappNumber">WhatsApp number <span style="font-weight:400;text-transform:none;opacity:.6">(optional)</span></label>
+          <label for="whatsappNumber" data-i18n-html="chk.l.wa">WhatsApp number <span style="font-weight:400;text-transform:none;opacity:.6">(optional)</span></label>
           <input type="tel" id="whatsappNumber" name="whatsappNumber" placeholder="+358 40 123 4567" autocomplete="tel">
-          <div class="field-hint">Used when guests ask to contact you directly via WhatsApp</div>
+          <div class="field-hint" data-i18n="chk.l.wa.hint">Used when guests ask to contact you directly via WhatsApp</div>
         </div>
         <div class="form-group">
-          <label for="bookingUrl">Booking / reservation URL <span style="font-weight:400;text-transform:none;opacity:.6">(optional)</span></label>
+          <label for="bookingUrl" data-i18n-html="chk.l.book">Booking / reservation URL <span style="font-weight:400;text-transform:none;opacity:.6">(optional)</span></label>
           <input type="url" id="bookingUrl" name="bookingUrl" placeholder="https://yourbusiness.com/book">
-          <div class="field-hint">The chatbot will direct guests here when they ask to book</div>
+          <div class="field-hint" data-i18n="chk.l.book.hint">The chatbot will direct guests here when they ask to book</div>
         </div>
 
         <button type="submit" class="submit-btn" id="submitBtn">
-          <span class="btn-label">Subscribe &amp; pay →</span>
+          <span class="btn-label" data-i18n="chk.submit">Subscribe &amp; pay →</span>
           <span class="btn-spin"></span>
         </button>
       </form>
 
       <div class="secure-note">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-        Secure payment via Stripe. We never store your card details.
+        <span data-i18n="chk.secure">Secure payment via Stripe. We never store your card details.</span>
       </div>
     </div>
 
@@ -316,6 +327,7 @@ async function handleSubmit(e) {
   }
 }
 </script>
+<script src="assets/lang.js"></script>
 <script src="assets/site.js"></script>
 </body>
 </html>

@@ -221,6 +221,24 @@
       'con.w5.b':    'GDPR-safe by default',
       'con.w5.s':    'EU data handling. Your content stays yours, never shared, never sold.',
 
+      /* ── Checkout ── */
+      'chk.plan.h2':     'Your plan',
+      'chk.plan.change': '← Change plan',
+      'chk.h1':          'Get started',
+      'chk.sub':         'Your demo is free. We\'ll build it from your website and let you test it before anything goes live. Payment reserves your setup slot.',
+      'chk.billing.m':   'Monthly',
+      'chk.billing.a':   'Annual <span class="save-tag">save ~25%</span>',
+      'chk.l.biz':       'Business name *',
+      'chk.l.url':       'Your website URL',
+      'chk.l.email':     'Your email address *',
+      'chk.l.type':      'Business type',
+      'chk.l.wa':        'WhatsApp number <span style="font-weight:400;text-transform:none;opacity:.6">(optional)</span>',
+      'chk.l.wa.hint':   'Used when guests ask to contact you directly via WhatsApp',
+      'chk.l.book':      'Booking / reservation URL <span style="font-weight:400;text-transform:none;opacity:.6">(optional)</span>',
+      'chk.l.book.hint': 'The chatbot will direct guests here when they ask to book',
+      'chk.submit':      'Subscribe & pay →',
+      'chk.secure':      'Secure payment via Stripe. We never store your card details.',
+
       /* ── Privacy + Terms ── */
       'pri.label':   'Privacy policy',
       'pri.h1':      'Short. Readable. <span class="glow">GDPR.</span>',
@@ -442,6 +460,24 @@
       'con.w4.s':    'Lähetä meille viesti suoraan, nopein tapa saada vastaus tai aloittaa prosessi.',
       'con.w5.b':    'GDPR-turvallinen oletuksena',
       'con.w5.s':    'EU:n tietojenkäsittely. Sisältösi pysyy sinulla, eikä sitä koskaan jaeta tai myydä.',
+
+      /* ── Checkout ── */
+      'chk.plan.h2':     'Valitsemasi paketti',
+      'chk.plan.change': '← Vaihda pakettia',
+      'chk.h1':          'Aloita nyt',
+      'chk.sub':         'Demo on ilmainen. Rakennamme sen sivustoltasi ja annamme sinun testata sitä ennen kuin mitään menee livenä. Maksu varaa asennuspaikkasi.',
+      'chk.billing.m':   'Kuukausittain',
+      'chk.billing.a':   'Vuosittain <span class="save-tag">säästä ~25%</span>',
+      'chk.l.biz':       'Yrityksen nimi *',
+      'chk.l.url':       'Verkkosivusi URL',
+      'chk.l.email':     'Sähköpostiosoitteesi *',
+      'chk.l.type':      'Yritystyyppi',
+      'chk.l.wa':        'WhatsApp-numero <span style="font-weight:400;text-transform:none;opacity:.6">(valinnainen)</span>',
+      'chk.l.wa.hint':   'Käytetään kun vieraat pyytävät yhteystietojasi WhatsAppin kautta',
+      'chk.l.book':      'Varaus-URL <span style="font-weight:400;text-transform:none;opacity:.6">(valinnainen)</span>',
+      'chk.l.book.hint': 'Chatbotti ohjaa vieraat tänne kun he haluavat tehdä varauksen',
+      'chk.submit':      'Tilaa & maksa →',
+      'chk.secure':      'Suojattu maksu Stripen kautta. Emme koskaan tallenna korttitietojasi.',
 
       /* ── Privacy + Terms ── */
       'pri.label':   'Tietosuojakäytäntö',

@@ -242,7 +242,7 @@ export async function onRequestPost(context) {
 
   } catch (err) {
     console.error('[scan] Error:', err);
-    return json({ error: err.message }, 500);
+    return json({ error: 'Scan failed due to an internal error. Check logs and try again.' }, 500);
   }
 }
 

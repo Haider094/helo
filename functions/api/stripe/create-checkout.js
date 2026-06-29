@@ -130,7 +130,7 @@ export async function onRequestPost({ request, env }) {
 
   } catch (err) {
     console.error('[create-checkout] Uncaught error:', err?.message, err?.stack);
-    return json({ error: 'Internal error: ' + (err?.message || String(err)) }, 500);
+    return json({ error: 'Something went wrong creating your checkout. Please try again.' }, 500);
   }
 }
 

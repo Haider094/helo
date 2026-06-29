@@ -63,7 +63,24 @@ export async function onRequestOptions() {
   return new Response(null, { headers: CORS });
 }
 
+// Per-IP rate limiter via Cloudflare's native `ratelimit` binding (no KV writes,
+// safe on the free plan). Fail-open: absent binding or error => request allowed.
+async function overRateLimit(limiter, ip) {
+  try {
+    if (!limiter || !ip) return false;
+    const { success } = await limiter.limit({ key: ip });
+    return !success;
+  } catch {
+    return false;
+  }
+}
+
 export async function onRequestPost({ request, env }) {
+  const ip = request.headers.get('CF-Connecting-IP') || '';
+  if (await overRateLimit(env.RL_AI, ip)) {
+    return json({ error: 'Too many requests — please wait a moment.' }, 429);
+  }
+
   let body;
   try { body = await request.json(); } catch { return json({ error: 'Invalid JSON' }, 400); }
 

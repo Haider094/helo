@@ -239,6 +239,20 @@ async function retrieveChunks(query, clientId, kbIndex, env) {
   return chunks.filter(Boolean);
 }
 
+// ─── Per-IP rate limiter (edge binding, no KV writes) ────────────────────────
+// Uses Cloudflare's native `ratelimit` binding — counts at the edge, costs no KV
+// quota (safe on the free plan). Fail-open: if the binding is absent or errors,
+// the request is allowed so legitimate traffic is never blocked.
+async function overRateLimit(limiter, ip) {
+  try {
+    if (!limiter || !ip) return false;
+    const { success } = await limiter.limit({ key: ip });
+    return !success;
+  } catch {
+    return false;
+  }
+}
+
 // ─── Main handler ─────────────────────────────────────────────────────────
 
 export async function onRequestPost({ request, env }) {
@@ -261,6 +275,12 @@ export async function onRequestPost({ request, env }) {
         'Access-Control-Allow-Headers': 'Content-Type',
       },
     });
+  }
+
+  // Per-IP abuse throttle (edge binding, fail-open). Generous for a real user.
+  const ip = request.headers.get('CF-Connecting-IP') || '';
+  if (await overRateLimit(env.RL_AI, ip)) {
+    return jsonResp({ error: 'Too many requests. Please slow down and try again shortly.' }, 429);
   }
 
   let body;

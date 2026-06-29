@@ -15,6 +15,21 @@ id      = "5e2144003b8543d1b86830bc89a1ff9f"
 [ai]
 binding = "AI"
 
+# ── Rate limiting (edge counters, no KV writes — safe on the free plan) ───────
+# RL_AI   → /api/chat and /api/widget  (30 requests / 60s per IP)
+# RL_LEAD → /api/leads-capture         (6 requests / 60s per IP)
+# The function code fails open if these bindings are absent, so a deploy that
+# doesn't pick them up still serves traffic (just without throttling).
+[[ratelimit]]
+name         = "RL_AI"
+namespace_id = "1001"
+simple       = { limit = 30, period = 60 }
+
+[[ratelimit]]
+name         = "RL_LEAD"
+namespace_id = "1002"
+simple       = { limit = 6, period = 60 }
+
 # Vectorize index for semantic KB search (384-dim cosine = bge-small-en-v1.5)
 # Setup (one-time):
 #   npx wrangler vectorize create helo-kb --dimensions=384 --metric=cosine

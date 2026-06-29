@@ -26,10 +26,12 @@
  *   VECTORIZE    — deletes client vectors on delete-client
  */
 
+// Admin API is same-origin (served from heloo.online/admin.html). Lock CORS to
+// our own origin instead of wildcard so it can't be called cross-site.
 const CORS = {
-  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Origin': 'https://heloo.online',
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type',
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization',
 };
 
 const json = (data, status = 200) =>

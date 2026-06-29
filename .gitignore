@@ -1,0 +1,18 @@
+# Local Wrangler / Pages state and build artifacts — never commit
+.wrangler/
+.dist/
+
+# Local secrets / env
+.dev.vars
+.dev.vars.*
+.env
+.env.*
+
+# Dependencies & logs
+node_modules/
+*.log
+npm-debug.log*
+
+# OS junk
+.DS_Store
+Thumbs.db

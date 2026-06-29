@@ -40,6 +40,13 @@ const json = (data, status = 200) =>
 
 const auth = (key, env) => key && key === env.ADMIN_SECRET;
 
+// Prefer the admin key from the Authorization header (not logged in URLs);
+// fall back to the legacy query-param / body value for backward compatibility.
+const keyFromHeader = (request) => {
+  const h = request.headers.get('Authorization') || '';
+  return h.startsWith('Bearer ') ? h.slice(7).trim() : null;
+};
+
 export async function onRequestOptions() {
   return new Response(null, { headers: CORS });
 }
@@ -48,7 +55,7 @@ export async function onRequestOptions() {
 
 export async function onRequestGet({ request, env }) {
   const url      = new URL(request.url);
-  const adminKey = url.searchParams.get('adminKey');
+  const adminKey = keyFromHeader(request) ?? url.searchParams.get('adminKey');
   const action   = url.searchParams.get('action');
   const clientId = url.searchParams.get('clientId');
 
@@ -135,7 +142,8 @@ export async function onRequestPost({ request, env }) {
   let body;
   try { body = await request.json(); } catch { return json({ error: 'Invalid JSON' }, 400); }
 
-  const { adminKey, action } = body;
+  const { action } = body;
+  const adminKey = keyFromHeader(request) ?? body.adminKey;
   if (!auth(adminKey, env)) return json({ error: 'Unauthorized' }, 401);
   if (!env.HELO_KV)         return json({ error: 'KV not configured' }, 503);
 

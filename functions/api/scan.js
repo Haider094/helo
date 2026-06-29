@@ -47,9 +47,14 @@ export async function onRequestPost(context) {
 
   try {
     const body = await request.json();
-    const { clientId, url, adminKey } = body;
+    const { clientId, url } = body;
     const resume = body.resume === true;
     const append = body.append === true || resume; // resume always implies append
+
+    // Accept the admin key from the Authorization header (preferred, not logged
+    // in URLs) or the request body (used by the Stripe webhook's internal call).
+    const authHeader = request.headers.get('Authorization') || '';
+    const adminKey   = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : body.adminKey;
 
     if (!adminKey || adminKey !== env.ADMIN_SECRET) {
       return json({ error: 'Unauthorized' }, 401);

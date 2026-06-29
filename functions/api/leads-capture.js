@@ -13,6 +13,14 @@
  *   - FROM_EMAIL     → env var (e.g. "team@heloo.online")
  */
 
+// Escape untrusted values before embedding them in notification email HTML.
+const esc = (str) => String(str ?? '')
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;')
+  .replace(/'/g, '&#39;');
+
 export async function onRequestPost({ request, env }) {
   const cors = {
     'Access-Control-Allow-Origin': '*',
@@ -78,11 +86,11 @@ export async function onRequestPost({ request, env }) {
       subject: `New lead from your chatbot: ${name}`,
       html: `
         <p>Hi there,</p>
-        <p>You have a new lead from your Helo chatbot on <strong>${config.businessName}</strong>.</p>
+        <p>You have a new lead from your Helo chatbot on <strong>${esc(config.businessName)}</strong>.</p>
         <table style="border-collapse:collapse;width:100%;max-width:480px">
-          <tr><td style="padding:8px;background:#f5f5f5;font-weight:600">Name</td><td style="padding:8px">${name}</td></tr>
-          <tr><td style="padding:8px;background:#f5f5f5;font-weight:600">Email</td><td style="padding:8px"><a href="mailto:${email}">${email}</a></td></tr>
-          ${firstQuestion ? `<tr><td style="padding:8px;background:#f5f5f5;font-weight:600">Their question</td><td style="padding:8px">${firstQuestion}</td></tr>` : ''}
+          <tr><td style="padding:8px;background:#f5f5f5;font-weight:600">Name</td><td style="padding:8px">${esc(name)}</td></tr>
+          <tr><td style="padding:8px;background:#f5f5f5;font-weight:600">Email</td><td style="padding:8px"><a href="mailto:${encodeURIComponent(email)}">${esc(email)}</a></td></tr>
+          ${firstQuestion ? `<tr><td style="padding:8px;background:#f5f5f5;font-weight:600">Their question</td><td style="padding:8px">${esc(firstQuestion)}</td></tr>` : ''}
           <tr><td style="padding:8px;background:#f5f5f5;font-weight:600">Captured at</td><td style="padding:8px">${new Date().toLocaleString('en-FI', { timeZone: 'Europe/Helsinki' })} (Helsinki)</td></tr>
         </table>
         <p style="margin-top:20px">

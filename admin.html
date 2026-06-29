@@ -627,16 +627,20 @@ let currentOfferings    = [];
 // ── API helper ─────────────────────────────────────────────────────────────
 
 async function api(method, params = {}, body = null) {
+  // Send the admin key in the Authorization header so it never lands in URLs/logs.
+  const key = params.adminKey || ADMIN_KEY;
   if (method === 'GET') {
-    if (!params.adminKey) params.adminKey = ADMIN_KEY;
-    const qs  = new URLSearchParams(params).toString();
-    const res = await fetch(`/api/admin?${qs}`);
+    const { adminKey, ...rest } = params;
+    const qs  = new URLSearchParams(rest).toString();
+    const res = await fetch(`/api/admin${qs ? '?' + qs : ''}`, {
+      headers: { 'Authorization': `Bearer ${key}` },
+    });
     return res.json();
   }
   const res = await fetch('/api/admin', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ adminKey: ADMIN_KEY, ...body }),
+    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${key}` },
+    body: JSON.stringify({ ...body }),
   });
   return res.json();
 }
@@ -644,8 +648,8 @@ async function api(method, params = {}, body = null) {
 async function scanApi(clientId, url, append = false, resume = false) {
   const res = await fetch('/api/scan', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ adminKey: ADMIN_KEY, clientId, url, append, resume }),
+    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${ADMIN_KEY}` },
+    body: JSON.stringify({ clientId, url, append, resume }),
   });
   return res.json();
 }
@@ -724,10 +728,10 @@ function planBadge(plan, billingCycle) {
 
 function toggleBtn(c) {
   if (c.status === 'active') {
-    return `<button class="btn btn-danger btn-sm" onclick="setStatus('${c.clientId}','suspended','${c.businessName}')">Suspend</button>`;
+    return `<button class="btn btn-danger btn-sm" onclick="setStatus('${esc(c.clientId)}','suspended')">Suspend</button>`;
   }
   if (c.status === 'cancelled') return '';
-  return `<button class="btn btn-primary btn-sm" onclick="setStatus('${c.clientId}','active','${c.businessName}')">Activate</button>`;
+  return `<button class="btn btn-primary btn-sm" onclick="setStatus('${esc(c.clientId)}','active')">Activate</button>`;
 }
 
 function renderClients(list) {
@@ -752,8 +756,8 @@ function renderClients(list) {
     const limit      = c.planLimits?.messagesPerMonth;
     const convDisp   = limit ? `${c.conversationsThisMonth} / ${limit}` : `${c.conversationsThisMonth}`;
     return `<tr>
-      <td><strong>${c.businessName}</strong><br><small style="color:var(--dim)">${c.websiteUrl || ''}</small></td>
-      <td><code style="font-size:11px;color:var(--dim2)">${c.clientId}</code></td>
+      <td><strong>${esc(c.businessName)}</strong><br><small style="color:var(--dim)">${esc(c.websiteUrl || '')}</small></td>
+      <td><code style="font-size:11px;color:var(--dim2)">${esc(c.clientId)}</code></td>
       <td>${statusBadge(c.status)}</td>
       <td>${planBadge(c.plan, c.billingCycle)}</td>
       <td>${lastScan}<br>${vecBadge}${scanStatBadge}</td>
@@ -762,16 +766,17 @@ function renderClients(list) {
       <td>
         <div style="display:flex;gap:6px;flex-wrap:wrap">
           ${toggleBtn(c)}
-          <button class="btn btn-ghost btn-sm" onclick="openEditModal('${c.clientId}')">View</button>
-          <button class="btn btn-ghost btn-sm" onclick="goToScan('${c.clientId}','${c.websiteUrl}')">Scan</button>
-          <button class="btn btn-danger btn-sm" onclick="deleteClient('${c.clientId}','${c.businessName}')">Delete</button>
+          <button class="btn btn-ghost btn-sm" onclick="openEditModal('${esc(c.clientId)}')">View</button>
+          <button class="btn btn-ghost btn-sm" onclick="goToScan('${esc(c.clientId)}')">Scan</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteClient('${esc(c.clientId)}')">Delete</button>
         </div>
       </td>
     </tr>`;
   }).join('');
 }
 
-async function setStatus(clientId, status, name) {
+async function setStatus(clientId, status) {
+  const name = (clients.find(c => c.clientId === clientId)?.businessName) || clientId;
   const label = status === 'active' ? 'Activate' : 'Suspend';
   if (!confirm(`${label} widget for "${name}"?`)) return;
   const data = await api('POST', {}, { action: 'set-status', clientId, status });
@@ -832,8 +837,8 @@ async function openEditModal(clientId, openTab = 'settings') {
       <div><span style="color:var(--dim)">Conv. limit</span><br><strong>${limit ?? '—'} / month</strong></div>
       <div><span style="color:var(--dim)">Paid at</span><br><strong>${fmtDate(c.paidAt)}</strong></div>
       <div><span style="color:var(--dim)">Website scan</span><br>${scanBadge}</div>
-      ${c.stripeCustomerId ? `<div style="grid-column:span 2"><span style="color:var(--dim)">Stripe customer</span><br><code style="font-size:11px">${c.stripeCustomerId}</code></div>` : ''}
-      ${c.stripeSubscriptionId ? `<div style="grid-column:span 2"><span style="color:var(--dim)">Stripe subscription</span><br><code style="font-size:11px">${c.stripeSubscriptionId}</code></div>` : ''}
+      ${c.stripeCustomerId ? `<div style="grid-column:span 2"><span style="color:var(--dim)">Stripe customer</span><br><code style="font-size:11px">${esc(c.stripeCustomerId)}</code></div>` : ''}
+      ${c.stripeSubscriptionId ? `<div style="grid-column:span 2"><span style="color:var(--dim)">Stripe subscription</span><br><code style="font-size:11px">${esc(c.stripeSubscriptionId)}</code></div>` : ''}
     </div>
     ${c.status !== 'active' && c.status !== 'cancelled' ? `
     <div style="margin-top:12px">
@@ -903,7 +908,7 @@ function updateKbStatusDisplay(c) {
   if (c.scanStatus === 'scanning') {
     el.innerHTML = '<span class="scan-pulse" style="color:#4fd6ff">⟳ Auto-scan in progress — will refresh automatically…</span>';
   } else if (c.scanStatus === 'failed') {
-    el.innerHTML = `<span style="color:#ff5c5c">✗ Scan failed${c.scanError ? ': ' + c.scanError : ''}.</span> <span style="color:var(--dim)">Try running manually above.</span>`;
+    el.innerHTML = `<span style="color:#ff5c5c">✗ Scan failed${c.scanError ? ': ' + esc(c.scanError) : ''}.</span> <span style="color:var(--dim)">Try running manually above.</span>`;
   } else if (c.scanStatus === 'pending') {
     el.innerHTML = '<span style="color:#f0c93e">⏳ Queued for auto-scan — check back in a minute.</span>';
   } else if (c.kbLastUpdated) {
@@ -992,7 +997,8 @@ async function submitEditClient(e) {
 
 // ── Delete ─────────────────────────────────────────────────────────────────
 
-async function deleteClient(clientId, name) {
+async function deleteClient(clientId) {
+  const name = (clients.find(c => c.clientId === clientId)?.businessName) || clientId;
   if (!confirm(`Delete "${name}" (${clientId})? This removes all KB data and vectors. Cannot be undone.`)) return;
   const data = await api('POST', {}, { action: 'delete-client', clientId });
   if (data.error) { toast(data.error, 'err'); return; }
@@ -1180,7 +1186,12 @@ function setSelect(id, val) {
 }
 
 function esc(str) {
-  return String(str || '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+  return String(str ?? '')
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;')
+    .replace(/'/g,'&#39;');
 }
 
 // ── Init — check session storage for saved key ─────────────────────────────

@@ -266,7 +266,11 @@ export async function onRequestPost({ request, env }) {
   let body;
   try { body = await request.json(); } catch { return jsonResp({ error: 'Invalid JSON' }, 400); }
 
-  const { clientId = 'demo', messages, sessionId } = body;
+  const { clientId = 'demo', messages } = body;
+  // Always have a sessionId so usage is counted. The official widget sends one;
+  // if a caller omits it (e.g. to dodge the limit), we assign one server-side so
+  // the conversation still counts against the monthly quota.
+  const sessionId = (typeof body.sessionId === 'string' && body.sessionId) ? body.sessionId : crypto.randomUUID();
 
   if (!Array.isArray(messages) || messages.length === 0) {
     return jsonResp({ error: 'messages array required' }, 400);

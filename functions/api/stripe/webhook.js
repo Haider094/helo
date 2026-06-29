@@ -8,6 +8,14 @@ const PLAN_LIMITS = {
   lodge:    2000,
 };
 
+// Escape untrusted values before embedding them in notification email HTML.
+const esc = (str) => String(str ?? '')
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;')
+  .replace(/'/g, '&#39;');
+
 async function verifyStripeSignature(rawBody, sigHeader, secret) {
   if (!sigHeader || !secret) return false;
   const parts = {};
@@ -40,9 +48,18 @@ async function sendAdminNotification(env, data) {
   if (!env.RESEND_API_KEY) return;
   const fromEmail  = env.FROM_EMAIL  || 'team@heloo.online';
   const adminEmail = env.ADMIN_EMAIL || 'wajahathaider0@gmail.com';
-  const { clientId, plan, businessName, email, websiteUrl, businessType, whatsappNumber, bookingUrl } = data;
+  const raw = data;
+  // Escape all attacker-controllable fields (originate from Stripe checkout metadata).
+  const clientId       = esc(raw.clientId);
+  const plan           = String(raw.plan || '');
+  const businessName   = esc(raw.businessName);
+  const email          = esc(raw.email);
+  const websiteUrl     = esc(raw.websiteUrl);
+  const businessType   = esc(raw.businessType);
+  const whatsappNumber = esc(raw.whatsappNumber);
+  const bookingUrl     = esc(raw.bookingUrl);
   const embedCode = '&lt;script src="https://heloo.online/assets/widget.js" data-client-id="' + clientId + '"&gt;&lt;/script&gt;';
-  const planCap = plan.charAt(0).toUpperCase() + plan.slice(1);
+  const planCap = plan ? plan.charAt(0).toUpperCase() + plan.slice(1) : '';
   const siteLink = websiteUrl ? '<a href="' + websiteUrl + '">' + websiteUrl + '</a>' : 'none';
   const bookLink = bookingUrl ? '<a href="' + bookingUrl + '">' + bookingUrl + '</a>' : 'none';
   const html = '<div style="font-family:sans-serif;max-width:600px">'
@@ -71,10 +88,13 @@ async function sendAdminNotification(env, data) {
   } catch (e) { console.error('[webhook] Admin email failed:', e && e.message); }
 }
 
-async function sendClientEmail(env, toEmail, businessName, type, data) {
+async function sendClientEmail(env, toEmail, businessNameRaw, type, data) {
   if (!env.RESEND_API_KEY || !toEmail) return;
   data = data || {};
   const fromEmail = env.FROM_EMAIL || 'team@heloo.online';
+  // Escape attacker-controllable fields before embedding in HTML.
+  const businessName = esc(businessNameRaw);
+  if (data.websiteUrl) data = { ...data, websiteUrl: esc(data.websiteUrl) };
   let subject = '', html = '';
 
   if (type === 'payment_confirmed') {

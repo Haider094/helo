@@ -754,7 +754,7 @@ footer{
   letter-spacing:.1em;text-transform:uppercase;color:var(--muted)
 }
 .foot-copy{font-size:.74rem;color:var(--dim);white-space:nowrap}
-.foot-copy a{color:var(--muted);transition:color .2s}
+.foot-copy a{color:var(--muted);text-decoration:underline;transition:color .2s}
 .foot-copy a:hover{color:var(--text)}
 
 /* ── MOBILE PERFORMANCE ── */

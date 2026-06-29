@@ -7,9 +7,7 @@
 <meta name="description" content="Simple, transparent pricing. Setup from €290, service from €39/month. No long contracts. Every package starts with a free demo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&family=Fraunces:ital,opsz,wght@1,9..144,300..600&family=Inter:wght@200;300;400;500;600&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Fraunces:ital,opsz,wght@1,9..144,300..600&family=Inter:wght@200;300;400;500;600&display=swap" media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Fraunces:ital,opsz,wght@1,9..144,300..600&family=Inter:wght@200;300;400;500;600&display=swap"></noscript>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Fraunces:ital,opsz,wght@1,9..144,300..600&family=Inter:wght@200;300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/styles.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2304060d'/%3E%3Cpath d='M8 40 Q20 12 32 26 T56 22' stroke='%233ef0a8' stroke-width='6' fill='none' stroke-linecap='round' opacity='.9'/%3E%3Cpath d='M8 50 Q22 26 34 38 T56 34' stroke='%234fd6ff' stroke-width='4' fill='none' stroke-linecap='round' opacity='.7'/%3E%3C/svg%3E">
 <!-- TODO before deploy: replace heloo.online with your final domain -->
@@ -144,7 +142,7 @@
   </div>
 </header>
 
-<section id="main-content" role="main">
+<section id="main-content">
   <div class="wrap">
     <div class="index reveal" data-i18n="prc.label">What it costs</div>
     <h1 class="display reveal d1" data-i18n-html="prc.h1">Setup once.<br><span class="alt">Run all season.</span></h1>
@@ -258,4 +256,53 @@
       <details><summary data-i18n="prc.faq.q3">We update prices every season. Is that a problem?</summary><p data-i18n="prc.faq.a3">No. Tell us, or simply update your website, and the assistant re-learns within 24 hours. Content updates are included in all monthly plans.</p></details>
       <details><summary data-i18n="prc.faq.q4">Does it work with our booking system?</summary><p data-i18n="prc.faq.a4">It links guests directly into your existing booking flow: Bókun, Johku, TrekkSoft or a simple form. It doesn't replace your system; it fills it.</p></details>
       <details><summary data-i18n="prc.faq.q5">What does the monthly fee cover?</summary><p data-i18n="prc.faq.a5">Platform hosting, AI usage costs, content updates, and answer-quality monitoring, bundled into one flat fee. Explorer covers up to 150 guest conversations/month, Season 500, Lodge 2,000. No surprise bills.</p></details>
-      <details><summary data-i18n="prc.faq.q6">Can I pause during the off-season?</summary><p data-i18
+      <details><summary data-i18n="prc.faq.q6">Can I pause during the off-season?</summary><p data-i18n="prc.faq.a6">Yes. Just let us know before your quiet period and we'll pause billing. Your assistant stays in place and re-activates the moment your season starts. No re-setup needed.</p></details>
+    </div>
+  </div>
+</section>
+<div class="sec-div" aria-hidden="true"></div>
+<section class="finale short">
+  <div class="aur a1"></div><div class="aur a2"></div>
+  <div class="ridge r1"></div><div class="ridge r2"></div>
+  <div class="inner">
+    <h2 class="display" data-i18n-html="prc.fin.h2">Test it <span class="glow">free</span> first.</h2>
+    <p data-i18n="prc.fin.p">Every package starts with a demo built from your website. Decide after you've talked to it.</p>
+    <a class="pill solid magnetic" href="contact.html" data-i18n="prc.fin.cta">Get my free demo</a>
+  </div>
+</section>
+
+<footer>
+  <div class="foot">
+    <span class="fbrand">Helo</span>
+    <div class="foot-copy">&copy; 2026 Helo &nbsp;&middot;&nbsp; <a href="privacy.html" data-i18n="footer.privacy">Privacy</a> &nbsp;&middot;&nbsp; <a href="terms.html" data-i18n="footer.terms">Terms</a></div>
+  </div>
+</footer>
+
+<script>
+var _pricingBilling = 'monthly';
+function setPricing(type) {
+  _pricingBilling = type;
+  document.querySelectorAll('.plan-price').forEach(function(el) {
+    el.textContent = el.dataset[type];
+  });
+  document.querySelectorAll('.yr1-val').forEach(function(el) {
+    var n = parseInt(el.dataset[type]);
+    el.textContent = '€' + n.toLocaleString('en');
+  });
+  document.querySelectorAll('.price-period').forEach(function(el) {
+    el.textContent = type === 'annual' ? 'month, billed annually' : 'month';
+  });
+  document.getElementById('togMonthly').classList.toggle('active', type === 'monthly');
+  document.getElementById('togAnnual').classList.toggle('active', type === 'annual');
+  // Update all checkout links to carry billing cycle
+  document.querySelectorAll('a[href^="checkout.html"]').forEach(function(a) {
+    var url = new URL(a.href, location.href);
+    url.searchParams.set('billing', type);
+    a.href = url.pathname + url.search;
+  });
+}
+</script>
+<script src="assets/site.js"></script>
+<script src="assets/lang.js"></script>
+</body>
+</html>

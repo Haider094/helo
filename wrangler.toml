@@ -24,30 +24,30 @@ binding    = "VECTORIZE"
 index_name = "helo-kb"
 
 # ── Stripe Price IDs (non-secret, safe to commit) ────────────────────────
-# ⚠️  Currently TEST mode prices — swap to live prices before going live
+# ✅ LIVE mode prices
 [vars]
-STRIPE_PRICE_EXPLORER_SETUP   = "price_1TlSUnKGQrwz5ZfOIZU7T4ju"
-STRIPE_PRICE_EXPLORER_MONTHLY = "price_1TlSUmKGQrwz5ZfOJm3rmJct"
-STRIPE_PRICE_EXPLORER_ANNUAL  = "price_1TlSUnKGQrwz5ZfOTHXgxMZ6"
-STRIPE_PRICE_SEASON_SETUP     = "price_1TlSUpKGQrwz5ZfOb8bAQ6LK"
-STRIPE_PRICE_SEASON_MONTHLY   = "price_1TlSUoKGQrwz5ZfO8D7epthc"
-STRIPE_PRICE_SEASON_ANNUAL    = "price_1TlSUoKGQrwz5ZfOE7deW6jK"
-STRIPE_PRICE_LODGE_SETUP      = "price_1TlSUqKGQrwz5ZfOJAASXnR1"
-STRIPE_PRICE_LODGE_MONTHLY    = "price_1TlSUpKGQrwz5ZfOs8oEhbCl"
-STRIPE_PRICE_LODGE_ANNUAL     = "price_1TlSUqKGQrwz5ZfO2elAeuPz"
+STRIPE_PRICE_EXPLORER_SETUP   = "price_1TlRatGlIfKs2KFGoEjFJMDv"
+STRIPE_PRICE_EXPLORER_MONTHLY = "price_1TlRauGlIfKs2KFGOD6vqqJ2"
+STRIPE_PRICE_EXPLORER_ANNUAL  = "price_1TlRavGlIfKs2KFGEhDEwbeZ"
+STRIPE_PRICE_SEASON_SETUP     = "price_1TlRaxGlIfKs2KFGmlklchkh"
+STRIPE_PRICE_SEASON_MONTHLY   = "price_1TlRayGlIfKs2KFGN7yWaqiQ"
+STRIPE_PRICE_SEASON_ANNUAL    = "price_1TlRazGlIfKs2KFGnAFV79OG"
+STRIPE_PRICE_LODGE_SETUP      = "price_1TlRb0GlIfKs2KFGbOtsjTHn"
+STRIPE_PRICE_LODGE_MONTHLY    = "price_1TlRb1GlIfKs2KFGTjmS35CU"
+STRIPE_PRICE_LODGE_ANNUAL     = "price_1TlRb2GlIfKs2KFGTfR4m7iE"
 ADMIN_EMAIL                   = "wajahathaider0@gmail.com"
 FROM_EMAIL                    = "team@heloo.online"
 
-# ── Live mode prices (swap back after testing) ────────────────────────────
-# STRIPE_PRICE_EXPLORER_SETUP   = "price_1TlRatGlIfKs2KFGoEjFJMDv"
-# STRIPE_PRICE_EXPLORER_MONTHLY = "price_1TlRauGlIfKs2KFGOD6vqqJ2"
-# STRIPE_PRICE_EXPLORER_ANNUAL  = "price_1TlRavGlIfKs2KFGEhDEwbeZ"
-# STRIPE_PRICE_SEASON_SETUP     = "price_1TlRaxGlIfKs2KFGmlklchkh"
-# STRIPE_PRICE_SEASON_MONTHLY   = "price_1TlRayGlIfKs2KFGN7yWaqiQ"
-# STRIPE_PRICE_SEASON_ANNUAL    = "price_1TlRazGlIfKs2KFGnAFV79OG"
-# STRIPE_PRICE_LODGE_SETUP      = "price_1TlRb0GlIfKs2KFGbOtsjTHn"
-# STRIPE_PRICE_LODGE_MONTHLY    = "price_1TlRb1GlIfKs2KFGTjmS35CU"
-# STRIPE_PRICE_LODGE_ANNUAL     = "price_1TlRb2GlIfKs2KFGTfR4m7iE"
+# ── Test mode prices (uncomment to switch back to sandbox) ───────────────
+# STRIPE_PRICE_EXPLORER_SETUP   = "price_1TlSUnKGQrwz5ZfOIZU7T4ju"
+# STRIPE_PRICE_EXPLORER_MONTHLY = "price_1TlSUmKGQrwz5ZfOJm3rmJct"
+# STRIPE_PRICE_EXPLORER_ANNUAL  = "price_1TlSUnKGQrwz5ZfOTHXgxMZ6"
+# STRIPE_PRICE_SEASON_SETUP     = "price_1TlSUpKGQrwz5ZfOb8bAQ6LK"
+# STRIPE_PRICE_SEASON_MONTHLY   = "price_1TlSUoKGQrwz5ZfO8D7epthc"
+# STRIPE_PRICE_SEASON_ANNUAL    = "price_1TlSUoKGQrwz5ZfOE7deW6jK"
+# STRIPE_PRICE_LODGE_SETUP      = "price_1TlSUqKGQrwz5ZfOJAASXnR1"
+# STRIPE_PRICE_LODGE_MONTHLY    = "price_1TlSUpKGQrwz5ZfOs8oEhbCl"
+# STRIPE_PRICE_LODGE_ANNUAL     = "price_1TlSUqKGQrwz5ZfO2elAeuPz"
 
 # ── Secrets — set via Cloudflare dashboard (NOT in this file) ────────────
 # Go to: Cloudflare Pages → helo project → Settings → Environment Variables
